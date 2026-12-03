@@ -52,7 +52,7 @@ function showState(state) {
   if (state.nextAction) log(`Next: ${state.nextAction}`);
 }
 function help() {
-  log(`Anvilos CLI\n\nCommands:\n  status [--json]\n  validate [--native]\n  inventory [--json]\n  workflow init <id> --title <title> [--phases discovery,design,plan,implementation,verification,release,handoff]\n  workflow show <id>\n  workflow checkpoint <id> --phase <phase> --status <status> [--note <text>] [--approval <approved|pending|rejected>]\n  workflow resume <id>\n  debt [--write <relative-path>]\n  install [--scope user|project|local] [--plugins all|plugin-a,plugin-b] [--apply]\n\nInstall is a dry run by default. --apply is required to change Claude Code plugin settings.\n`);
+  log(`Anvilos CLI\n\nCommands:\n  status [--json]\n  validate [--native]\n  inventory [--json]\n  workflow init <id> --title <title> [--phases discovery,design,plan,implementation,verification,release,handoff]\n  workflow show <id>\n  workflow checkpoint <id> --phase <phase> --status <status> [--note <text>] [--approval <approved|pending|rejected>]\n  workflow resume <id>\n  delivery <engine args...>  (forwards to plugins/anvilos-core/engine/cli.mjs)\n  debt [--write <relative-path>]\n  install [--scope user|project|local] [--plugins all|plugin-a,plugin-b] [--apply]\n\nInstall is a dry run by default. --apply is required to change Claude Code plugin settings.\n`);
 }
 
 if (command === 'help' || command === '--help' || command === '-h') help();
@@ -62,7 +62,18 @@ else if (command === 'status') {
   if (existsSync(dir)) for (const f of readdirSync(dir).filter(f => f.endsWith('.json'))) {
     try { const s = JSON.parse(readFileSync(path.join(dir,f),'utf8')); data.workflows.push({ id:s.workflowId, status:s.status, updatedAt:s.updatedAt }); } catch {}
   }
-  if (has('--json')) log(JSON.stringify(data,null,2)); else { log(`Anvilos ${ROOT}`); log(`Plugins: ${pluginNames.join(', ')}`); log(`Project: ${cwd}`); for (const w of data.workflows) log(`- ${w.id}: ${w.status} (${w.updatedAt})`); }
+  data.deliveries = [];
+  const ddir = path.join(cwd, '.anvilos', 'deliveries');
+  if (existsSync(ddir)) for (const id of readdirSync(ddir)) {
+    try { const s = JSON.parse(readFileSync(path.join(ddir, id, 'delivery.json'), 'utf8')); data.deliveries.push({ id: s.deliveryId, status: s.status, phase: s.phase, readiness: s.acceptance?.releaseReadiness, updatedAt: s.updatedAt }); } catch {}
+  }
+  if (has('--json')) log(JSON.stringify(data,null,2)); else { log(`Anvilos ${ROOT}`); log(`Plugins: ${pluginNames.join(', ')}`); log(`Project: ${cwd}`); for (const d of data.deliveries) log(`- delivery ${d.id}: ${d.status}, phase ${d.phase}, readiness ${d.readiness} (${d.updatedAt})`); for (const w of data.workflows) log(`- v1 workflow ${w.id}: ${w.status} (${w.updatedAt})`); }
+}
+else if (command === 'delivery') {
+  // Forward to the delivery engine shipped inside anvilos-core (single implementation).
+  const engine = path.join(PLUGINS_DIR, 'anvilos-core', 'engine', 'cli.mjs');
+  const r = spawnSync(process.execPath, [engine, ...args], { cwd, stdio: 'inherit', shell: false, windowsHide: true });
+  process.exitCode = r.status ?? 1;
 }
 else if (command === 'inventory') {
   const r = run(process.execPath, [path.join(SCRIPT_DIR,'project-inventory.mjs'), ...(has('--json')?['--json']:[])]);

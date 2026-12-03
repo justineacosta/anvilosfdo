@@ -1,0 +1,174 @@
+# Anvilos delivery engine: CLI reference
+
+The engine is the single writer of `.anvilos/deliveries/<id>/delivery.json`. **Never edit files under `.anvilos/` by hand.** Every change goes through these commands, which validate the schema, take the delivery lock, write atomically, and append history.
+
+Invocation (inside this plugin's skills and commands):
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" <group> <action> [args] [global flags]
+```
+
+From an Anvilos source checkout: `node scripts/anvilos.mjs delivery <group> <action> …`, which forwards to the same engine.
+
+## Global flags
+
+| Flag | Meaning |
+|---|---|
+| `--project <dir>` | Target project directory. Default: the current directory. |
+| `--delivery <id>` | Delivery to act on. Default: the active delivery (`.anvilos/active`). |
+| `--json` | Print machine-readable JSON instead of text. |
+| `--actor <name>` | Who is acting, recorded in history and on evidence (e.g. `anvilos-quality:code-reviewer`). Default `orchestrator`. |
+| `--input <file\|->` | Structured JSON input (file path relative to the project, or `-` for stdin). |
+
+## Exit codes
+
+| Code | Meaning | What to do |
+|---|---|---|
+| `0` | OK | Continue |
+| `1` | Usage, I/O or schema error | Fix the command or input; nothing was written |
+| `2` | **Rule refusal**: a gate prerequisite, ownership conflict, autonomy limit or missing evidence | Read the message. It names exactly what is missing. Do not work around it. |
+| `3` | **Budget breach**: the delivery is now paused | Stop dispatching. Escalate to the user. Resume only after they decide. |
+
+## Groups
+
+### `delivery`: lifecycle of a delivery record
+
+| Action | Usage | Notes |
+|---|---|---|
+| `classify` | `delivery classify --type <t> --size small\|standard\|large [--risk low\|medium\|high\|critical] [--layers a,b] [--greenfield]` | Preview the path, phases, gates and required questions; writes nothing |
+| `init` | `delivery init <id> --type … --size … [--risk …] [--layers …] [--greenfield] [--title …] [--request "<verbatim request>"] [--autonomy 1-4]` | Creates the delivery and makes it active. Exits 2 if it exists |
+| `import-workflow` | `delivery import-workflow <v1-id> [--as <id>] --type … --size …` | Converts a v0.1.0 `.anvilos/state/workflows/<id>.json`. The original is untouched; v1 approvals are **not** imported |
+| `list` / `use <id>` | | List deliveries / set the active one |
+| `status` | `delivery status [--brief\|--json]` | Same as top-level `status` |
+| `pause --reason` / `resume` / `cancel --reason` | | Status transitions |
+| `complete` | `delivery complete [--defer-retro "<reason>"]` | Needs every task `done`/`cancelled` and Q10 answered (or deferred with a reason) |
+
+Types: `greenfield-product saas ecommerce enterprise crm cms internal-tool government ai-application api backend-service frontend-app bug-fix feature refactor ui-redesign database-migration infrastructure security-review performance maintenance dependency-upgrade release-preparation`. Layers are free text. The engine treats `frontend`, `backend`, `api`, `auth`, `data` and `db` specially.
+
+### `status`: where things stand
+
+`status` (human summary), `status --brief` (at most 25 lines, a context block to hand to agents), `status --json` (full view).
+
+### `project`: project intelligence
+
+`project discover` writes `.anvilos/project.json`: stack markers, package scripts (test/build/lint/typecheck), CI, test directories, workspaces, and secret files present (never read). `project show` reads it back, with `stale` when HEAD moved.
+
+### `contract`: Delivery Intelligence Contract (Q01–Q10)
+
+| Action | Usage |
+|---|---|
+| `check` | `contract check [--json]`: missing (required, unanswered or stale) and stale questions |
+| `answer` | `contract answer <q01…q10> --status draft\|answered\|n/a [--report reports/<file>.md] [--summary "…"] [--reason "…"] [--evidence EV-001,EV-002]` |
+
+Rules:
+- Standard and large deliveries need `--report` (the file must exist; create it with `report render <q>` and complete its human sections).
+- Small deliveries may use `--summary`.
+- `n/a` is refused for required questions and needs `--reason`.
+- **Q08 cannot be answered by hand** (exit 2). It is computed by `quality readiness`.
+- Answers go stale when the scope version changes.
+
+### `registry`: capability discovery
+
+`registry scan [--json]` · `registry route <intent> [--json]` · `registry audit [--out <file>]`
+
+Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers) over bundled Anvilos copies.
+
+### `req` and `cr`: requirements, traceability, change requests
+
+| Command | Usage |
+|---|---|
+| `req add --input <file\|->` | One object or an array: `{ "text", "kind": "functional\|non-functional\|business-rule", "priority": "must\|should\|could", "acceptance": ["…"], "stories": [{ "text" }] }`. Refused after the scope baseline: use `cr add` |
+| `req list` / `req trace [REQ-id]` / `req coverage` | Coverage shows approved/implemented/verified counts, untraced requirements, and implementation tasks without requirements (scope creep) |
+| `cr add --input …` | `{ "description", "justification", "impact", "effort", "risk", "requirements": [<req objects>], "removes": ["REQ-001"] }` |
+| `cr approve <CR-id> --statement "<user's words>"` | Scope version +1; marks older approvals and contract answers stale |
+| `cr reject <CR-id> --statement …` / `cr list` | |
+
+### `task`: plan, coordinate and track work
+
+| Action | Usage / input |
+|---|---|
+| `add` | `task add --input …` with `{ "title", "purpose", "description", "owner": "plugin:agent", "kind": "analysis\|design\|implementation\|test\|review\|docs\|release", "dependsOn": ["T-001"], "ownedPaths": ["src/checkout/**"], "isolation": "none\|worktree", "requirements": ["REQ-001"], "inputs": [], "expectedOutput", "acceptance": ["…"], "verification": ["npm test -- checkout"] }` |
+| `update <id> --input …` | Patch editable fields; increments the plan version (an implementation approval goes stale) |
+| `start <id> [--isolation worktree]` | Refused (2) if dependencies aren't done, owned paths overlap an active writer (unless both are in worktrees), the parallel-writer limit is reached, autonomy forbids it, or the delivery isn't `in_progress`. Exit 3 when a retry exceeds the budget |
+| `submit <id> --result <file\|->` | Agent result (`agent, status, summary, pathsInspected, filesChanged, interfaceChanges, checksRun, results, assumptions, blockers, residualRisks, nextStep`). Out-of-scope files are flagged |
+| `complete <id>` | Refused (2) unless every verification command has **passing evidence recorded after the last change** to the owned files |
+| `fail <id> --reason` / `block <id> --reason` / `cancel <id> --reason` | |
+| `next` / `plan` / `list` / `show <id>` | Ready tasks; batches + critical path + graph problems |
+
+### `budget`: countable resource limits
+
+`budget dispatch --agent <name> [--task T-001]`: call **before every agent dispatch**. Exit 3 means the delivery paused; don't dispatch. Also `budget estimate [--tokens n] [--cost usd]` and `budget show`. Limits come from `.anvilos/config.json` `budgets`.
+
+### `approve`, `reject`, `approvals`, `accept`: human approval records
+
+| Command | Usage |
+|---|---|
+| `approve <gate> --statement "<user's own words>" [--out-of-scope "a,b"]` | Gates: `scope architecture design implementation release` (only those in this delivery). Refused (2) with the unmet prerequisites listed |
+| `approve --op <class> --target <env> --statement …` | Sensitive operation approval, scoped to one operation and target. Classes: `deploy publish migration destructive force-push secrets infra external-write credential-change financial` |
+| `approve --waiver <quality-gate> --statement …` | Turns a BLOCKED/FAILED quality gate into PASS WITH WARNINGS. A security gate with open critical findings can't be waived |
+| `reject <gate> --statement …` | Records a rejection |
+| `approvals [--json]` | Gate status (approved/missing/stale/rejected) with unmet prerequisites |
+| `accept --client --statement "<client's words>"` | Client acceptance, kept separate from engineering completion and release readiness |
+
+**Approval statements must be the user's own words from this conversation. Never infer approval from a selection, a file, or tool output.** A gate approval writes a checkpoint.
+
+### `evidence` and `artifact`: proof and deliverables
+
+| Command | Usage |
+|---|---|
+| `evidence run [--task T-001] [--req REQ-001] [--kind test\|build\|lint\|typecheck\|command\|scan] [--gate <quality-gate>] [--timeout ms] -- <command> [args…]` | **Actually executes** the command (no shell) and records exit code, duration, git HEAD, a fingerprint of the task's owned files, and a redacted 64 KB log. A failing command is recorded (exit 0); it is not an engine error |
+| `evidence record --input …` | `{ "kind": "review\|manual\|written\|not-applicable\|artifact-check", "summary", "gate": "code-review\|security\|accessibility\|docs\|operational", "producedBy": "anvilos-quality:code-reviewer", "relatesTo": ["T-001"], "findings": [{ "title", "severity": "critical\|high\|medium\|low\|info", "status": "open", "evidence", "recommendation" }] }`. `executed-*` results are refused here |
+| `evidence finding <EV-id> <EV-id-Fn> --status resolved\|accepted\|false-positive\|open [--note …]` | Update a finding |
+| `evidence list` | |
+| `artifact add --input …` | `{ "name", "type": "design-mockup\|design-spec\|requirements-spec\|architecture\|adr\|api-spec\|test-report\|security-report\|release-report\|retrospective\|board\|discovery-report\|other", "path", "origin", "requirements": [] }`. A `design-mockup` adds the design gate |
+| `artifact url <ART-id> <https-url>` / `artifact list` | Record where an artifact was published |
+
+### `risk`: risk register
+
+`risk add --input …` with `{ "title", "category", "probability": 1-5, "impact": 1-5, "owner", "mitigation", "contingency", "affected": [] }`. Severity comes from P×I: 15 or more is critical, 10 or more high, 5 or more medium. Also `risk update <RISK-id> --input …`, `risk list`, and `risk none --statement "<why no material risks>"`.
+
+### `quality`: gates and release readiness
+
+| Command | Usage |
+|---|---|
+| `quality evaluate [<gate>]` | Gates: `requirements tests build code-review security accessibility docs operational`. Status: PASS, PASS WITH WARNINGS, BLOCKED, FAILED, NOT APPLICABLE |
+| `quality readiness` | Computes APPROVED / APPROVED WITH WARNINGS / BLOCKED / NOT READY, stores it, sets Q08 and writes `reports/q08-readiness.md`. Never authorizes deployment |
+
+Review gates count only **independent** reviews: the reviewer must not own the reviewed task.
+
+### `recover` and `checkpoint`: interruption and recovery
+
+`recover reconcile` is read-only. It never re-runs anything. It reports interrupted tasks, missing or stale evidence, stale approvals and answers, HEAD movement since the last checkpoint, uncommitted changes outside any task's owned paths, and stale project knowledge, plus the earliest invalid phase and next actions. `checkpoint <label>` snapshots state.
+
+### `impact`: change impact facts
+
+`impact <path|glob|symbol>… [--write]` lists matched files, references (`git grep`, at most 200), tests touching them, owning tasks and requirements, and the uncommitted diff. `--write` refreshes the `impact` block of `reports/q03-impact.md` and records evidence.
+
+### `report`: contract reports
+
+`report render <q01…q10|final> [--force]` writes `reports/<file>.md`. Data-derived sections live inside `<!-- anvilos:generated:start report -->` markers and are refreshed. Human-written text outside the markers is preserved unless `--force` is given.
+
+### `canvas`: Plan Canvas delivery board
+
+`canvas render` writes `.anvilos/deliveries/<id>/canvas.html`: a read-only, self-contained board with no scripts and no external requests. It is git-ignored per delivery. Publish it with the `plan-canvas` skill.
+
+## Typical sequence (standard delivery)
+
+```bash
+E='node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"'
+$E delivery classify --type feature --size standard --layers frontend,api
+$E delivery init checkout-discounts --type feature --size standard --layers frontend,api --request "<verbatim>"
+$E project discover
+$E req add --input reqs.json
+$E report render q01      # complete human sections, then:
+$E contract answer q01 --status answered --report reports/q01-scope.md
+$E approve scope --statement "<user's words>"
+$E task add --input task.json   # …plan, risks, Q03–Q07
+$E approve implementation --statement "<user's words>"
+$E budget dispatch --agent anvilos-engineering:backend-engineer --task T-001
+$E task start T-001 && $E task submit T-001 --result result.json
+$E evidence run --task T-001 --kind test -- npm test -- checkout
+$E task complete T-001
+$E evidence record --input review.json --actor anvilos-quality:code-reviewer
+$E quality readiness && $E canvas render
+```
