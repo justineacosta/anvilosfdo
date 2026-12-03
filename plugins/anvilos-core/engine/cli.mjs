@@ -18,6 +18,12 @@ export const COMMANDS = {
   registry: () => import('./commands/registry.mjs'),
   task: () => import('./commands/task.mjs'),
   budget: () => import('./commands/budget.mjs'),
+  req: () => import('./commands/req.mjs'),
+  cr: () => import('./commands/cr.mjs'),
+  approve: () => import('./commands/approve.mjs'),
+  reject: async () => ({ default: (await import('./commands/approve.mjs')).runReject }),
+  approvals: async () => ({ default: (await import('./commands/approve.mjs')).runApprovals }),
+  accept: async () => ({ default: (await import('./commands/approve.mjs')).runAccept }),
 };
 
 export function parseArgs(argv) {
