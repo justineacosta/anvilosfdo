@@ -34,6 +34,7 @@ export const COMMANDS = {
   status: async () => ({ default: (await import('./commands/delivery.mjs')).status }),
   report: () => import('./commands/report.mjs'),
   canvas: () => import('./commands/canvas.mjs'),
+  guard: () => import('./commands/guard.mjs'),
 };
 
 export function parseArgs(argv) {

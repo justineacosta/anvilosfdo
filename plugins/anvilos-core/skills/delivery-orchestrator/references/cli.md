@@ -152,6 +152,10 @@ Review gates count only **independent** reviews: the reviewer must not own the r
 
 `canvas render` writes `.anvilos/deliveries/<id>/canvas.html`: a read-only, self-contained board with no scripts and no external requests. It is git-ignored per delivery. Publish it with the `plan-canvas` skill.
 
+### `guard`: sensitive-operation classification
+
+`guard check "<command>" [--json]` shows how the PreToolUse hook classifies a Bash command: deploy, publish, migration, destructive, force-push, secrets, infra or custom, and the reason Claude Code will show. The hook only ever makes Claude Code **ask**. It never allows or denies, and on error it stays silent (normal permissions apply). Projects add patterns in `.anvilos/config.json` → `sensitiveOperations.extraPatterns`.
+
 ## Typical sequence (standard delivery)
 
 ```bash
