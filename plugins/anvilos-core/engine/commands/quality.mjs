@@ -2,6 +2,7 @@
 import { EngineError } from '../lib/errors.mjs';
 import { readKnowledge } from '../lib/project.mjs';
 import { evaluateGate, evaluateAll, readiness, applyReadiness, QUALITY_GATES } from '../lib/quality.mjs';
+import { writeReport } from '../lib/report.mjs';
 import { mutate, print } from './_shared.mjs';
 
 const qctx = (ctx) => ({ ...ctx, knowledge: readKnowledge(ctx.projectDir), config: ctx.config });
@@ -23,7 +24,7 @@ export default async function run(args, ctx) {
   }
   if (action === 'readiness') {
     let result;
-    mutate(ctx, (state) => { result = readiness(state, qctx(ctx)); applyReadiness(state, result, ctx); return { event: 'quality.readiness', note: result.status }; });
+    mutate(ctx, (state) => { result = readiness(state, qctx(ctx)); applyReadiness(state, result, ctx); writeReport(ctx.projectDir, state, 'q08', { ...ctx, readiness: result }); return { event: 'quality.readiness', note: result.status }; });
     print(ctx, result, r => [`Release readiness: ${r.status}`, ...r.blockers.map(b => `  ✖ ${b}`), ...r.warnings.map(w => `  ! ${w}`), 'Production deployment still requires explicit approval (`approve release` and `approve --op deploy --target production`).'].join('\n'));
     return 0;
   }

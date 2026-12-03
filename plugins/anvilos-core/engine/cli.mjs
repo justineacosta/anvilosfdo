@@ -31,6 +31,9 @@ export const COMMANDS = {
   recover: () => import('./commands/recover.mjs'),
   checkpoint: async () => ({ default: (await import('./commands/recover.mjs')).runCheckpoint }),
   impact: () => import('./commands/impact.mjs'),
+  status: async () => ({ default: (await import('./commands/delivery.mjs')).status }),
+  report: () => import('./commands/report.mjs'),
+  canvas: () => import('./commands/canvas.mjs'),
 };
 
 export function parseArgs(argv) {

@@ -5,6 +5,7 @@ import * as store from '../lib/store.mjs';
 import { SIZES, RISKS } from '../lib/schema.mjs';
 import { classify } from '../lib/classify.mjs';
 import { completeDelivery } from '../lib/quality.mjs';
+import { status as statusView, briefStatus } from '../lib/report.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
 function projectIdFor(ctx) {
@@ -96,9 +97,10 @@ function transition(ctx, { from, to, event, needReason }) {
   return 0;
 }
 
-function status(_args, ctx) {
+export function status(_args, ctx) {
   const s = loadDelivery(ctx);
-  print(ctx, summary(s), x => `${x.deliveryId} — ${x.title}\nstatus: ${x.status}  phase: ${x.phase}  path: ${x.path}  gates: ${x.gates.join(', ')}`);
+  if (ctx.flags.brief === true && !ctx.json) { process.stdout.write(briefStatus(s, ctx) + '\n'); return 0; }
+  print(ctx, statusView(s, ctx), () => briefStatus(s, ctx));
   return 0;
 }
 

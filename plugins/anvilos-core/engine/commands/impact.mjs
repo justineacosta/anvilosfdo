@@ -17,7 +17,7 @@ export default async function run(args, ctx) {
     mutate(ctx, (s) => {
       const rel = 'reports/q03-impact.md';
       const existing = store.readDeliveryFile(ctx.projectDir, id, rel) ?? '# Q03 — What will be affected?\n\nProject Analysis and Change Impact Assessment.\n';
-      store.writeDeliveryFile(ctx.projectDir, id, rel, replaceGenerated(existing, renderImpact(result)));
+      store.writeDeliveryFile(ctx.projectDir, id, rel, replaceGenerated(existing, renderImpact(result), 'impact'));
       const e = recordEvidence(s, { kind: 'manual', summary: `Impact facts for ${targets.join(', ')}: ${result.files.length} files, ${result.references.length} references, ${result.tests.length} tests`, producedBy: 'impact-engine', relatesTo: result.owningTasks, path: rel }, ctx);
       result.evidence = e.id;
       result.report = rel;
