@@ -1,0 +1,12 @@
+# Anvilos local runtime state and user-specific configuration
+.anvilos/state/
+.anvilos/cache/
+.anvilos/secrets/
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+node_modules/
+.DS_Store
+Thumbs.db

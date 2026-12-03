@@ -1,0 +1,61 @@
+# Workflow Catalog
+
+Workflows combine skills, agents, scripts, checkpoints, approvals, and verification. Dynamic modules live inside plugin `workflows/` directories. Every dynamic workflow has a portable playbook in `docs/workflows/`.
+
+## Standard lifecycle
+
+`discovery → requirements → audit → architecture/design → plan → implementation → integration → verification → release → handoff/operations`
+
+The workflow may omit non-applicable phases for a small task, but it must record why. High-risk approvals remain mandatory.
+
+## Workflow registry
+
+| Workflow | Primary use | Key phases | Gate |
+|---|---|---|---|
+| Feature delivery | New feature or product capability | Clarify, architecture, plan, implement, verify, handoff | Approve material requirements/design/plan |
+| Greenfield product | New application | Discovery, product requirements, architecture, UX, vertical slice, hardening | Approve product/architecture/design |
+| Feature change | Existing application enhancement | Audit, impact analysis, plan, implement, regression | Approve material scope changes |
+| Bug fix | Defect correction | Reproduce, isolate root cause, regression test, fix, verify | Escalate if root cause changes scope |
+| Brownfield audit | Existing system assessment | Inventory, trace workflows, identify gaps, prioritize | Confirm audit scope/access |
+| Full-stack module wiring | Connect an existing UI module end to end | Screen map, contracts, backend, frontend, workflow tests | Approve migrations/external effects |
+| Security remediation | Address a verified security finding | Triage, threat assessment, patch, tests, retest | Approve production or destructive operations |
+| SEO site audit | Analyze a website's organic/search readiness | Scope, crawl/data collection, specialist analysis, action plan | Confirm authorization and crawl scope |
+| Release | Prepare controlled release | Diff, tests, risk, staging, go/no-go, deploy, smoke | Explicit production approval |
+| Incident response | Handle service degradation | Triage, containment, recovery, monitoring, postmortem | Risky remediation approval |
+| Integration | Connect a third-party system | Provider discovery, scopes, contracts, adapter, tests | Approve external writes/credentials |
+| Skill/plugin authoring | Extend Anvilos | Requirements, design, implementation, validation, packaging | Approve public release/source reuse |
+
+## Parallelization rules
+
+Parallelize independent read-only audits, research, and tests where practical. Agree shared contracts before parallel implementation. Use file ownership and worktrees for concurrent writers. Do not parallelize overlapping migrations, shared configuration changes, or edits to the same public API contract without a coordination plan.
+
+## Quality gates
+
+- Requirements: user goal and acceptance criteria are clear.
+- Design/architecture: material choices are approved or recorded as assumptions.
+- Implementation: code follows scope and project conventions.
+- Verification: relevant tests and reviews have evidence.
+- Release: required approvals, rollback, observability, and smoke checks are ready.
+- Handoff: docs, unresolved work, and ownership are clear.
+
+## Native workflow-to-playbook mapping
+
+Each native dynamic workflow has a same-name Markdown playbook. Use the Markdown playbook when dynamic workflows are unavailable or when a human-readable phase contract is preferred.
+
+| Native workflow | Portable playbook |
+|---|---|
+| `feature-delivery` | `docs/workflows/feature-delivery.md` |
+| `brownfield-audit` | `docs/workflows/brownfield-audit.md` |
+| `security-review` | `docs/workflows/security-review.md` |
+| `release-readiness` | `docs/workflows/release-readiness.md` |
+| `workflow-health` | `docs/workflows/workflow-health.md` |
+| `fullstack-integration` | `docs/workflows/fullstack-integration.md` |
+| `architecture-review` | `docs/workflows/architecture-review.md` |
+| `quality-gate` | `docs/workflows/quality-gate.md` |
+| `privacy-security-gate` | `docs/workflows/privacy-security-gate.md` |
+| `incident-triage` | `docs/workflows/incident-triage.md` |
+| `seo-site-audit` | `docs/workflows/seo-site-audit.md` |
+| `seo-page-review` | `docs/workflows/seo-page-review.md` |
+| `integration-readiness` | `docs/workflows/integration-readiness.md` |
+
+Dynamic modules coordinate bounded analysis and specialist delegation. They are not permission to perform production deployments, database migrations, destructive data operations, credential changes, or external writes. Those actions remain subject to the approval and environment controls documented in `docs/SECURITY-MODEL.md`.

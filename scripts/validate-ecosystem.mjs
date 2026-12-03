@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
+const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
+const marketPath=path.join(root,'.claude-plugin','marketplace.json');
+const market=readJson(marketPath);
+if (!market || !Array.isArray(market.plugins)) errors.push('Marketplace manifest missing plugins array.');
+for (const entry of market?.plugins||[]) {
+  const dir=path.resolve(root,entry.source||'');
+  if (!dir.startsWith(root+path.sep)) {errors.push(`Marketplace source escapes repository: ${entry.source}`);continue;}
+  if (!existsSync(dir)) {errors.push(`Missing plugin path: ${entry.source}`);continue;}
+  const manifest=readJson(path.join(dir,'.claude-plugin','plugin.json')); plugins++;
+  if (!manifest?.name) errors.push(`${entry.source}: plugin name missing`);
+  for (const folder of ['skills','agents','commands','workflows']) {
+    const p=path.join(dir,folder); if (!existsSync(p)) continue;
+    for (const file of walk(p)) {
+      if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name');}
+      if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name');}
+      if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description');}
+      if (folder==='workflows' && file.endsWith('.js')) {
+        workflows++;
+        const source=readFileSync(file,'utf8');
+        if (!source.startsWith('export const meta =')) errors.push(`${path.relative(root,file)}: workflow meta must be the first statement`);
+        const body=source.replace(/^export const meta = \{[\s\S]*?\};\s*/, '');
+        try { new Function('agent','parallel','pipeline','phase','log','args', `return (async()=>{${body}\n})();`); }
+        catch(e) { errors.push(`${path.relative(root,file)}: workflow body parse error (${e.message})`); }
+      }
+    }
+  }
+  const hp=path.join(dir,'hooks','hooks.json'); if (existsSync(hp)) readJson(hp);
+}
+function* walk(dir){ for(const entry of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);if(entry.isDirectory())yield*walk(p);else yield p;} }
+function checkFrontmatter(file,required){ const text=readFileSync(file,'utf8'); if(!text.startsWith('---\n')) errors.push(`${path.relative(root,file)}: frontmatter missing`); else {const end=text.indexOf('\n---',4);if(end<0)errors.push(`${path.relative(root,file)}: frontmatter not closed`);else if(!new RegExp(`^${required}:\\s*.+$`,'m').test(text.slice(4,end)))errors.push(`${path.relative(root,file)}: ${required} missing in frontmatter`);} }
+if (existsSync(path.join(root,'scripts','anvilos.mjs'))) workflows += 0; else errors.push('CLI script missing.');
+console.log(`Anvilos structural validation: ${errors.length?'FAIL':'PASS'}`);
+console.log(`Plugins: ${plugins}; skills: ${skills}; agents: ${agents}; commands: ${commands}; dynamic workflows: ${workflows}`);
+for(const e of errors)console.error(`ERROR: ${e}`); for(const w of warnings)console.warn(`WARN: ${w}`);
+if(errors.length)process.exit(1);

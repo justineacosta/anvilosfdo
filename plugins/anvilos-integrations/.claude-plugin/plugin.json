@@ -1,0 +1,22 @@
+{
+  "name": "anvilos-integrations",
+  "displayName": "Anvilos Integrations",
+  "version": "0.1.0",
+  "description": "Safe integration engineering for MCP, GitHub, Vercel, Supabase, browser automation, APIs, webhooks, and external services.",
+  "author": {
+    "name": "Anvilos Contributors"
+  },
+  "license": "MIT",
+  "keywords": [
+    "integrations",
+    "mcp",
+    "github",
+    "vercel",
+    "supabase",
+    "automation"
+  ],
+  "dependencies": [
+    "anvilos-core"
+  ],
+  "workflows": "./workflows/"
+}

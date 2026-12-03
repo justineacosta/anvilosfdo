@@ -1,0 +1,6 @@
+{
+  "anvilos:validate": "node scripts/anvilos.mjs validate",
+  "anvilos:status": "node scripts/anvilos.mjs status",
+  "anvilos:inventory": "node scripts/anvilos.mjs inventory",
+  "anvilos:tests": "node --test anvilos-tests/*.test.mjs && python -m unittest discover -s anvilos-tests -p 'test_*.py'"
+}

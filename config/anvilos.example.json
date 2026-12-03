@@ -1,0 +1,32 @@
+{
+  "$schema": "../schemas/anvilos-config.schema.json",
+  "profile": "balanced",
+  "orchestration": {
+    "maxParallelAgents": 4,
+    "requireTaskOwnership": true,
+    "requireEvidenceForCompletion": true,
+    "allowSkipOptionalPhases": true
+  },
+  "approvals": {
+    "productionDeploy": "required",
+    "destructiveDatabaseChange": "required",
+    "externalWrite": "required",
+    "credentialChange": "required",
+    "dependencyInstall": "review-material-changes"
+  },
+  "hooks": {
+    "sessionContext": true,
+    "subagentContract": true,
+    "networkAccess": false
+  },
+  "integrations": {
+    "autoInstall": false,
+    "enabled": []
+  },
+  "quality": {
+    "requireFocusedTests": true,
+    "requireRelevantSuite": true,
+    "requireSecurityReviewForSensitiveChanges": true,
+    "requireAccessibilityReviewForUiChanges": true
+  }
+}

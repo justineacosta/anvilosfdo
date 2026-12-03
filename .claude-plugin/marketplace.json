@@ -1,0 +1,54 @@
+{
+  "name": "anvilos",
+  "owner": {
+    "name": "Anvilos Contributors"
+  },
+  "metadata": {
+    "description": "Anvilos — a modular Claude Code software engineering operating system",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "anvilos-core",
+      "source": "./plugins/anvilos-core",
+      "description": "Core orchestration, disciplined development methodology, resumable workflow state, skill authoring, and plugin governance.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-engineering",
+      "source": "./plugins/anvilos-engineering",
+      "description": "Product discovery, requirements, architecture, design systems, database and API engineering, frontend, backend, and full-stack integration.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-quality",
+      "source": "./plugins/anvilos-quality",
+      "description": "Security engineering, threat modeling, software testing, code review, performance, accessibility, privacy, and supply-chain assurance.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-operations",
+      "source": "./plugins/anvilos-operations",
+      "description": "Release engineering, deployment, cloud operations, observability, incident response, migrations, and maintenance.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-seo",
+      "source": "./plugins/anvilos-seo",
+      "description": "Modular technical SEO, content, structured data, sitemap, performance, AI-search readiness, local, international, and analytics workflows.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-integrations",
+      "source": "./plugins/anvilos-integrations",
+      "description": "Safe integration engineering for MCP, GitHub, Vercel, Supabase, browser automation, APIs, webhooks, and external services.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-domain-packs",
+      "source": "./plugins/anvilos-domain-packs",
+      "description": "Optional product-domain engineering for e-commerce, CRM/CMS, AI agents, mobile, data, growth, and game development.",
+      "strict": true
+    }
+  ]
+}

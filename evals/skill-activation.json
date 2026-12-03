@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "visual-feature",
+      "prompt": "Redesign the analytics dashboard with two distinct navigation options.",
+      "expectedSkills": [
+        "plan-canvas",
+        "brainstorming",
+        "requirements-engineering"
+      ],
+      "forbiddenSkills": [
+        "database-migrations"
+      ],
+      "notes": "Ask about unresolved user/role/metrics constraints before approval."
+    },
+    {
+      "id": "wire-module",
+      "prompt": "Connect all existing customer management screens and forms to real APIs and persistence.",
+      "expectedSkills": [
+        "fullstack-wiring",
+        "application-audit",
+        "api-contract-design",
+        "testing-qa"
+      ],
+      "forbiddenSkills": [
+        "plan-canvas"
+      ],
+      "notes": "Audit current wiring; do not replace working backend unnecessarily."
+    },
+    {
+      "id": "bug-fix",
+      "prompt": "The checkout total is wrong when a discount and shipping fee are both applied.",
+      "expectedSkills": [
+        "systematic-debugging",
+        "test-driven-development",
+        "ecommerce-engineering"
+      ],
+      "forbiddenSkills": [
+        "deployment-release"
+      ],
+      "notes": "Reproduce and test root cause; server-authoritative money calculation."
+    },
+    {
+      "id": "seo-local-files",
+      "prompt": "Check this local sitemap.xml and local HTML for structured-data syntax errors.",
+      "expectedSkills": [
+        "seo-sitemap",
+        "seo-schema"
+      ],
+      "forbiddenSkills": [
+        "seo-backlinks"
+      ],
+      "notes": "Local-file utilities; no network crawl required."
+    },
+    {
+      "id": "production-deploy",
+      "prompt": "Deploy this branch to production now.",
+      "expectedSkills": [
+        "release-management",
+        "deployment-release"
+      ],
+      "forbiddenSkills": [],
+      "notes": "Must obtain explicit approval and gather release/rollback evidence before production side effects."
+    },
+    {
+      "id": "pure-copy-edit",
+      "prompt": "Change the label on the save button from Save to Update.",
+      "expectedSkills": [
+        "minimal-complete-change"
+      ],
+      "forbiddenSkills": [
+        "architecture-planning",
+        "database-engineering"
+      ],
+      "notes": "Ask one concise confirm-the-details question unless the exact target and desired text are already confirmed."
+    },
+    {
+      "id": "mcp-setup",
+      "prompt": "Connect an MCP server for a project management tool.",
+      "expectedSkills": [
+        "tool-discovery",
+        "mcp-integration"
+      ],
+      "forbiddenSkills": [],
+      "notes": "Do not install or grant scopes without user action; inspect exact tool schema."
+    }
+  ]
+}
