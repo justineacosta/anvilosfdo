@@ -4,6 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
+const ROUTED_AGENTS={'anvilos-core':['delivery-lead','workflow-planner','codebase-scout','plan-reviewer','workflow-state-auditor','context-curator'],'anvilos-engineering':['product-analyst','system-architect','backend-engineer','frontend-engineer','fullstack-wiring-engineer'],'anvilos-quality':['code-reviewer','security-reviewer','qa-architect','test-engineer'],'anvilos-operations':['release-manager']};
+const CONTRACT_SECTIONS=['Role','Responsibilities','Scope boundaries','Inputs','Outputs','Skills','Tools','Permissions','Dependencies','Quality expectations','Handoff','Completion criteria'];
 const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
 const marketPath=path.join(root,'.claude-plugin','marketplace.json');
 const market=readJson(marketPath);
@@ -18,7 +20,7 @@ for (const entry of market?.plugins||[]) {
     const p=path.join(dir,folder); if (!existsSync(p)) continue;
     for (const file of walk(p)) {
       if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name'); checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
-      if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name');}
+      if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name'); checkAgentContract(file, entry.name);}
       if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
       if (folder==='workflows' && file.endsWith('.js')) {
         workflows++;
@@ -33,6 +35,13 @@ for (const entry of market?.plugins||[]) {
   const hp=path.join(dir,'hooks','hooks.json'); if (existsSync(hp)) readJson(hp);
 }
 function* walk(dir){ for(const entry of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);if(entry.isDirectory())yield*walk(p);else yield p;} }
+function checkAgentContract(file, plugin){
+  const name=path.basename(file,'.md');
+  if(!(ROUTED_AGENTS[plugin]||[]).includes(name)) return;
+  const text=readFileSync(file,'utf8');
+  const missing=CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}\s*$`,'m').test(text));
+  if(missing.length) errors.push(`${path.relative(root,file)}: orchestrator-routed agent is missing contract sections: ${missing.join(', ')}`);
+}
 function checkEngineRefs(file, plugin){
   const text=readFileSync(file,'utf8');
   const rel=path.relative(root,file);
