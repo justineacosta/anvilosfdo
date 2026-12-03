@@ -7,7 +7,11 @@ import { nextId, findRecord } from './ids.mjs';
 import { redact } from './redact.mjs';
 import { gitHead } from './git.mjs';
 import { fingerprint } from './paths.mjs';
-import { commandKey } from './tasks.mjs';
+
+/** Normalized key for matching a verification command string to an evidence command. */
+export function commandKey(cmd) {
+  return (Array.isArray(cmd) ? cmd.join(' ') : String(cmd)).trim().replace(/\s+/g, ' ');
+}
 
 export const LOG_CAP = 65536;
 const TRUNCATED = '\n[anvilos: log truncated at 64 KB]\n';

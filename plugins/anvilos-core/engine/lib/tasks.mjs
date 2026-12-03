@@ -3,16 +3,12 @@ import { EngineError, refuse } from './errors.mjs';
 import { nextId, findRecord } from './ids.mjs';
 import { TASK_KINDS } from './schema.mjs';
 import { globsOverlap, matchesAny, normalizeGlob } from './paths.mjs';
+import { verificationStatus } from './verification.mjs';
 
 const EDITABLE = ['title', 'purpose', 'description', 'inputs', 'dependsOn', 'owner', 'kind', 'ownedPaths', 'isolation', 'requirements', 'expectedOutput', 'acceptance', 'verification'];
 const NO_COMMAND_KINDS = ['analysis', 'design', 'docs', 'review'];
 const WRITER_KINDS = ['implementation', 'test', 'docs'];
 const strArr = (v) => Array.isArray(v) && v.every(x => typeof x === 'string');
-
-/** Normalized key for matching a verification command to an evidence command. */
-export function commandKey(cmd) {
-  return (Array.isArray(cmd) ? cmd.join(' ') : String(cmd)).trim().replace(/\s+/g, ' ');
-}
 
 function checkFields(state, t) {
   if (!t.title || typeof t.title !== 'string') throw new EngineError('USAGE', 'task.title is required', 1);
@@ -155,6 +151,11 @@ export function submitTask(state, id, result, ctx) {
 export function completeTask(state, id, ctx) {
   const t = findRecord(state.tasks, id, 'task');
   if (t.status !== 'review') throw refuse('RULE_TASK', `task ${id} is ${t.status}; submit it for review before completing`);
+  if (t.verification.length) {
+    if (!ctx.projectDir) throw new EngineError('USAGE', 'completing a task needs the project directory to check evidence freshness', 1);
+    const v = verificationStatus(ctx.projectDir, state, t);
+    if (!v.ok) throw refuse('RULE_EVIDENCE', `task ${id} cannot complete without passing, current evidence: ${v.problems.map(p => `${p.status}: ${p.command}${p.evidence ? ` (${p.evidence})` : ''}`).join('; ')}. Run \`evidence run --task ${id} -- <command>\` after the last change.`);
+  }
   t.status = 'done';
   t.completedAt = ctx.now();
   if (state.tasks.every(x => ['done', 'cancelled'].includes(x.status))) state.acceptance.engineering = 'complete';

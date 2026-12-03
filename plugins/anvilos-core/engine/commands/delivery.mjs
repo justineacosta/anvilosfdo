@@ -4,6 +4,7 @@ import { EngineError, refuse } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { SIZES, RISKS } from '../lib/schema.mjs';
 import { classify } from '../lib/classify.mjs';
+import { completeDelivery } from '../lib/quality.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
 function projectIdFor(ctx) {
@@ -110,7 +111,11 @@ const ACTIONS = {
   pause: (a, c) => transition(c, { from: ['in_progress', 'blocked'], to: 'paused', event: 'paused', needReason: true }),
   resume: (a, c) => transition(c, { from: ['paused', 'blocked'], to: 'in_progress', event: 'resumed', needReason: false }),
   cancel: (a, c) => transition(c, { from: ['in_progress', 'paused', 'blocked'], to: 'cancelled', event: 'cancelled', needReason: true }),
-  complete: (a, c) => transition(c, { from: ['in_progress'], to: 'completed', event: 'completed', needReason: false }),
+  complete: (a, c) => {
+    const s = mutate(c, (state) => { completeDelivery(state, { deferRetroReason: optFlag(c, 'defer-retro') }, c); return { event: 'delivery.completed' }; });
+    print(c, summary(s), x => `Delivery ${x.deliveryId}: completed (engineering complete; production release and client acceptance are separate).`);
+    return 0;
+  },
 };
 
 export default async function run(args, ctx) {

@@ -3,13 +3,14 @@ import { EngineError } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { approve, approvalStatus, gatePrerequisites, acceptClient, GATES } from '../lib/approvals.mjs';
 import { scanCapabilities } from '../lib/registry.mjs';
-import { readinessFor } from '../lib/readiness-hook.mjs';
+import { readiness } from '../lib/quality.mjs';
+import { readKnowledge } from '../lib/project.mjs';
 import { requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
 function gateCtx(ctx, state, gate) {
   const extra = { config: ctx.config };
   if (gate === 'implementation') extra.registry = scanCapabilities({ projectDir: ctx.projectDir });
-  if (gate === 'release') extra.readiness = readinessFor(ctx, state);
+  if (gate === 'release') extra.readiness = readiness(state, { projectDir: ctx.projectDir, knowledge: readKnowledge(ctx.projectDir), config: ctx.config });
   return { ...ctx, ...extra };
 }
 

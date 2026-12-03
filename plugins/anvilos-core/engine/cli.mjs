@@ -27,6 +27,7 @@ export const COMMANDS = {
   evidence: () => import('./commands/evidence.mjs'),
   artifact: async () => ({ default: (await import('./commands/evidence.mjs')).runArtifact }),
   risk: () => import('./commands/risk.mjs'),
+  quality: () => import('./commands/quality.mjs'),
 };
 
 export function parseArgs(argv) {
