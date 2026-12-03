@@ -1,6 +1,6 @@
 # Anvilos Full Delivery Orchestrator: Ecosystem Audit and Architecture Blueprint
 
-- **Status:** Draft for approval (Spec §1.3 / §42 Step 4)
+- **Status:** Approved by owner 2026-12-03 (Spec §1.3 / §42 Step 4)
 - **Date:** 2026-12-03
 - **Source spec:** `ANVILOS — FULL DELIVERY ORCHESTRATOR.md`. It moves to `docs/anvilos/specs/full-delivery-orchestrator.md` during import.
 - **Baseline:** Anvilos v0.1.0 (`~/Downloads/anvilos-project-root`, zip sha256 `ea765437…8c8c`)
@@ -444,13 +444,13 @@ Marked here so the owner can check them:
 - Installed-plugin discovery is best effort: read the plugin locations Claude Code records under `~/.claude/plugins/` when readable. When it can't be read, the registry reports "installed status unknown" instead of guessing.
 - Client acceptance is recorded with `accept --client --statement "<quoted>"`. It is separate from engineering completion, internal quality and release readiness (spec §28).
 - A root `package.json` and `CLAUDE.md` for this repo. Since this repo *is* Anvilos and not an app it was overlaid on, `CLAUDE.md` is a thin file that @-imports the existing addendum, with no duplicated text.
-- LICENSE: keep the repo-root MIT (Justine Acosta) as authoritative, and keep `docs/anvilos/LICENSE` unchanged but note the two in the audit. *Flagged for the owner, not decided.*
+- LICENSE (**owner decision**): the repo-root MIT (Justine Acosta) is the single authoritative license. Delete `docs/anvilos/LICENSE`, and change the plugin and marketplace manifests' author to match.
 
 ## 11. Implementation roadmap (this release)
 
 | Step | Content | Exit |
 |---|---|---|
-| 0 | Import the baseline; move the spec; R1/R2 spike | Baseline tests green; spike result recorded |
+| 0 | Import the baseline; move the spec; license cleanup; R1/R2 spike via `claude -p --plugin-dir` (session-only, no settings change) | Baseline tests green; spike result recorded |
 | 1 | `store`, `schema`, `redact`, config schema | Unit tests green |
 | 2 | `classify`, `project`, `contract`, delivery paths | Unit tests green |
 | 3 | `registry`, routing data | Scan of this repo matches the inventory counts |
@@ -465,4 +465,4 @@ Marked here so the owner can check them:
 | 12 | 16 agent rewrites | Validator contract check green |
 | 13 | 14 eval scenarios plus live scripts | All evals green; RESULTS.md recorded |
 | 14 | Docs, audit generation, version 0.2.0, validation report | Full suite and native validation green |
-| 15 | Smoke install in a temp project (with approval) | Recorded result |
+| 15 | Smoke install at local scope in a temp project (**owner approved**), then uninstall the plugins and remove the `anvilos` marketplace registration | Recorded result; cleanup verified |
