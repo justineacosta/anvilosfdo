@@ -13,6 +13,7 @@ const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client',
 /** Group name → lazily imported handler module (default export: run(args, ctx) → exit code). */
 export const COMMANDS = {
   delivery: () => import('./commands/delivery.mjs'),
+  project: () => import('./commands/project.mjs'),
 };
 
 export function parseArgs(argv) {

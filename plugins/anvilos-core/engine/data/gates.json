@@ -1,0 +1,75 @@
+{
+  "$comment": "Approval gate catalogue (spec \u00a733). bySize defaults are overridable in .anvilos/config.json gates.bySize.",
+  "gates": {
+    "scope": {
+      "title": "Gate 1 \u2014 Scope approval",
+      "approves": [
+        "objectives",
+        "requirements",
+        "assumptions",
+        "scope",
+        "priorities",
+        "constraints"
+      ]
+    },
+    "architecture": {
+      "title": "Gate 2 \u2014 Architecture approval",
+      "approves": [
+        "system architecture",
+        "technology choices",
+        "database strategy",
+        "infrastructure",
+        "security design",
+        "technical decisions"
+      ]
+    },
+    "design": {
+      "title": "Gate 3 \u2014 Design approval",
+      "approves": [
+        "UX direction",
+        "user journeys",
+        "screen structures",
+        "design system",
+        "visual specifications"
+      ]
+    },
+    "implementation": {
+      "title": "Gate 4 \u2014 Implementation readiness",
+      "approves": [
+        "task breakdown",
+        "dependencies",
+        "agent assignments",
+        "execution sequence",
+        "verification strategy"
+      ]
+    },
+    "release": {
+      "title": "Gate 5 \u2014 Release approval",
+      "approves": [
+        "quality results",
+        "security findings",
+        "deployment plan",
+        "release readiness",
+        "production authorization"
+      ]
+    }
+  },
+  "bySize": {
+    "small": [
+      "scope",
+      "release"
+    ],
+    "standard": [
+      "scope",
+      "implementation",
+      "release"
+    ],
+    "large": [
+      "scope",
+      "architecture",
+      "design",
+      "implementation",
+      "release"
+    ]
+  }
+}

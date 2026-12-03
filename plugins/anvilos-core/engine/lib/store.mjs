@@ -221,3 +221,19 @@ export function readDeliveryFile(projectDir, id, rel) {
   return existsSync(target) ? readFileSync(target, 'utf8') : null;
 }
 
+
+/** Read a JSON file directly under .anvilos/ (e.g. project.json). Returns null when absent or unreadable. */
+export function readAnvilosJson(projectDir, rel) {
+  const f = path.join(anvilosRoot(projectDir), rel);
+  if (!existsSync(f)) return null;
+  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+}
+
+/** Atomically write a JSON file directly under .anvilos/. */
+export function writeAnvilosJson(projectDir, rel, obj) {
+  const root = anvilosRoot(projectDir);
+  const f = path.resolve(root, rel);
+  if (!f.startsWith(root + path.sep)) throw new EngineError('BAD_PATH', `path escapes .anvilos: ${rel}`, 1);
+  atomicWrite(f, JSON.stringify(obj, null, 2) + '\n');
+  return f;
+}

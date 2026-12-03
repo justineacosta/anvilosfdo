@@ -2,7 +2,8 @@
 import path from 'node:path';
 import { EngineError, refuse } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
-import { SIZES, RISKS, PHASE_IDS, QUESTION_IDS } from '../lib/schema.mjs';
+import { SIZES, RISKS } from '../lib/schema.mjs';
+import { classify } from '../lib/classify.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
 function projectIdFor(ctx) {
@@ -21,18 +22,6 @@ export function classificationFromFlags(ctx) {
   return { type, size, risk, greenfield: ctx.flags.greenfield === true, layers: csvFlag(ctx, 'layers') };
 }
 
-/** Derive path/phases/gates/contract depth for a classification. Replaced by lib/classify in Task 2. */
-export function planFor(classification, config) {
-  return {
-    path: classification.type,
-    phases: [...PHASE_IDS],
-    gates: [...config.gates.bySize[classification.size]],
-    contractDepth: { required: [...QUESTION_IDS], optional: [] },
-    playbook: null,
-    nativeWorkflow: null,
-  };
-}
-
 function autonomyFrom(ctx) {
   const raw = optFlag(ctx, 'autonomy');
   const a = raw === null ? ctx.config.autonomy : Number(raw);
@@ -49,7 +38,7 @@ function init(args, ctx) {
   const id = requireArg(args, 0, 'delivery-id');
   if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
   const classification = classificationFromFlags(ctx);
-  const plan = planFor(classification, ctx.config);
+  const plan = classify(classification, ctx.config);
   const b = ctx.config.budgets;
   const state = store.newDelivery({
     id,
@@ -64,6 +53,17 @@ function init(args, ctx) {
   store.withLock(ctx.projectDir, id, () => store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx));
   store.setActive(ctx.projectDir, id);
   print(ctx, summary(state), s => `Delivery ${s.deliveryId} created (${s.path}, ${s.classification.size}); gates: ${s.gates.join(', ')}; active.`);
+  return 0;
+}
+
+function classifyPreview(_args, ctx) {
+  const classification = classificationFromFlags(ctx);
+  const plan = classify(classification, ctx.config);
+  print(ctx, { classification, ...plan }, x => `path: ${x.path}
+phases: ${x.phases.join(' → ')}
+gates: ${x.gates.join(', ')}
+required questions: ${x.contractDepth.required.join(', ')}${x.playbook ? `
+playbook: ${x.playbook}` : ''}`);
   return 0;
 }
 
@@ -103,6 +103,7 @@ function status(_args, ctx) {
 
 const ACTIONS = {
   init,
+  classify: classifyPreview,
   list,
   use,
   status,

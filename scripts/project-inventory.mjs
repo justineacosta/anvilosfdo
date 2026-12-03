@@ -1,23 +1,8 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { MARKERS as markers } from '../plugins/anvilos-core/engine/lib/project.mjs';
 const root = process.cwd();
-const markers = {
-  'Next.js': ['next.config.js','next.config.mjs','next.config.ts'],
-  'Vite': ['vite.config.js','vite.config.ts','vite.config.mjs'],
-  'React': ['src/App.tsx','src/App.jsx'],
-  'Vue': ['vite.config.ts','vue.config.js'],
-  'Angular': ['angular.json'],
-  'SvelteKit': ['svelte.config.js','svelte.config.ts'],
-  'Node.js': ['package.json'],
-  'Python': ['pyproject.toml','requirements.txt'],
-  'Rust': ['Cargo.toml'],
-  'Go': ['go.mod'],
-  'Laravel': ['artisan'],
-  'Docker': ['Dockerfile','compose.yaml','docker-compose.yml'],
-  'Supabase': ['supabase/config.toml'],
-  'Prisma': ['prisma/schema.prisma'],
-};
 const files = [];
 for (const [name, candidates] of Object.entries(markers)) if (candidates.some(p=>existsSync(path.join(root,p)))) files.push(name);
 let packageData = null;
