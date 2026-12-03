@@ -61,7 +61,7 @@ export function runEngine(args, { cwd, input, env } = {}) {
     env: { ...process.env, ...env },
   });
   let json = null;
-  if (args.includes('--json')) { try { json = JSON.parse(r.stdout); } catch { json = null; } }
+  if (args.slice(0, args.includes('--') ? args.indexOf('--') : args.length).includes('--json')) { try { json = JSON.parse(r.stdout); } catch { json = null; } }
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, json };
 }
 
