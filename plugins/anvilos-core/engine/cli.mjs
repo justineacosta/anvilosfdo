@@ -28,6 +28,9 @@ export const COMMANDS = {
   artifact: async () => ({ default: (await import('./commands/evidence.mjs')).runArtifact }),
   risk: () => import('./commands/risk.mjs'),
   quality: () => import('./commands/quality.mjs'),
+  recover: () => import('./commands/recover.mjs'),
+  checkpoint: async () => ({ default: (await import('./commands/recover.mjs')).runCheckpoint }),
+  impact: () => import('./commands/impact.mjs'),
 };
 
 export function parseArgs(argv) {
