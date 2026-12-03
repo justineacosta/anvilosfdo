@@ -24,6 +24,9 @@ export const COMMANDS = {
   reject: async () => ({ default: (await import('./commands/approve.mjs')).runReject }),
   approvals: async () => ({ default: (await import('./commands/approve.mjs')).runApprovals }),
   accept: async () => ({ default: (await import('./commands/approve.mjs')).runAccept }),
+  evidence: () => import('./commands/evidence.mjs'),
+  artifact: async () => ({ default: (await import('./commands/evidence.mjs')).runArtifact }),
+  risk: () => import('./commands/risk.mjs'),
 };
 
 export function parseArgs(argv) {
