@@ -4,7 +4,28 @@
 
 The goal is not to make every task use every capability. Anvilos discovers what is available and selects the smallest safe set needed for the current work.
 
-**Initial inventory:** 7 plugins, 95 skills, 57 specialist agents, 18 slash commands, 13 dynamic workflows, 15 executable helpers, 9 templates, and 11 integration guides.
+**Inventory (0.2.0):**
+- 7 plugins
+- 97 skills, 57 specialist agents (16 with full orchestrator contracts), 20 slash commands
+- 13 dynamic workflows, 23 playbooks, 9 templates, 11 integration guides
+- the Full Delivery Orchestrator engine
+
+## Full Delivery Orchestrator (0.2.0)
+
+`/anvilos-core:delivery <goal>` starts a governed delivery. The `delivery-orchestrator` skill classifies the work, records requirements, risks and tasks through a deterministic engine, and works through the ten Delivery Intelligence questions. It also:
+- stops at approval gates, recording only the user's own words;
+- treats a task as done only when verification actually ran and passed on the current files;
+- computes release readiness from evidence;
+- never deploys by itself.
+
+Related commands:
+- `/anvilos-core:plan`: plan only, up to the implementation gate
+- `/anvilos-core:status`
+- `/anvilos-core:resume`: read-only reconciliation, then continue
+- `/anvilos-core:impact`
+- `/anvilos-core:improve`
+
+See [docs/anvilos/ORCHESTRATOR.md](docs/anvilos/ORCHESTRATOR.md).
 
 ## Included architecture
 
@@ -80,7 +101,7 @@ Exact slash-command discovery and namespace formatting are determined by the ins
 
 ## Workflow state
 
-Anvilos stores resumable workflow files under the **target project's** `.anvilos/state/workflows/`. This data is project-local and is not uploaded by Anvilos. Add `.anvilos/state/` to the project's ignore rules (the CLI does not modify another project's `.gitignore`).
+Orchestrated deliveries live in the target project's `.anvilos/deliveries/<id>/`. That folder is meant to be committed as the audit trail; see `docs/anvilos/WORKFLOW-STATE.md`. The v0.1.0 workflow helper below stores resumable workflow files under `.anvilos/state/workflows/`. This data is project-local and is not uploaded by Anvilos. Add `.anvilos/state/` to the project's ignore rules (the CLI does not modify another project's `.gitignore`).
 
 ```bash
 node scripts/anvilos.mjs workflow init cartly-checkout --title "CartLy checkout integration"

@@ -1,10 +1,10 @@
 {
   "name": "anvilos-quality",
   "displayName": "Anvilos Quality",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Security engineering, threat modeling, software testing, code review, performance, accessibility, privacy, and supply-chain assurance.",
   "author": {
-    "name": "Anvilos Contributors"
+    "name": "Justine Acosta"
   },
   "license": "MIT",
   "keywords": [

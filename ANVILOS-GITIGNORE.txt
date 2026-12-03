@@ -1,4 +1,6 @@
 # Anvilos local runtime state and user-specific configuration
+# Note: .anvilos/deliveries/ (delivery records, reports, evidence logs, checkpoints) is meant to be COMMITTED
+# as the audit trail; each delivery folder ignores its own generated canvas.html. .anvilos/state/ holds v0.1.0 workflow files.
 .anvilos/state/
 .anvilos/cache/
 .anvilos/secrets/

@@ -1,5 +1,13 @@
 # Agent Registry
 
+> **0.2.0:** the 16 agents routed by the Full Delivery Orchestrator have full contracts and least-privilege tools:
+> - Core: `delivery-lead`, `workflow-planner`, `codebase-scout`, `plan-reviewer`, `workflow-state-auditor`, `context-curator`
+> - Engineering: `product-analyst`, `system-architect`, `backend-engineer`, `frontend-engineer`, `fullstack-wiring-engineer`
+> - Quality: `code-reviewer`, `security-reviewer`, `qa-architect`, `test-engineer`
+> - Operations: `release-manager`
+>
+> Each contract covers Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Reviewers, analysts and planners are read-only; only implementers can edit. The validator enforces the contract sections, and `CAPABILITY-AUDIT.md` lists the completeness of every agent.
+
 Agents are bounded workers. The model field is a preference, not a guarantee of availability or entitlement. Claude Code applies the tool allowlist declared in each agent file; a coordinator must still check the actual runtime capabilities.
 
 ## anvilos-core

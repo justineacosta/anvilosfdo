@@ -68,10 +68,23 @@ Small changes can skip non-applicable phases, but skipping is a documented decis
 
 `anvilos-core` owns shared process contracts. Specialist plugins can depend conceptually on core skills, but no specialist should require every other plugin. SEO must remain independently useful. Optional domain packs are loaded only when applicable. External integrations are adapters, not mandatory runtime dependencies.
 
-## 6. Workflow state
+## 6. Full Delivery Orchestrator (0.2.0)
 
-The local workflow state engine stores a versioned JSON record under the target repository's `.anvilos/state/workflows/`. It stores decisions, assumptions, blockers, artifacts, phases, timestamps, and an event history. It is a local convenience, not a source of truth stronger than the actual repository and test evidence. Resumption must reconcile the saved record with current files and Git state.
+`anvilos-core` now ships a deterministic delivery engine (`plugins/anvilos-core/engine/`), driven by the `delivery-orchestrator` skill. The engine is the single writer of `.anvilos/deliveries/<id>/delivery.json`. It enforces:
+- the ten-question Delivery Intelligence Contract
+- approval gates
+- requirement traceability
+- evidence-based task completion
+- quality gates and release readiness
+- budgets
+- read-only recovery
 
-## 7. Portability
+Hooks add an active-delivery brief at session start, and a PreToolUse guard that asks before sensitive commands. See [ORCHESTRATOR.md](ORCHESTRATOR.md).
+
+## 7. Workflow state (v0.1.0)
+
+The v0.1.0 workflow state helper stores a versioned JSON record under the target repository's `.anvilos/state/workflows/`. Version 0.2.0 deliveries use `.anvilos/deliveries/<id>/` instead (see WORKFLOW-STATE.md); v0.1.0 records convert with `delivery import-workflow`. It stores decisions, assumptions, blockers, artifacts, phases, timestamps, and an event history. It is a local convenience, not a source of truth stronger than the actual repository and test evidence. Resumption must reconcile the saved record with current files and Git state.
+
+## 8. Portability
 
 The first implementation targets Claude Code plugin conventions. The internal skill/agent/workflow concepts are kept explicit so future adapters can target other runtimes. No cross-platform support is claimed until the target platform's manifest, invocation, and permission semantics are tested.

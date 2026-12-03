@@ -1,9 +1,25 @@
 {
   "anvilos-core": {
-    "skills": 19,
+    "skills": 21,
     "agents": 6,
-    "commands": 6,
-    "workflows": 5
+    "commands": 8,
+    "workflows": 5,
+    "engine": {
+      "modules": 26,
+      "cli": "engine/cli.mjs",
+      "data": [
+        "delivery-paths",
+        "gates",
+        "routing",
+        "quality-gates",
+        "sensitive-operations"
+      ]
+    },
+    "hooks": [
+      "SessionStart",
+      "SubagentStart",
+      "PreToolUse"
+    ]
   },
   "anvilos-engineering": {
     "skills": 14,

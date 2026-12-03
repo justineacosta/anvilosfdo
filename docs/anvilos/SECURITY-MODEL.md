@@ -27,7 +27,18 @@
 
 ## Hooks
 
-Initial hooks add contextual text only. They do not use network, read environment secrets, modify files, or launch agents. If hooks are expanded, each must have a bounded timeout, clear input/output contract, safe failure mode, and tests.
+- **SessionStart** and **SubagentStart** add context text only. SessionStart includes the active delivery's brief status.
+- **PreToolUse (Bash guard, 0.2.0)** classifies commands against `engine/data/sensitive-operations.json` plus project `sensitiveOperations.extraPatterns`. On a match it returns `permissionDecision: "ask"` with a reason that names the rule and the delivery's release-gate status.
+  - It **never** returns allow or deny.
+  - It has a 3 s timeout, fails open (prints nothing) on any error, and makes no network calls.
+
+No hook reads secrets, modifies files, or launches agents. Each hook has tests (`anvilos-tests/hooks.test.mjs`, `anvilos-tests/engine/guard.test.mjs`).
+
+## Approvals and evidence (0.2.0)
+
+- **Gate approvals and operation approvals** (`approve --op <class> --target <env>`) store the user's quoted words, the recorder and the time. They go stale when scope or plan changes, and an operation approval never carries over to a different target. These records are an **audit trail, not authentication**: the engine can't verify who typed the statement.
+- **"Executed" evidence** comes only from `evidence run`. It runs without a shell; on Windows, `.cmd` shims go through `cmd.exe` with metacharacters refused. Output and stored command lines are redacted (tokens, keys, connection strings, private keys) and capped at 64 KB.
+- **Reviews count toward quality gates** only when the reviewer is not the reviewed task's owner. Critical security findings can't be waived.
 
 ## Scripts
 

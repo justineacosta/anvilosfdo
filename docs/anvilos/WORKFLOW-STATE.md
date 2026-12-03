@@ -1,5 +1,28 @@
 # Workflow State and Resumption
 
+## Delivery state (0.2.0)
+
+Deliveries managed by the Full Delivery Orchestrator live in `.anvilos/deliveries/<id>/`:
+
+| Path | Content | Git |
+|---|---|---|
+| `delivery.json` | Authoritative record (schema v2: `schemas/delivery.schema.json`). Written only by the engine, atomically and under a lock | commit |
+| `reports/` | Contract reports Q01–Q10 and the final report. Generated blocks are refreshed; human text is preserved | commit |
+| `evidence/EV-*.log` | Redacted command output, capped at 64 KB | commit |
+| `checkpoints/` | State snapshots taken at gate approvals and on demand | commit |
+| `canvas.html` | Generated read-only board | ignored (per-delivery `.gitignore`) |
+
+Other files:
+- `.anvilos/active` names the active delivery.
+- `.anvilos/project.json` holds project knowledge.
+- `.anvilos/config.json` is optional project configuration.
+
+**Recovery:** `recover reconcile` compares the record with git and the evidence. It reports interrupted tasks, stale or missing evidence, stale approvals and answers, HEAD movement and unowned changes. It never re-runs anything.
+
+The rest of this page describes the v0.1.0 workflow-state helper, which remains supported.
+
+## v0.1.0 workflow state
+
 ## Location
 
 Workflow state is local to the target project:

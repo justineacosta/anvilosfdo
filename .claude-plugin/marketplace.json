@@ -1,17 +1,17 @@
 {
   "name": "anvilos",
   "owner": {
-    "name": "Anvilos Contributors"
+    "name": "Justine Acosta"
   },
   "metadata": {
-    "description": "Anvilos — a modular Claude Code software engineering operating system",
-    "version": "0.1.0"
+    "description": "Anvilos \u2014 a modular Claude Code software engineering operating system",
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "anvilos-core",
       "source": "./plugins/anvilos-core",
-      "description": "Core orchestration, disciplined development methodology, resumable workflow state, skill authoring, and plugin governance.",
+      "description": "Full Delivery Orchestrator (deterministic delivery engine, Delivery Intelligence Contract, approvals, evidence, quality gates, recovery) plus core methodology, workflow state, skill authoring and governance.",
       "strict": true
     },
     {

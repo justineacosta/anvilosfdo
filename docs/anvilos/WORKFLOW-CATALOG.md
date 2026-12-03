@@ -1,5 +1,9 @@
 # Workflow Catalog
 
+> **0.2.0:** the orchestrator selects a **delivery path** from the classification. There are 13 paths (bug-fix, feature-change, feature-delivery, greenfield-product, refactor, ui-redesign, api-development, database-migration, security-review, performance, dependency-upgrade, release-preparation, maintenance), each with its own lifecycle phases 00–11 and gates scaled by size.
+>
+> The data lives in `plugins/anvilos-core/engine/data/delivery-paths.json` and is documented in the orchestrator skill's `references/lifecycle.md`. The playbooks below remain the human-readable phase contracts.
+
 Workflows combine skills, agents, scripts, checkpoints, approvals, and verification. Dynamic modules live inside plugin `workflows/` directories. Every dynamic workflow has a portable playbook in `docs/workflows/`.
 
 ## Standard lifecycle

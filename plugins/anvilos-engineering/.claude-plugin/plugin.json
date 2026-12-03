@@ -1,10 +1,10 @@
 {
   "name": "anvilos-engineering",
   "displayName": "Anvilos Engineering",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Product discovery, requirements, architecture, design systems, database and API engineering, frontend, backend, and full-stack integration.",
   "author": {
-    "name": "Anvilos Contributors"
+    "name": "Justine Acosta"
   },
   "license": "MIT",
   "keywords": [
