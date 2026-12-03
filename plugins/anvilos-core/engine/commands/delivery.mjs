@@ -48,7 +48,7 @@ function init(args, ctx) {
     classification,
     ...plan,
     autonomy: autonomyFrom(ctx),
-    budgetLimits: { agentDispatches: b[classification.size]?.agentDispatches ?? 40, retriesPerTask: b.retriesPerTask, parallelWriters: b.parallelWriters },
+    budgetLimits: { agentDispatches: 40, ...(b[classification.size] || {}), retriesPerTask: b.retriesPerTask, parallelWriters: b.parallelWriters },
   }, ctx);
   store.withLock(ctx.projectDir, id, () => store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx));
   store.setActive(ctx.projectDir, id);
