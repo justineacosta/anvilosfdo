@@ -15,6 +15,7 @@ export const COMMANDS = {
   delivery: () => import('./commands/delivery.mjs'),
   project: () => import('./commands/project.mjs'),
   contract: () => import('./commands/contract.mjs'),
+  registry: () => import('./commands/registry.mjs'),
 };
 
 export function parseArgs(argv) {
