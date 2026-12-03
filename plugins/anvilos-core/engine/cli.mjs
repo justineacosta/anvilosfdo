@@ -14,6 +14,7 @@ const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client',
 export const COMMANDS = {
   delivery: () => import('./commands/delivery.mjs'),
   project: () => import('./commands/project.mjs'),
+  contract: () => import('./commands/contract.mjs'),
 };
 
 export function parseArgs(argv) {
