@@ -1,0 +1,15 @@
+{
+  "name": "anvilos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular Claude Code software engineering operating system with the Full Delivery Orchestrator",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "validate": "node scripts/anvilos.mjs validate",
+    "test": "node scripts/run-tests.mjs anvilos-tests && python -m unittest discover -s anvilos-tests -p \"test_*.py\"",
+    "test:node": "node scripts/run-tests.mjs anvilos-tests",
+    "evals": "node scripts/run-tests.mjs evals/orchestration"
+  }
+}
