@@ -171,13 +171,25 @@
     },
     "change-impact": {
       "primary": [
-        "anvilos-quality:regression-analysis"
+        "anvilos-core:change-impact-analysis"
       ],
       "specialists": [
+        "anvilos-quality:regression-analysis",
         "anvilos-engineering:application-audit"
       ],
       "agents": [
         "anvilos-core:codebase-scout"
+      ]
+    },
+    "retrospective": {
+      "primary": [
+        "anvilos-core:delivery-retrospective"
+      ],
+      "specialists": [
+        "anvilos-operations:maintenance-operations"
+      ],
+      "agents": [
+        "anvilos-core:plan-reviewer"
       ]
     }
   }

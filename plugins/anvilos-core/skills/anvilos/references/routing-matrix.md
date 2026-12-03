@@ -1,17 +1,27 @@
 # Anvilos Routing Matrix
 
-| Intent | Primary skill | Specialist skills | Typical agents |
-|---|---|---|---|
-| New/ambiguous feature | brainstorming → requirements-engineering | writing-plans, plan-canvas if visual | product-analyst, system-architect |
-| Existing app assessment | application-audit | security-engineering, testing-qa | codebase-scout, security-reviewer, qa-architect |
-| Build UI | frontend-engineering | design-system-engineering, accessibility-audit | frontend-engineer, design-system-engineer |
-| Build service/API | backend-engineering | database-engineering, api-contract-design, security-engineering | backend-engineer, database-architect, api-architect |
-| Connect entire module | fullstack-wiring | form-and-workflow-engineering, data-contract-engineering, testing-qa | fullstack-wiring-engineer |
-| Defect | systematic-debugging | test-driven-development, regression-analysis | codebase-scout, test-engineer |
-| Security review | threat-modeling | security-engineering, dependency-supply-chain | threat-modeler, security-reviewer |
-| Quality gate | release-quality-gates | testing-qa, code-review, accessibility-audit | code-reviewer, qa-architect |
-| Deployment | release-management | deployment-release, observability-operations | release-manager, devops-engineer |
-| SEO | seo | selected `seo-*` specialists | seo-lead and relevant category agents |
-| Provider integration | integration-engineering | mcp-integration, external-service-integration | mcp-architect, provider-contract-reviewer |
+The authoritative routing table is the engine data file `engine/data/routing.json`, resolved against installed capabilities by:
 
-Use only capabilities installed and relevant to the actual request.
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" registry route <intent> --json
+```
+
+| Intent | Primary skill | Typical agents |
+|---|---|---|
+| new-feature | brainstorming → requirements-engineering | product-analyst, system-architect |
+| existing-app-assessment | application-audit | codebase-scout, security-reviewer, qa-architect |
+| build-ui | frontend-engineering | frontend-engineer, design-system-engineer |
+| build-api | backend-engineering | backend-engineer, database-architect, api-architect |
+| wire-module | fullstack-wiring | fullstack-wiring-engineer |
+| defect | systematic-debugging | codebase-scout, test-engineer |
+| security-review | threat-modeling | threat-modeler, security-reviewer |
+| quality-gate | release-quality-gates | code-reviewer, qa-architect |
+| deployment | release-management | release-manager, devops-engineer |
+| database-migration | database-migrations | migration-reviewer, database-architect |
+| seo | seo | seo-lead |
+| provider-integration | integration-engineering | mcp-architect, provider-contract-reviewer |
+| visual-planning | plan-canvas | ux-design-reviewer |
+| change-impact | change-impact-analysis | codebase-scout |
+| retrospective | delivery-retrospective | plan-reviewer |
+
+Use only capabilities that are installed and relevant to the actual request.

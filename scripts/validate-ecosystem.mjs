@@ -17,9 +17,9 @@ for (const entry of market?.plugins||[]) {
   for (const folder of ['skills','agents','commands','workflows']) {
     const p=path.join(dir,folder); if (!existsSync(p)) continue;
     for (const file of walk(p)) {
-      if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name');}
+      if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name'); checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
       if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name');}
-      if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description');}
+      if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
       if (folder==='workflows' && file.endsWith('.js')) {
         workflows++;
         const source=readFileSync(file,'utf8');
@@ -33,6 +33,15 @@ for (const entry of market?.plugins||[]) {
   const hp=path.join(dir,'hooks','hooks.json'); if (existsSync(hp)) readJson(hp);
 }
 function* walk(dir){ for(const entry of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);if(entry.isDirectory())yield*walk(p);else yield p;} }
+function checkEngineRefs(file, plugin){
+  const text=readFileSync(file,'utf8');
+  const rel=path.relative(root,file);
+  if (text.includes('node scripts/anvilos.mjs')) errors.push(`${rel}: references the repo-root CLI (not shipped with installed plugins); use the anvilos-core engine`);
+  if (text.includes('engine/cli.mjs')) {
+    if (plugin!=='anvilos-core') errors.push(`${rel}: references engine/cli.mjs outside anvilos-core; \${CLAUDE_PLUGIN_ROOT} would point at the wrong plugin — delegate to anvilos-core skills`);
+    else if (!text.includes('node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"')) errors.push(`${rel}: engine must be invoked as node "\${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`);
+  }
+}
 function checkFrontmatter(file,required){ const text=readFileSync(file,'utf8'); if(!text.startsWith('---\n')) errors.push(`${path.relative(root,file)}: frontmatter missing`); else {const end=text.indexOf('\n---',4);if(end<0)errors.push(`${path.relative(root,file)}: frontmatter not closed`);else if(!new RegExp(`^${required}:\\s*.+$`,'m').test(text.slice(4,end)))errors.push(`${path.relative(root,file)}: ${required} missing in frontmatter`);} }
 if (existsSync(path.join(root,'scripts','anvilos.mjs'))) workflows += 0; else errors.push('CLI script missing.');
 console.log(`Anvilos structural validation: ${errors.length?'FAIL':'PASS'}`);

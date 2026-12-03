@@ -3,4 +3,4 @@ description: Show Anvilos capabilities and current workflow state.
 argument-hint: "[--json]"
 ---
 
-Run `node scripts/anvilos.mjs status` and summarize available plugins, local state, and detected project markers. Do not expose secrets.
+Use the `anvilos-status` skill: run the anvilos-core engine `status` and summarize the active delivery and available capabilities. Do not expose secrets.
