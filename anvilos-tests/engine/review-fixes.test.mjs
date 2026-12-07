@@ -118,7 +118,8 @@ test('I5: redaction covers JSON keys, provider tokens, JWTs, Basic auth and more
     ['glpat-' + 'b'.repeat(20), 'glpat-' + 'b'.repeat(20)],
     ['AIza' + 'c'.repeat(35), 'AIza' + 'c'.repeat(35)],
     ['npm_' + 'd'.repeat(36), 'npm_' + 'd'.repeat(36)],
-    ['eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.sig_nature-xyz', 'eyJzdWIiOiIxIn0'],
+    // Fake JWT assembled at runtime so secret scanners don't flag the fixture: {"alg":"HS256"}.{"sub":"1"}.<not a signature>
+    [['eyJhbGciOiJIUzI1NiJ9', 'eyJzdWIiOiIxIn0', 'sig_nature-xyz'].join('.'), 'eyJzdWIiOiIxIn0'],
     ['Authorization: Basic dXNlcjpwYXNz', 'dXNlcjpwYXNz'],
     ['DB_PASS=s3cretvalue', 's3cretvalue'],
     ['AWS_CREDENTIALS=abc123xyz', 'abc123xyz'],
