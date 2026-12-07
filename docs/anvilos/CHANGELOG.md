@@ -27,6 +27,16 @@
   - duplicate LICENSE removed
   - `.gitattributes` enforces LF so frontmatter validation works on Windows checkouts
 - **Versions** bumped to 0.2.0; the author is set to Justine Acosta.
+- **Final-review hardening:**
+  - atomic directory lock with bounded wait;
+  - deliveryId/folder mismatch refused;
+  - task verification locked after start;
+  - unfingerprinted evidence counts as stale;
+  - broader secret redaction; `.env*` files are never read;
+  - more guard patterns, plus a PowerShell guard;
+  - empty ownership conflicts with every other writer;
+  - negative review verdicts fail the gate;
+  - Windows `.cmd` shims (claude, npm) spawn portably in the root CLI.
 
 ## 0.1.0 — Initial generated release
 - Introduced six core/specialist Claude Code plugins plus an optional domain-packs plugin (seven installable plugins total).

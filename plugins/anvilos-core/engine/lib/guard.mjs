@@ -4,6 +4,7 @@ import { loadData } from './data.mjs';
 import { getActive, load, loadConfig } from './store.mjs';
 import { approvalStatus } from './approvals.mjs';
 
+export const GUARDED_TOOLS = ['Bash', 'PowerShell'];
 let compiled = null;
 function rules() {
   compiled ??= loadData('sensitive-operations').patterns.map(p => ({ ...p, re: new RegExp(p.pattern, 'i') }));
@@ -35,7 +36,7 @@ function deliveryNote(cwd) {
 
 /** guardDecision(hookInput) → PreToolUse hook output object, or null when not sensitive. */
 export function guardDecision(input) {
-  if (!input || input.tool_name !== 'Bash') return null;
+  if (!input || !GUARDED_TOOLS.includes(input.tool_name)) return null;
   const cwd = input.cwd || process.cwd();
   let extra = [];
   try { extra = loadConfig(cwd).sensitiveOperations?.extraPatterns || []; } catch { /* default patterns only */ }

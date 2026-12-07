@@ -41,6 +41,8 @@ export function addTask(state, input, ctx) {
 export function updateTask(state, id, patch, ctx) {
   const t = findRecord(state.tasks, id, 'task');
   for (const k of Object.keys(patch || {})) if (!EDITABLE.includes(k)) throw new EngineError('USAGE', `task field '${k}' cannot be updated (status changes use start/submit/complete/fail/block)`, 1);
+  const locked = ['kind', 'verification', 'ownedPaths'].filter(k => k in (patch || {}));
+  if (locked.length && t.startedAt) throw refuse('RULE_TASK', `task ${id} has already started; its ${locked.join(', ')} cannot change. Cancel it (\`task cancel ${id} --reason …\`) and add a re-planned task instead`);
   const next = { ...t, ...patch };
   if (patch.ownedPaths) next.ownedPaths = patch.ownedPaths.map(normalizeGlob);
   checkFields(state, next);
@@ -119,7 +121,8 @@ export function startTask(state, id, opts, ctx) {
   if (WRITER_KINDS.includes(t.kind)) {
     for (const o of state.tasks) {
       if (o.id === id || o.status !== 'in_progress' || !WRITER_KINDS.includes(o.kind)) continue;
-      if (globsOverlap(t.ownedPaths, o.ownedPaths) && !(isolation === 'worktree' && o.isolation === 'worktree')) {
+      const mine = t.ownedPaths.length ? t.ownedPaths : ['**'], theirs = o.ownedPaths.length ? o.ownedPaths : ['**'];
+      if (globsOverlap(mine, theirs) && !(isolation === 'worktree' && o.isolation === 'worktree')) {
         throw refuse('RULE_TASK', `task ${id} owned paths overlap active task ${o.id} (${o.ownedPaths.join(', ')}); run them sequentially or isolate both in worktrees (--isolation worktree)`);
       }
     }

@@ -28,7 +28,7 @@
 ## Hooks
 
 - **SessionStart** and **SubagentStart** add context text only. SessionStart includes the active delivery's brief status.
-- **PreToolUse (Bash guard, 0.2.0)** classifies commands against `engine/data/sensitive-operations.json` plus project `sensitiveOperations.extraPatterns`. On a match it returns `permissionDecision: "ask"` with a reason that names the rule and the delivery's release-gate status.
+- **PreToolUse (Bash and PowerShell guard, 0.2.0)** classifies commands against `engine/data/sensitive-operations.json` plus project `sensitiveOperations.extraPatterns`. On a match it returns `permissionDecision: "ask"` with a reason that names the rule and the delivery's release-gate status.
   - It **never** returns allow or deny.
   - It has a 3 s timeout, fails open (prints nothing) on any error, and makes no network calls.
 

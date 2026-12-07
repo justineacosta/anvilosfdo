@@ -51,6 +51,13 @@ export function globsOverlap(a, b) {
 }
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', '.anvilos']);
+const SECRET_FILE = /^\.env(\..+)?$/;
+const SAFE_ENV = /^\.env\.(example|sample|template|dist)$/;
+/** True for .env / .env.* files that may hold secrets (.env.example etc. are allowed). They are never read. */
+export function isSecretFile(rel) {
+  const base = normalizeGlob(rel).split('/').pop();
+  return SECRET_FILE.test(base) && !SAFE_ENV.test(base);
+}
 
 /** Project files (forward slashes, sorted): git tracked + untracked-not-ignored, else a directory walk. Excludes .anvilos/. */
 export function listProjectFiles(dir) {
@@ -70,7 +77,7 @@ export function listProjectFiles(dir) {
     };
     walk(dir, '');
   }
-  return [...new Set(files.map(normalizeGlob))].filter(f => !f.startsWith('.anvilos/')).sort();
+  return [...new Set(files.map(normalizeGlob))].filter(f => !f.startsWith('.anvilos/') && !isSecretFile(f)).sort();
 }
 
 /** sha256 over sorted `path\0content\0` of project files matching globs (missing files hash as deleted). */

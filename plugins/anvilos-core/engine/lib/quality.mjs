@@ -12,6 +12,7 @@ import { isTaskVerified } from './verification.mjs';
 export const QUALITY_GATES = Object.keys(loadData('quality-gates').gates);
 const REVIEW_GATES = ['code-review', 'security'];
 const TAGGED_GATES = ['accessibility', 'docs', 'operational'];
+const NEGATIVE_REVIEW = ['changes-requested', 'rejected'];
 
 export function requiredQualityGates(state, knowledge, config) {
   const c = state.classification;
@@ -63,7 +64,7 @@ function evaluateRaw(state, gate, ctx) {
         if (!e) { blocked = true; reasons.push(`${t.id}: no evidence for \`${commandKey(v)}\``); continue; }
         basis.push(e.id);
         if (e.result !== 'executed-passed') { failed = true; reasons.push(`${t.id}: \`${commandKey(v)}\` failed (${e.id})`); }
-        else if (current && e.fingerprint && e.fingerprint !== current) { blocked = true; reasons.push(`${t.id}: evidence ${e.id} is stale (files changed since)`); }
+        else if (current && (!e.fingerprint || e.fingerprint !== current)) { blocked = true; reasons.push(`${t.id}: evidence ${e.id} is stale (files changed since, or not fingerprinted)`); }
       }
     }
     return { status: failed ? 'FAILED' : blocked ? 'BLOCKED' : 'PASS', reasons, basis };
@@ -83,6 +84,10 @@ function evaluateRaw(state, gate, ctx) {
     basis.push(...independent.map(e => e.id));
     const covered = new Set(independent.flatMap(e => e.relatesTo || []));
     const uncovered = live.filter(t => t.kind === 'implementation' && !covered.has(t.id)).map(t => t.id);
+    const verdict = new Map();
+    for (const e of independent) for (const key of (e.relatesTo?.length ? e.relatesTo : ['*'])) verdict.set(key, e);
+    const negative = [...verdict.values()].filter(e => NEGATIVE_REVIEW.includes(e.result));
+    if (negative.length) return { status: 'FAILED', reasons: [...reasons, ...[...new Set(negative)].map(e => `${e.id} review result: ${e.result}`)], basis };
     const fv = findingsVerdict(state, gate);
     if (fv.status === 'FAILED') return { status: 'FAILED', reasons: [...reasons, ...fv.reasons], basis };
     if (uncovered.length) return { status: 'BLOCKED', reasons: [...reasons, `review does not cover: ${uncovered.join(', ')}`], basis };

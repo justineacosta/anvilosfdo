@@ -2,7 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { git, isGitRepo } from './git.mjs';
-import { listProjectFiles, matchesAny, normalizeGlob } from './paths.mjs';
+import { listProjectFiles, matchesAny, normalizeGlob, isSecretFile } from './paths.mjs';
+import { redact } from './redact.mjs';
 
 export const MAX_REFS = 200;
 const TEST_FILE = /(^|\/)(test|tests|__tests__|spec)\/|\.(test|spec)\.[a-z]+$/;
@@ -21,12 +22,13 @@ export function impact(projectDir, state, targets) {
     if (isGitRepo(projectDir)) {
       const args = ['grep', '-n', '-I', '--untracked', '-F'];
       for (const t of tokens) args.push('-e', t);
-      args.push('--', '.', ':(exclude).anvilos');
+      // Secret files are excluded from the search itself (never read), and filtered again defensively.
+      args.push('--', '.', ':(exclude).anvilos', ':(exclude,glob)**/.env', ':(exclude,glob)**/.env.*');
       const r = git(args, projectDir, 30000);
       references = r.stdout.split('\n').filter(Boolean).map(line => {
         const m = /^(.*?):(\d+):(.*)$/.exec(line);
         return m ? { file: m[1].replace(/\\/g, '/'), line: Number(m[2]), text: m[3].trim().slice(0, 200) } : null;
-      }).filter(Boolean);
+      }).filter(r => r && !isSecretFile(r.file));
     } else {
       for (const f of all) {
         let text;
@@ -36,6 +38,7 @@ export function impact(projectDir, state, targets) {
       }
     }
   }
+  references = references.map(r => ({ ...r, text: redact(r.text) }));
   const truncated = references.length > MAX_REFS;
   references = references.slice(0, MAX_REFS);
   const touched = [...new Set([...files, ...references.map(r => r.file)])];

@@ -12,7 +12,7 @@ export function verificationStatus(projectDir, state, task) {
     if (!e) { problems.push({ command, status: 'missing' }); continue; }
     basis.push(e.id);
     if (e.result !== 'executed-passed') problems.push({ command, status: 'failed', evidence: e.id });
-    else if (e.fingerprint && e.fingerprint !== current) problems.push({ command, status: 'stale', evidence: e.id });
+    else if (!e.fingerprint || e.fingerprint !== current) problems.push({ command, status: 'stale', evidence: e.id });
   }
   return { ok: problems.length === 0, problems, basis };
 }

@@ -1,5 +1,6 @@
 // State Management: the only module that reads or writes .anvilos/ files.
-import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, readdirSync, openSync, closeSync, unlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, readdirSync, unlinkSync, rmSync, statSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { EngineError } from './errors.mjs';
 import { assertDeliveryId } from './ids.mjs';
@@ -7,6 +8,13 @@ import { validateDelivery, validateConfig, QUESTION_IDS } from './schema.mjs';
 import { gitHead } from './git.mjs';
 
 const LOCK_STALE_MS = 10 * 60 * 1000;
+const RETRYABLE = new Set(['EPERM', 'EACCES', 'EBUSY', 'EEXIST', 'ENOTEMPTY', 'ENOENT']);
+const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+/** Default bounded wait for a busy lock (ms). Override with ANVILOS_LOCK_WAIT_MS. */
+export function defaultLockWaitMs() {
+  const v = Number(process.env.ANVILOS_LOCK_WAIT_MS);
+  return Number.isFinite(v) && v >= 0 ? v : 15000;
+}
 
 export function defaultConfig() {
   return {
@@ -56,14 +64,22 @@ export function load(projectDir, id) {
   }
   const errors = validateDelivery(state);
   if (errors.length) throw new EngineError('BAD_STATE', `delivery state failed validation (${p.file}): ${errors.slice(0, 5).join('; ')}. The file was left untouched.`, 1);
+  if (state.deliveryId !== id) throw new EngineError('BAD_STATE', `deliveryId '${state.deliveryId}' in ${p.file} does not match its folder '${id}'. The file was left untouched; fix the id or move the folder.`, 1);
   return state;
 }
 
 function atomicWrite(file, text) {
   mkdirSync(path.dirname(file), { recursive: true });
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
-  renameSync(tmp, file);
+  // Windows: rename over a file another process has open fails transiently (EPERM/EACCES/EBUSY). Retry with backoff.
+  for (let i = 0; ; i++) {
+    try { renameSync(tmp, file); return; }
+    catch (e) {
+      if (i >= 40 || !['EPERM', 'EACCES', 'EBUSY'].includes(e.code)) { try { unlinkSync(tmp); } catch { /* ignore */ } throw e; }
+      sleep(Math.min(5 * (i + 1), 100));
+    }
+  }
 }
 
 /** Validate and atomically write state, appending one history entry. */
@@ -81,32 +97,71 @@ export function save(projectDir, state, event, ctx) {
   return state;
 }
 
-function release(lock) { try { unlinkSync(lock); } catch { /* already gone */ } }
+// Lock = a directory (mkdir is atomic on every platform) holding an owner token. Staleness is judged from the
+// directory's mtime, never from its contents, so a just-created lock is never mistaken for a stale one.
+function lockAgeMs(lock) {
+  try { return Date.now() - statSync(lock).mtimeMs; } catch { return null; }
+}
 
-/** Run fn while holding the delivery's lock file. Supports sync and async fn. */
-export function withLock(projectDir, id, fn) {
+function tryAcquire(lock, token) {
+  try { mkdirSync(lock); }
+  catch (e) { if (RETRYABLE.has(e.code)) return false; throw e; }
+  try { writeFileSync(path.join(lock, 'owner'), JSON.stringify({ pid: process.pid, at: new Date().toISOString(), token })); } catch { /* owner info is advisory */ }
+  return true;
+}
+
+function breakStale(lock) {
+  // Rename first (atomic): only one contender wins the right to delete a stale lock.
+  const grave = `${lock}.stale.${randomBytes(6).toString('hex')}`;
+  try { renameSync(lock, grave); } catch { return; }
+  try { rmSync(grave, { recursive: true, force: true }); } catch { /* ignore */ }
+}
+
+function release(lock, token) {
+  try {
+    const owner = JSON.parse(readFileSync(path.join(lock, 'owner'), 'utf8'));
+    if (owner.token !== token) return; // not ours (we were broken as stale and someone else holds it now)
+  } catch { return; }
+  const grave = `${lock}.released.${token}`;
+  try { renameSync(lock, grave); rmSync(grave, { recursive: true, force: true }); } catch { /* ignore */ }
+}
+
+function ownerInfo(lock) {
+  try { return JSON.parse(readFileSync(path.join(lock, 'owner'), 'utf8')); } catch { return null; }
+}
+
+/**
+ * Run fn while holding the delivery's lock. Waits up to opts.waitMs (default 15 s, env ANVILOS_LOCK_WAIT_MS) for a busy
+ * lock, breaks locks older than 10 minutes, and releases only a lock it owns. Supports sync and async fn.
+ */
+export function withLock(projectDir, id, fn, opts = {}) {
   const p = paths(projectDir, id);
   mkdirSync(p.dir, { recursive: true });
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const fd = openSync(p.lock, 'wx');
-      writeFileSync(fd, JSON.stringify({ pid: process.pid, at: new Date().toISOString() }));
-      closeSync(fd);
-      break;
-    } catch (err) {
-      if (err.code !== 'EEXIST') throw err;
-      let info = null;
-      try { info = JSON.parse(readFileSync(p.lock, 'utf8')); } catch { /* unreadable lock counts as stale */ }
-      const age = info?.at ? Date.now() - Date.parse(info.at) : Infinity;
-      if (attempt === 0 && !(age < LOCK_STALE_MS)) { release(p.lock); continue; }
+  const token = randomBytes(8).toString('hex');
+  const deadline = Date.now() + (opts.waitMs ?? defaultLockWaitMs());
+  for (let i = 0; ; i++) {
+    let legacyFile = false;
+    try { legacyFile = !statSync(p.lock).isDirectory(); } catch { legacyFile = false; }
+    if (legacyFile) {
+      // Legacy (pre-0.2.0 review fix) lock file: same staleness rule, judged by mtime.
+      const age = lockAgeMs(p.lock);
+      if (age !== null && age >= LOCK_STALE_MS) { try { unlinkSync(p.lock); } catch { /* ignore */ } }
+    } else if (tryAcquire(p.lock, token)) break;
+    else {
+      const age = lockAgeMs(p.lock);
+      if (age !== null && age >= LOCK_STALE_MS) { breakStale(p.lock); continue; }
+    }
+    if (Date.now() >= deadline) {
+      const info = ownerInfo(p.lock);
       throw new EngineError('LOCKED', `delivery is locked by pid ${info?.pid ?? '?'} since ${info?.at ?? 'unknown'}; retry shortly`, 1);
     }
+    sleep(Math.min(10 + i * 10, 150) + Math.floor(Math.random() * 20));
   }
   let result;
   try { result = fn(); }
-  catch (e) { release(p.lock); throw e; }
-  if (result && typeof result.then === 'function') return result.finally(() => release(p.lock));
-  release(p.lock);
+  catch (e) { release(p.lock, token); throw e; }
+  if (result && typeof result.then === 'function') return result.finally(() => release(p.lock, token));
+  release(p.lock, token);
   return result;
 }
 

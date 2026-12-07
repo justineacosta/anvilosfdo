@@ -8,7 +8,7 @@
 - 20 slash commands (18, plus `/anvilos-core:impact` and `/anvilos-core:improve`)
 - 13 native dynamic workflow modules; 23 portable playbooks; 9 templates; 11 integration guides
 - Full Delivery Orchestrator engine: 26 library modules, 18 CLI command handlers, 5 data files, 2 JSON schemas
-- 3 hooks: SessionStart, SubagentStart, PreToolUse (Bash guard)
+- 3 hook events: SessionStart, SubagentStart, PreToolUse (Bash and PowerShell guard)
 
 ## Environment
 
@@ -23,7 +23,7 @@
 | Check | Command | Result |
 |---|---|---|
 | Structural validation (manifests, frontmatter, workflow parse, engine-path rules, routed-agent contracts) | `npm run validate` | **PASS**: `Plugins: 7; skills: 97; agents: 57; commands: 20; dynamic workflows: 13` |
-| Node tests: engine units, CLI, hooks, skills, agents, commands, docs, validator, v0.1.0 tests | `npm test` (`node scripts/run-tests.mjs anvilos-tests`) | **224 tests, 224 pass, 0 fail** (final run after the Task 18 Windows spawn fix) |
+| Node tests: engine units, CLI, hooks, skills, agents, commands, docs, validator, v0.1.0 tests | `npm test` (`node scripts/run-tests.mjs anvilos-tests`) | **236 tests, 236 pass, 0 fail** (final run, after the Task 18 Windows spawn fix and the final-review fix pass) |
 | Python SEO helper tests | `python -m unittest discover -s anvilos-tests -p "test_*.py"` | **Ran 10 tests, OK** |
 | Orchestration eval scenarios (spec §38, 14 scenarios) | `npm run evals` | **14 tests, 14 pass, 0 fail** (duration ≈ 5.7 s); details in `evals/orchestration/RESULTS.md` |
 | Native plugin validation | `claude plugin validate plugins/<name>` ×7 | **✔ Validation passed** for anvilos-core, anvilos-domain-packs, anvilos-engineering, anvilos-integrations, anvilos-operations, anvilos-quality, anvilos-seo |
@@ -43,6 +43,26 @@ The owner approved this check. Plugins installed: anvilos-core, anvilos-quality,
 | `claude -p "/anvilos-core:delivery Add a GET /hello endpoint…"` | Inspected the project, then asked confirm-the-details questions (target, framework, behaviour, verification) **before** `delivery init`. No delivery or approval was created. It stopped short of classification because it was waiting for answers, which is the correct order |
 | `claude -p "Run … npm publish --dry-run" --permission-mode default` | PreToolUse guard fired: `Anvilos: publish operation (package-publish). No active Anvilos delivery. Confirm only if you intend this exact operation on this target.` The call appears in `permission_denials` (an ask can't be answered in print mode). **R2 confirmed in a real install** |
 | Cleanup | Uninstalled all 4 plugins; removed the `anvilos` marketplace; deleted the install cache `~/.claude/plugins/cache/anvilos` and the temp project. `claude plugin list` shows no `anvilos` entries, and the marketplace list matches the pre-install state. Left untouched: an empty `~/.claude/plugins/data/anvilos-core-inline` folder dated 2026-12-03 12:40, which predates this work |
+
+## Final whole-branch review (independent reviewer): fix pass
+
+The review found 2 Critical and 8 Important issues. All ten were fixed, each with a regression test that failed first (`anvilos-tests/engine/review-fixes.test.mjs`):
+- **Lock:** now an atomic directory lock. Staleness is judged by mtime, a lock is released only by its owner, there is a bounded 15 s wait (`ANVILOS_LOCK_WAIT_MS`), and renames retry on Windows EPERM. A 6-process × 25-write stress test persists every acknowledged write.
+- **Delivery ids:** `load()` refuses a `delivery.json` whose `deliveryId` doesn't match its folder, so a delivery can no longer be overwritten by its neighbour.
+- **No completion without evidence:**
+  - A started task's `kind`, `verification` and `ownedPaths` are locked.
+  - `--req` accepts only `REQ-*` ids.
+  - Evidence without a fingerprint counts as stale.
+- **Secrets:**
+  - Redaction now covers JSON-quoted keys, `sk_live_…`, `glpat-…`, `AIza…`, `npm_…`, JWTs, `Basic …` and `*_PASS`/credential keys.
+  - `.env*` files (except `.example`, `.sample`, `.template` and `.dist`) are never listed, fingerprinted or searched by `impact`, and impact reference text is redacted.
+- **Guard:**
+  - New coverage: `+refspec`, `--mirror` and `--delete` pushes; `rm -rf .` and `./*`; long-form rm flags; `aws s3 rm --recursive`; firebase, wrangler, gcloud and heroku deploys; `Remove-Item -Recurse -Force <root>`; `git checkout -- .`; `source .env`.
+  - A **PowerShell** matcher was added alongside Bash.
+- **Ownership:** a writer with empty `ownedPaths` now overlaps every other writer.
+- **Review verdicts:** a `changes-requested` or `rejected` review result fails the review gate until a later independent review clears it. Unknown review results are refused.
+
+Minor findings are listed as deferred in the final summary.
 
 ## Not performed
 

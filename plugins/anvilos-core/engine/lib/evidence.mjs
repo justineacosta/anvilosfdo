@@ -14,6 +14,7 @@ export function commandKey(cmd) {
 export const LOG_CAP = 65536;
 const TRUNCATED = '\n[anvilos: log truncated at 64 KB]\n';
 export const EXEC_KINDS = ['test', 'build', 'lint', 'typecheck', 'command', 'scan'];
+export const REVIEW_RESULTS = ['reviewed', 'approved', 'changes-requested', 'rejected'];
 export const RECORD_KINDS = ['review', 'manual', 'written', 'not-applicable', 'artifact-check'];
 export const ARTIFACT_TYPES = ['design-mockup', 'design-spec', 'requirements-spec', 'architecture', 'adr', 'api-spec', 'test-report', 'security-report', 'release-report', 'retrospective', 'board', 'discovery-report', 'other'];
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
@@ -50,6 +51,8 @@ function checkRelated(state, ids) {
  */
 export function recordRun(state, { argv, kind = 'command', task = null, requirements = [], gate = null, run, fingerprintValue = null, head = null }, ctx, writeLog) {
   if (!EXEC_KINDS.includes(kind)) throw new EngineError('USAGE', `--kind must be one of ${EXEC_KINDS.join(', ')}`, 1);
+  const notReq = requirements.filter(r => !/^REQ-\d+$/.test(r));
+  if (notReq.length) throw new EngineError('USAGE', `--req accepts requirement ids only (got ${notReq.join(', ')}); link tasks with --task so the evidence is fingerprinted`, 1);
   const relatesTo = [...(task ? [task] : []), ...requirements];
   checkRelated(state, relatesTo);
   const id = nextId(state.evidence, 'EV');
@@ -89,6 +92,7 @@ export function recordEvidence(state, input, ctx) {
   findings.forEach(checkFinding);
   checkRelated(state, relatesTo);
   const id = nextId(state.evidence, 'EV');
+  if (kind === 'review' && result !== undefined && !REVIEW_RESULTS.includes(result)) throw new EngineError('USAGE', `review result must be one of ${REVIEW_RESULTS.join(', ')}`, 1);
   const defaults = { review: 'reviewed', written: 'written', 'not-applicable': 'not-applicable', manual: 'recorded', 'artifact-check': 'checked' };
   const entry = {
     id, kind, summary, result: result || defaults[kind], producedBy: producedBy || ctx.actor, relatesTo: [...relatesTo],

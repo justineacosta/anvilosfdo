@@ -22,7 +22,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
           ▼
    <project>/.anvilos/  config.json · project.json · active · deliveries/<id>/{delivery.json, reports/, evidence/, checkpoints/, canvas.html}
 
-   Hooks: SessionStart (active-delivery brief) · PreToolUse/Bash guard (asks before sensitive commands)
+   Hooks: SessionStart (active-delivery brief) · PreToolUse Bash/PowerShell guard (asks before sensitive commands)
    Agents: 16 routed agents with full contracts; the rest are registered with completeness flags
    Plan Canvas: renders and publishes the board FROM delivery.json; registers mockups for the design gate
 ```
@@ -95,7 +95,7 @@ Registering a design mockup adds the design gate. Projects override gate sets an
 
 - **Approvals** need the user's own words (`--statement`). The engine refuses gates whose prerequisites are unmet, and approvals go stale when scope or plan changes.
 - **Operation approvals** (deploy, migration, publish, destructive and so on) are scoped to a single target environment.
-- **The PreToolUse guard** makes Claude Code ask before sensitive Bash commands and reports the release-gate status. It never allows or denies anything itself.
+- **The PreToolUse guard** makes Claude Code ask before sensitive Bash or PowerShell commands and reports the release-gate status. It never allows or denies anything itself.
 - **Evidence:**
   - Commands run without a shell.
   - On Windows, `.cmd` shims run via `cmd.exe` with shell metacharacters refused.

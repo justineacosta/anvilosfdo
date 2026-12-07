@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, utimesSync } from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
@@ -92,7 +92,7 @@ test('concurrent save is serialized by lock', () => {
     const storeUrl = pathToFileURL(path.join(ENGINE_LIB, 'store.mjs')).href;
     const child = `import(${JSON.stringify(storeUrl)}).then(s=>{try{s.withLock(${JSON.stringify(dir)},'d1',()=>{});process.exit(0)}catch(e){console.error(e.message);process.exit(1)}})`;
     store.withLock(dir, 'd1', () => {
-      const r = spawnSync(process.execPath, ['-e', child], { encoding: 'utf8' });
+      const r = spawnSync(process.execPath, ['-e', child], { encoding: 'utf8', env: { ...process.env, ANVILOS_LOCK_WAIT_MS: '200' } });
       assert.equal(r.status, 1);
       assert.match(r.stderr, /locked/);
     });
@@ -106,7 +106,10 @@ test('stale lock older than 10 minutes is taken over', () => {
   try {
     fresh(dir);
     const p = store.paths(dir, 'd1');
-    writeFileSync(p.lock, JSON.stringify({ pid: 999999, at: new Date(Date.now() - 11 * 60 * 1000).toISOString() }));
+    mkdirSync(p.lock);
+    writeFileSync(path.join(p.lock, 'owner'), JSON.stringify({ pid: 999999, at: 'long ago', token: 'x' }));
+    const old = (Date.now() - 11 * 60 * 1000) / 1000;
+    utimesSync(p.lock, old, old);
     assert.equal(store.withLock(dir, 'd1', () => 'ran'), 'ran');
     assert.equal(existsSync(p.lock), false);
   } finally { cleanup(dir); }
