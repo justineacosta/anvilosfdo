@@ -1,0 +1,22 @@
+{
+  "name": "anvilos-operations",
+  "displayName": "Anvilos Operations",
+  "version": "0.2.0",
+  "description": "Release engineering, deployment, cloud operations, observability, incident response, migrations, and maintenance.",
+  "author": {
+    "name": "Justine Acosta"
+  },
+  "license": "MIT",
+  "keywords": [
+    "devops",
+    "release",
+    "deployment",
+    "observability",
+    "incident",
+    "operations"
+  ],
+  "dependencies": [
+    "anvilos-core"
+  ],
+  "workflows": "./workflows/"
+}

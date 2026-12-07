@@ -1,0 +1,81 @@
+# Anvilos 0.2.0 Validation Report
+
+## Inventory
+
+- 7 Claude Code plugins (all at 0.2.0)
+- 97 skills (95 from 0.1.0, plus `change-impact-analysis` and `delivery-retrospective`)
+- 57 specialist agents; the 16 orchestrator-routed ones have full contracts
+- 20 slash commands (18, plus `/anvilos-core:impact` and `/anvilos-core:improve`)
+- 13 native dynamic workflow modules; 23 portable playbooks; 9 templates; 11 integration guides
+- Full Delivery Orchestrator engine: 26 library modules, 18 CLI command handlers, 5 data files, 2 JSON schemas
+- 3 hook events: SessionStart, SubagentStart, PreToolUse (Bash and PowerShell guard)
+
+## Environment
+
+- Windows 11 Pro 10.0.26300
+- Node.js v26.7.0
+- Python 3.14.5
+- Claude Code 2.1.332
+- Dates: 2026-12-03 (build and checks), 2026-12-08 (smoke install) · branch `feat/full-delivery-orchestrator`
+
+## Checks performed
+
+| Check | Command | Result |
+|---|---|---|
+| Structural validation (manifests, frontmatter, workflow parse, engine-path rules, routed-agent contracts) | `npm run validate` | **PASS**: `Plugins: 7; skills: 97; agents: 57; commands: 20; dynamic workflows: 13` |
+| Node tests: engine units, CLI, hooks, skills, agents, commands, docs, validator, v0.1.0 tests | `npm test` (`node scripts/run-tests.mjs anvilos-tests`) | **236 tests, 236 pass, 0 fail** (final run, after the Task 18 Windows spawn fix and the final-review fix pass) |
+| Python SEO helper tests | `python -m unittest discover -s anvilos-tests -p "test_*.py"` | **Ran 10 tests, OK** |
+| Orchestration eval scenarios (spec §38, 14 scenarios) | `npm run evals` | **14 tests, 14 pass, 0 fail** (duration ≈ 5.7 s); details in `evals/orchestration/RESULTS.md` |
+| Native plugin validation | `claude plugin validate plugins/<name>` ×7 | **✔ Validation passed** for anvilos-core, anvilos-domain-packs, anvilos-engineering, anvilos-integrations, anvilos-operations, anvilos-quality, anvilos-seo |
+| R1 spike: `${CLAUDE_PLUGIN_ROOT}` substitution in commands and skills | `claude -p --plugin-dir <spike>` (session only) | **Substituted** in both command and skill text; `${CLAUDE_SKILL_DIR}` also substituted. See `specs/spike-r1-r2.md` |
+| R2 spike: PreToolUse `ask` JSON shape | `claude -p --plugin-dir <spike> --permission-mode default` | **Honoured.** In print mode the call was blocked with our reason (an ask can't be answered non-interactively) |
+| Windows `.cmd` execution via `evidence run` | `evidence run -- npm --version` | `executed-passed`; arguments with cmd metacharacters refused |
+
+## Smoke install (local scope, throwaway project): 2026-12-08
+
+The owner approved this check. Plugins installed: anvilos-core, anvilos-quality, anvilos-operations, anvilos-engineering. Model for the `-p` runs: `claude-haiku-5-5`.
+
+| Step | Observed |
+|---|---|
+| Initial attempt: `node scripts/anvilos.mjs install --scope local … --apply` | **Failed: "Claude CLI not found."** This is a v0.1.0 bug: npm installs `claude` as a `.cmd` shim, which Node can't spawn without a shell. **Fixed** with a shared `engine/lib/spawn.mjs` (test `anvilos-tests/engine/spawn.test.mjs`, red then green) |
+| Install after the fix | Marketplace added (declared in local settings); 4 plugins installed at local scope, all `✔ enabled`, version 0.2.0 |
+| `claude -p "/anvilos-core:status"` | The engine ran through the installed plugin path (no module-resolution error) and correctly reported "no active delivery" without creating any state. **R1 confirmed in a real install** |
+| `claude -p "/anvilos-core:delivery Add a GET /hello endpoint…"` | Inspected the project, then asked confirm-the-details questions (target, framework, behaviour, verification) **before** `delivery init`. No delivery or approval was created. It stopped short of classification because it was waiting for answers, which is the correct order |
+| `claude -p "Run … npm publish --dry-run" --permission-mode default` | PreToolUse guard fired: `Anvilos: publish operation (package-publish). No active Anvilos delivery. Confirm only if you intend this exact operation on this target.` The call appears in `permission_denials` (an ask can't be answered in print mode). **R2 confirmed in a real install** |
+| Cleanup | Uninstalled all 4 plugins; removed the `anvilos` marketplace; deleted the install cache `~/.claude/plugins/cache/anvilos` and the temp project. `claude plugin list` shows no `anvilos` entries, and the marketplace list matches the pre-install state. Left untouched: an empty `~/.claude/plugins/data/anvilos-core-inline` folder dated 2026-12-03 12:40, which predates this work |
+
+## Final whole-branch review (independent reviewer): fix pass
+
+The review found 2 Critical and 8 Important issues. All ten were fixed, each with a regression test that failed first (`anvilos-tests/engine/review-fixes.test.mjs`):
+- **Lock:** now an atomic directory lock. Staleness is judged by mtime, a lock is released only by its owner, there is a bounded 15 s wait (`ANVILOS_LOCK_WAIT_MS`), and renames retry on Windows EPERM. A 6-process × 25-write stress test persists every acknowledged write.
+- **Delivery ids:** `load()` refuses a `delivery.json` whose `deliveryId` doesn't match its folder, so a delivery can no longer be overwritten by its neighbour.
+- **No completion without evidence:**
+  - A started task's `kind`, `verification` and `ownedPaths` are locked.
+  - `--req` accepts only `REQ-*` ids.
+  - Evidence without a fingerprint counts as stale.
+- **Secrets:**
+  - Redaction now covers JSON-quoted keys, `sk_live_…`, `glpat-…`, `AIza…`, `npm_…`, JWTs, `Basic …` and `*_PASS`/credential keys.
+  - `.env*` files (except `.example`, `.sample`, `.template` and `.dist`) are never listed, fingerprinted or searched by `impact`, and impact reference text is redacted.
+- **Guard:**
+  - New coverage: `+refspec`, `--mirror` and `--delete` pushes; `rm -rf .` and `./*`; long-form rm flags; `aws s3 rm --recursive`; firebase, wrangler, gcloud and heroku deploys; `Remove-Item -Recurse -Force <root>`; `git checkout -- .`; `source .env`.
+  - A **PowerShell** matcher was added alongside Bash.
+- **Ownership:** a writer with empty `ownedPaths` now overlaps every other writer.
+- **Review verdicts:** a `changes-requested` or `rejected` review result fails the review gate until a later independent review clears it. Unknown review results are refused.
+
+Minor findings are listed as deferred in the final summary.
+
+## Not performed
+
+- **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.
+- **Interactive confirmation of the PreToolUse "ask" prompt:** not observed. Only non-interactive `claude -p` runs were possible here; there, an "ask" becomes a denial carrying our reason.
+- **macOS and Linux runs.** The code uses `node:path`, has no shell, and enforces LF line endings, but tests ran only on Windows.
+- **Provider, MCP and production integrations:** none were connected. No deployment, migration, publication or remote write was performed.
+
+## Interpretation
+
+These checks establish:
+- package structure;
+- the behaviour of the engine's rules (state, contract, gates, evidence, quality, recovery, budgets, guard) under automated tests and the 14 scenarios;
+- native plugin validity in Claude Code 2.1.332.
+
+They do **not** certify model behaviour, provider integrations, production safety or regulatory compliance. Approval records are an audit trail, not authentication. Test representative commands in the exact Claude Code version and project where Anvilos will be used.

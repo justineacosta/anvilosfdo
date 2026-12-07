@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { REPO_ROOT, makeDir, cleanup } from './helpers/fixture.mjs';
+import { scanCapabilities, renderAudit } from '../plugins/anvilos-core/engine/lib/registry.mjs';
+import { START, END } from '../plugins/anvilos-core/engine/lib/markers.mjs';
+
+const read = (rel) => readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+
+test('all plugin manifests and marketplace at 0.2.0 with author Justine Acosta', () => {
+  for (const p of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
+    const m = JSON.parse(read(`plugins/${p}/.claude-plugin/plugin.json`));
+    assert.equal(m.version, '0.2.0', p);
+    assert.equal(m.author.name, 'Justine Acosta', p);
+  }
+  const market = JSON.parse(read('.claude-plugin/marketplace.json'));
+  assert.equal(market.metadata.version, '0.2.0');
+  assert.equal(market.owner.name, 'Justine Acosta');
+  assert.equal(JSON.parse(read('package.json')).version, '0.2.0');
+  assert.equal(JSON.parse(read('ANVILOS-PACKAGE-REFERENCE.json')).version, '0.2.0');
+});
+
+test('CAPABILITY-AUDIT generated block matches current registry render', () => {
+  const doc = read('docs/anvilos/CAPABILITY-AUDIT.md').replace(/\r\n/g, '\n');
+  const block = doc.slice(doc.indexOf(START), doc.indexOf(END) + END.length);
+  const home = makeDir();
+  try {
+    const fresh = renderAudit(scanCapabilities({ marketplaceRoot: REPO_ROOT, pluginsHome: null, projectDir: REPO_ROOT })).trim();
+    assert.equal(block, fresh, 'regenerate with: node plugins/anvilos-core/engine/cli.mjs registry audit --out docs/anvilos/CAPABILITY-AUDIT.md');
+  } finally { cleanup(home); }
+  assert.match(doc, /## Classification/);
+});
+
+test('docs/anvilos/LICENSE absent; root LICENSE is MIT Justine Acosta', () => {
+  assert.equal(existsSync(path.join(REPO_ROOT, 'docs/anvilos/LICENSE')), false);
+  assert.match(read('LICENSE'), /MIT License[\s\S]*Justine Acosta/);
+});
+
+test('VALIDATION-REPORT mentions 0.2.0 and evals; orchestrator docs exist with known limitations', () => {
+  const v = read('docs/anvilos/VALIDATION-REPORT.md');
+  assert.match(v, /0\.2\.0/);
+  assert.match(v, /npm run evals/);
+  assert.match(v, /Not performed/);
+  const o = read('docs/anvilos/ORCHESTRATOR.md');
+  assert.match(o, /## Known limitations/);
+  assert.match(o, /audit trail, not authentication/i);
+  for (const f of ['DELIVERY-CONTRACT.md', 'CLI.md']) assert.ok(existsSync(path.join(REPO_ROOT, 'docs/anvilos', f)), f);
+  assert.match(read('docs/anvilos/ROADMAP.md'), /P3[\s\S]*P4[\s\S]*P5/);
+  assert.match(read('docs/anvilos/CHANGELOG.md'), /0\.2\.0/);
+});

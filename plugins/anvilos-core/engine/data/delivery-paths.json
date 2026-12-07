@@ -1,0 +1,302 @@
+{
+  "$comment": "Delivery paths (spec \u00a74, \u00a710). Types map to a path by greenfield/brownfield; each path lists lifecycle phases and the reusable playbook/native workflow. Playbook paths are relative to the Anvilos repository.",
+  "types": {
+    "greenfield-product": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "saas": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "ecommerce": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "enterprise": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "crm": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "cms": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "internal-tool": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "government": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "ai-application": {
+      "greenfield": "greenfield-product",
+      "brownfield": "feature-change"
+    },
+    "api": {
+      "greenfield": "api-development",
+      "brownfield": "api-development"
+    },
+    "backend-service": {
+      "greenfield": "api-development",
+      "brownfield": "api-development"
+    },
+    "frontend-app": {
+      "greenfield": "ui-redesign",
+      "brownfield": "ui-redesign"
+    },
+    "ui-redesign": {
+      "greenfield": "ui-redesign",
+      "brownfield": "ui-redesign"
+    },
+    "feature": {
+      "greenfield": "feature-delivery",
+      "brownfield": "feature-change"
+    },
+    "bug-fix": {
+      "greenfield": "bug-fix",
+      "brownfield": "bug-fix"
+    },
+    "refactor": {
+      "greenfield": "refactor",
+      "brownfield": "refactor"
+    },
+    "database-migration": {
+      "greenfield": "database-migration",
+      "brownfield": "database-migration"
+    },
+    "security-review": {
+      "greenfield": "security-review",
+      "brownfield": "security-review"
+    },
+    "performance": {
+      "greenfield": "performance",
+      "brownfield": "performance"
+    },
+    "maintenance": {
+      "greenfield": "maintenance",
+      "brownfield": "maintenance"
+    },
+    "dependency-upgrade": {
+      "greenfield": "dependency-upgrade",
+      "brownfield": "dependency-upgrade"
+    },
+    "release-preparation": {
+      "greenfield": "release-preparation",
+      "brownfield": "release-preparation"
+    },
+    "infrastructure": {
+      "greenfield": "maintenance",
+      "brownfield": "maintenance"
+    }
+  },
+  "paths": {
+    "bug-fix": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "06-implementation",
+        "07-qa",
+        "10-handoff"
+      ],
+      "playbook": "docs/anvilos/workflows/bug-fix.md",
+      "nativeWorkflow": null
+    },
+    "feature-change": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "02-requirements",
+        "03-architecture",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "10-handoff",
+        "11-improvement"
+      ],
+      "playbook": "docs/anvilos/workflows/feature-change.md",
+      "nativeWorkflow": "anvilos-core:brownfield-audit"
+    },
+    "feature-delivery": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "02-requirements",
+        "03-architecture",
+        "04-design",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "10-handoff",
+        "11-improvement"
+      ],
+      "playbook": "docs/anvilos/workflows/feature-delivery.md",
+      "nativeWorkflow": "anvilos-core:feature-delivery"
+    },
+    "greenfield-product": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "02-requirements",
+        "03-architecture",
+        "04-design",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "09-release",
+        "10-handoff",
+        "11-improvement"
+      ],
+      "playbook": "docs/anvilos/workflows/greenfield-product.md",
+      "nativeWorkflow": "anvilos-core:feature-delivery"
+    },
+    "refactor": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "03-architecture",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "10-handoff"
+      ],
+      "playbook": "docs/anvilos/workflows/brownfield-audit.md",
+      "nativeWorkflow": "anvilos-core:brownfield-audit"
+    },
+    "ui-redesign": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "02-requirements",
+        "04-design",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "10-handoff",
+        "11-improvement"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null
+    },
+    "api-development": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "02-requirements",
+        "03-architecture",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": "anvilos-engineering:architecture-review"
+    },
+    "database-migration": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "03-architecture",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "09-release",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null
+    },
+    "security-review": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "08-security",
+        "10-handoff"
+      ],
+      "playbook": "docs/anvilos/workflows/security-review.md",
+      "nativeWorkflow": "anvilos-core:security-review"
+    },
+    "performance": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null
+    },
+    "dependency-upgrade": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "08-security",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null
+    },
+    "release-preparation": {
+      "phases": [
+        "00-intake",
+        "07-qa",
+        "08-security",
+        "09-release",
+        "10-handoff"
+      ],
+      "playbook": "docs/anvilos/workflows/release-readiness.md",
+      "nativeWorkflow": "anvilos-core:release-readiness"
+    },
+    "maintenance": {
+      "phases": [
+        "00-intake",
+        "01-discovery",
+        "05-planning",
+        "06-implementation",
+        "07-qa",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null
+    }
+  },
+  "contractDepth": {
+    "small": {
+      "required": [
+        "q01",
+        "q03",
+        "q07",
+        "q08"
+      ]
+    },
+    "standard": {
+      "required": "all"
+    },
+    "large": {
+      "required": "all"
+    },
+    "q09RequiredWhen": {
+      "sizes": [
+        "large"
+      ],
+      "layers": [
+        "db",
+        "data"
+      ]
+    }
+  }
+}

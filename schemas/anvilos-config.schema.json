@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://anvilos.dev/schemas/anvilos-config.schema.json",
+  "title": "Anvilos Project Configuration",
+  "description": "Optional project configuration at .anvilos/config.json (config/anvilos.example.json shows v0.1.0 keys, which remain accepted). Enforced by engine/lib/schema.mjs validateConfig.",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "projectId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "autonomy": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "description": "1 advisory, 2 planning, 3 supervised (default), 4 controlled autonomy. Level 5 is not implemented (roadmap P4)."
+    },
+    "gates": {
+      "type": "object",
+      "properties": {
+        "bySize": {
+          "type": "object",
+          "properties": {
+            "small": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "scope",
+                  "architecture",
+                  "design",
+                  "implementation",
+                  "release"
+                ]
+              }
+            },
+            "standard": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "scope",
+                  "architecture",
+                  "design",
+                  "implementation",
+                  "release"
+                ]
+              }
+            },
+            "large": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "scope",
+                  "architecture",
+                  "design",
+                  "implementation",
+                  "release"
+                ]
+              }
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "small": {
+          "type": "object",
+          "properties": {
+            "agentDispatches": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "standard": {
+          "type": "object",
+          "properties": {
+            "agentDispatches": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "large": {
+          "type": "object",
+          "properties": {
+            "agentDispatches": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "retriesPerTask": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "parallelWriters": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "properties": {
+        "requireAccessibilityReviewForUiChanges": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sensitiveOperations": {
+      "type": "object",
+      "properties": {
+        "extraPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Case-insensitive JavaScript regular expression source"
+          }
+        }
+      }
+    },
+    "capabilityPreference": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "installed",
+          "bundled",
+          "project"
+        ]
+      }
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,22 @@
+{
+  "name": "anvilos-integrations",
+  "displayName": "Anvilos Integrations",
+  "version": "0.2.0",
+  "description": "Safe integration engineering for MCP, GitHub, Vercel, Supabase, browser automation, APIs, webhooks, and external services.",
+  "author": {
+    "name": "Justine Acosta"
+  },
+  "license": "MIT",
+  "keywords": [
+    "integrations",
+    "mcp",
+    "github",
+    "vercel",
+    "supabase",
+    "automation"
+  ],
+  "dependencies": [
+    "anvilos-core"
+  ],
+  "workflows": "./workflows/"
+}

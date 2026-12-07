@@ -1,0 +1,4 @@
+Anvilos is intentionally installed in this application's repository root.
+The plugin source directories live under ./plugins; the marketplace manifest is
+./.claude-plugin/marketplace.json. Do not move these independently without
+updating the relative plugin source paths in the marketplace manifest.

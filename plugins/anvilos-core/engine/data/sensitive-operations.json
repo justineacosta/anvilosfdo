@@ -1,0 +1,155 @@
+{
+  "$comment": "Sensitive Bash/PowerShell command patterns for the PreToolUse guard (case-insensitive JS regex sources). A match makes Claude Code ask the user; the guard never allows or denies. Projects add patterns via .anvilos/config.json sensitiveOperations.extraPatterns.",
+  "patterns": [
+    {
+      "id": "vercel-prod",
+      "class": "deploy",
+      "pattern": "\\bvercel\\b[^|;&]*\\s--prod(uction)?\\b"
+    },
+    {
+      "id": "netlify-prod",
+      "class": "deploy",
+      "pattern": "\\bnetlify\\s+deploy\\b[^|;&]*\\s--prod\\b"
+    },
+    {
+      "id": "fly-deploy",
+      "class": "deploy",
+      "pattern": "\\bfly(ctl)?\\s+deploy\\b"
+    },
+    {
+      "id": "kubectl-mutate",
+      "class": "deploy",
+      "pattern": "\\bkubectl\\s+(apply|delete|replace|patch|rollout\\s+restart)\\b"
+    },
+    {
+      "id": "helm-mutate",
+      "class": "deploy",
+      "pattern": "\\bhelm\\s+(upgrade|install|uninstall|rollback)\\b"
+    },
+    {
+      "id": "terraform-apply-destroy",
+      "class": "infra",
+      "pattern": "\\bterraform\\s+(apply|destroy)\\b"
+    },
+    {
+      "id": "pulumi-up-destroy",
+      "class": "infra",
+      "pattern": "\\bpulumi\\s+(up|destroy)\\b"
+    },
+    {
+      "id": "cloud-delete",
+      "class": "infra",
+      "pattern": "\\b(aws|gcloud|az)\\b[^|;&]*\\b(delete|rb|destroy)\\b"
+    },
+    {
+      "id": "package-publish",
+      "class": "publish",
+      "pattern": "\\b(npm|pnpm|yarn|bun)\\s+publish\\b"
+    },
+    {
+      "id": "cargo-twine-publish",
+      "class": "publish",
+      "pattern": "\\b(cargo\\s+publish|twine\\s+upload|gem\\s+push)\\b"
+    },
+    {
+      "id": "gh-release",
+      "class": "publish",
+      "pattern": "\\bgh\\s+release\\s+create\\b"
+    },
+    {
+      "id": "docker-push",
+      "class": "publish",
+      "pattern": "\\bdocker\\s+push\\b"
+    },
+    {
+      "id": "prisma-migrate-prod",
+      "class": "migration",
+      "pattern": "\\bprisma\\s+migrate\\s+(deploy|reset)\\b"
+    },
+    {
+      "id": "supabase-db-push",
+      "class": "migration",
+      "pattern": "\\bsupabase\\s+db\\s+(push|reset)\\b"
+    },
+    {
+      "id": "rails-prod-migrate",
+      "class": "migration",
+      "pattern": "RAILS_ENV=production\\b[^|;&]*\\bdb:(migrate|drop|reset|rollback)\\b"
+    },
+    {
+      "id": "rails-db-drop",
+      "class": "migration",
+      "pattern": "\\brails\\s+db:(drop|reset)\\b"
+    },
+    {
+      "id": "sql-drop",
+      "class": "destructive",
+      "pattern": "\\bdrop\\s+(table|database|schema)\\b"
+    },
+    {
+      "id": "sql-truncate",
+      "class": "destructive",
+      "pattern": "\\btruncate\\s+(table\\s+)?[A-Za-z_\\\"`]"
+    },
+    {
+      "id": "git-force-push",
+      "class": "force-push",
+      "pattern": "\\bgit\\s+push\\b[^|;&]*(\\s(--force(-with-lease)?|-f|--mirror|--delete|-d)\\b|\\s\\+[\\w./-]+|\\s:[\\w./-]+)"
+    },
+    {
+      "id": "git-reset-hard",
+      "class": "destructive",
+      "pattern": "\\bgit\\s+reset\\s+--hard\\b"
+    },
+    {
+      "id": "git-clean-force",
+      "class": "destructive",
+      "pattern": "\\bgit\\s+clean\\s+-[a-zA-Z]*f"
+    },
+    {
+      "id": "rm-rf-outside",
+      "class": "destructive",
+      "pattern": "\\brm\\s+(-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*|-r\\s+-f|-f\\s+-r|--recursive\\s+--force|--force\\s+--recursive)\\s+(\\/|~|\\.\\.|\\$HOME|\\*|\\.\\/?\\*?(\\s|$))"
+    },
+    {
+      "id": "windows-recursive-delete",
+      "class": "destructive",
+      "pattern": "\\b(rmdir|rd|del)\\s+\\/s\\b"
+    },
+    {
+      "id": "read-env-file",
+      "class": "secrets",
+      "pattern": "\\b(cat|type|more|less|head|tail|bat|get-content|gc|nano|vim?|code|source)\\b[^|;&]*(^|[\\s\\/\\\\])\\.env(?!\\.(example|sample|template|dist)\\b)(\\.[\\w-]+)?(\\s|$|['\"])"
+    },
+    {
+      "id": "git-push-heroku",
+      "class": "deploy",
+      "pattern": "\\bgit\\s+push\\s+heroku\\b"
+    },
+    {
+      "id": "deploy-cli",
+      "class": "deploy",
+      "pattern": "\\b(firebase|wrangler|serverless|sls|railway)\\s+deploy\\b"
+    },
+    {
+      "id": "gcloud-deploy",
+      "class": "deploy",
+      "pattern": "\\bgcloud\\b[^|;&]*\\bdeploy\\b"
+    },
+    {
+      "id": "s3-rm-recursive",
+      "class": "infra",
+      "pattern": "\\baws\\s+s3\\s+rm\\b[^|;&]*--recursive"
+    },
+    {
+      "id": "powershell-remove-root",
+      "class": "destructive",
+      "pattern": "\\bremove-item\\b(?=[^|;&]*-recurse)[^|;&]*\\s['\"]?([a-z]:\\\\?['\"]?(\\s|$)|~|\\.\\.|\\$home|\\$env:userprofile)"
+    },
+    {
+      "id": "git-discard-worktree",
+      "class": "destructive",
+      "pattern": "\\bgit\\s+(checkout\\s+--\\s+\\.|restore\\s+(?:--\\S+\\s+)*\\.)(\\s|$)"
+    }
+  ]
+}

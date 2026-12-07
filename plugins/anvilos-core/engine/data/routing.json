@@ -1,0 +1,196 @@
+{
+  "$comment": "Routing table (spec \u00a79, \u00a723 subset), converted from skills/anvilos/references/routing-matrix.md. Bare names resolve by capabilityPreference (installed equivalents such as superpowers win over bundled anvilos-core copies). primary/specialists are skills; agents are agents.",
+  "intents": {
+    "new-feature": {
+      "primary": [
+        "brainstorming",
+        "anvilos-engineering:requirements-engineering"
+      ],
+      "specialists": [
+        "writing-plans",
+        "anvilos-engineering:architecture-planning",
+        "anvilos-engineering:plan-canvas"
+      ],
+      "agents": [
+        "anvilos-engineering:product-analyst",
+        "anvilos-engineering:system-architect"
+      ]
+    },
+    "existing-app-assessment": {
+      "primary": [
+        "anvilos-engineering:application-audit"
+      ],
+      "specialists": [
+        "anvilos-quality:security-engineering",
+        "anvilos-quality:testing-qa"
+      ],
+      "agents": [
+        "anvilos-core:codebase-scout",
+        "anvilos-quality:security-reviewer",
+        "anvilos-quality:qa-architect"
+      ]
+    },
+    "build-ui": {
+      "primary": [
+        "anvilos-engineering:frontend-engineering"
+      ],
+      "specialists": [
+        "anvilos-engineering:design-system-engineering",
+        "anvilos-quality:accessibility-audit"
+      ],
+      "agents": [
+        "anvilos-engineering:frontend-engineer",
+        "anvilos-engineering:design-system-engineer"
+      ]
+    },
+    "build-api": {
+      "primary": [
+        "anvilos-engineering:backend-engineering"
+      ],
+      "specialists": [
+        "anvilos-engineering:database-engineering",
+        "anvilos-engineering:api-contract-design",
+        "anvilos-quality:security-engineering"
+      ],
+      "agents": [
+        "anvilos-engineering:backend-engineer",
+        "anvilos-engineering:database-architect",
+        "anvilos-engineering:api-architect"
+      ]
+    },
+    "wire-module": {
+      "primary": [
+        "anvilos-engineering:fullstack-wiring"
+      ],
+      "specialists": [
+        "anvilos-engineering:form-and-workflow-engineering",
+        "anvilos-engineering:data-contract-engineering",
+        "anvilos-quality:testing-qa"
+      ],
+      "agents": [
+        "anvilos-engineering:fullstack-wiring-engineer"
+      ]
+    },
+    "defect": {
+      "primary": [
+        "systematic-debugging"
+      ],
+      "specialists": [
+        "test-driven-development",
+        "anvilos-quality:regression-analysis"
+      ],
+      "agents": [
+        "anvilos-core:codebase-scout",
+        "anvilos-quality:test-engineer"
+      ]
+    },
+    "security-review": {
+      "primary": [
+        "anvilos-quality:threat-modeling"
+      ],
+      "specialists": [
+        "anvilos-quality:security-engineering",
+        "anvilos-quality:dependency-supply-chain"
+      ],
+      "agents": [
+        "anvilos-quality:threat-modeler",
+        "anvilos-quality:security-reviewer"
+      ]
+    },
+    "quality-gate": {
+      "primary": [
+        "anvilos-quality:release-quality-gates"
+      ],
+      "specialists": [
+        "anvilos-quality:testing-qa",
+        "anvilos-quality:code-review",
+        "anvilos-quality:accessibility-audit"
+      ],
+      "agents": [
+        "anvilos-quality:code-reviewer",
+        "anvilos-quality:qa-architect"
+      ]
+    },
+    "deployment": {
+      "primary": [
+        "anvilos-operations:release-management"
+      ],
+      "specialists": [
+        "anvilos-operations:deployment-release",
+        "anvilos-operations:observability-operations"
+      ],
+      "agents": [
+        "anvilos-operations:release-manager",
+        "anvilos-operations:devops-engineer"
+      ]
+    },
+    "database-migration": {
+      "primary": [
+        "anvilos-operations:database-migrations"
+      ],
+      "specialists": [
+        "anvilos-engineering:database-engineering"
+      ],
+      "agents": [
+        "anvilos-operations:migration-reviewer",
+        "anvilos-engineering:database-architect"
+      ]
+    },
+    "seo": {
+      "primary": [
+        "anvilos-seo:seo"
+      ],
+      "specialists": [],
+      "agents": [
+        "anvilos-seo:seo-lead"
+      ]
+    },
+    "provider-integration": {
+      "primary": [
+        "anvilos-integrations:integration-engineering"
+      ],
+      "specialists": [
+        "anvilos-integrations:mcp-integration",
+        "anvilos-integrations:external-service-integration"
+      ],
+      "agents": [
+        "anvilos-integrations:mcp-architect",
+        "anvilos-integrations:provider-contract-reviewer"
+      ]
+    },
+    "visual-planning": {
+      "primary": [
+        "anvilos-engineering:plan-canvas"
+      ],
+      "specialists": [
+        "anvilos-engineering:design-system-engineering"
+      ],
+      "agents": [
+        "anvilos-engineering:ux-design-reviewer"
+      ]
+    },
+    "change-impact": {
+      "primary": [
+        "anvilos-core:change-impact-analysis"
+      ],
+      "specialists": [
+        "anvilos-quality:regression-analysis",
+        "anvilos-engineering:application-audit"
+      ],
+      "agents": [
+        "anvilos-core:codebase-scout"
+      ]
+    },
+    "retrospective": {
+      "primary": [
+        "anvilos-core:delivery-retrospective"
+      ],
+      "specialists": [
+        "anvilos-operations:maintenance-operations"
+      ],
+      "agents": [
+        "anvilos-core:plan-reviewer"
+      ]
+    }
+  }
+}

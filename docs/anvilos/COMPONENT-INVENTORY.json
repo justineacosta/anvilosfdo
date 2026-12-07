@@ -1,0 +1,60 @@
+{
+  "anvilos-core": {
+    "skills": 21,
+    "agents": 6,
+    "commands": 8,
+    "workflows": 5,
+    "engine": {
+      "modules": 26,
+      "cli": "engine/cli.mjs",
+      "data": [
+        "delivery-paths",
+        "gates",
+        "routing",
+        "quality-gates",
+        "sensitive-operations"
+      ]
+    },
+    "hooks": [
+      "SessionStart",
+      "SubagentStart",
+      "PreToolUse"
+    ]
+  },
+  "anvilos-engineering": {
+    "skills": 14,
+    "agents": 10,
+    "commands": 3,
+    "workflows": 2
+  },
+  "anvilos-quality": {
+    "skills": 12,
+    "agents": 9,
+    "commands": 3,
+    "workflows": 2
+  },
+  "anvilos-operations": {
+    "skills": 8,
+    "agents": 6,
+    "commands": 2,
+    "workflows": 1
+  },
+  "anvilos-seo": {
+    "skills": 22,
+    "agents": 12,
+    "commands": 2,
+    "workflows": 2
+  },
+  "anvilos-integrations": {
+    "skills": 10,
+    "agents": 6,
+    "commands": 1,
+    "workflows": 1
+  },
+  "anvilos-domain-packs": {
+    "skills": 10,
+    "agents": 8,
+    "commands": 1,
+    "workflows": 0
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "anvilos-domain-packs",
+  "displayName": "Anvilos Domain Packs",
+  "version": "0.2.0",
+  "description": "Optional product-domain engineering for e-commerce, CRM/CMS, AI agents, mobile, data, growth, and game development.",
+  "author": {
+    "name": "Justine Acosta"
+  },
+  "license": "MIT",
+  "keywords": [
+    "ecommerce",
+    "crm",
+    "cms",
+    "ai-agents",
+    "mobile",
+    "data",
+    "growth",
+    "game-development"
+  ],
+  "dependencies": [
+    "anvilos-core"
+  ]
+}

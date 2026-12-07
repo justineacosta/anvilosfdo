@@ -1,0 +1,37 @@
+{
+  "$comment": "Quality gate catalogue (spec \u00a715). Status values: PASS, PASS WITH WARNINGS, BLOCKED, FAILED, NOT APPLICABLE. Rules are implemented in engine/lib/quality.mjs; evaluation uses recorded evidence only.",
+  "gates": {
+    "requirements": {
+      "title": "Requirements completeness",
+      "rule": "Every approved requirement is traced to at least one task."
+    },
+    "tests": {
+      "title": "Tests executed and passing",
+      "rule": "Each task verification command has evidence-run results on current files; any failure FAILS, any missing/stale result BLOCKS."
+    },
+    "build": {
+      "title": "Build / typecheck",
+      "rule": "Latest build or typecheck evidence passes (required when the project defines a build or typecheck script)."
+    },
+    "code-review": {
+      "title": "Independent code review",
+      "rule": "Review evidence (gate code-review) from someone other than the task owners covers every implementation task; open critical/high findings FAIL, medium warns."
+    },
+    "security": {
+      "title": "Security review",
+      "rule": "Independent security review evidence (gate security); open critical/high findings FAIL; critical findings cannot be waived."
+    },
+    "accessibility": {
+      "title": "Accessibility review",
+      "rule": "Review or manual evidence tagged gate accessibility (required for frontend layers)."
+    },
+    "docs": {
+      "title": "Documentation",
+      "rule": "Review or manual evidence tagged gate docs (required for large deliveries)."
+    },
+    "operational": {
+      "title": "Operational readiness",
+      "rule": "Review or manual evidence tagged gate operational: rollback, monitoring, backups, runbook (release-preparation or large)."
+    }
+  }
+}
