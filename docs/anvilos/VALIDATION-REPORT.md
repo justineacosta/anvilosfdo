@@ -16,14 +16,14 @@
 - Node.js v26.7.0
 - Python 3.14.5
 - Claude Code 2.1.332
-- Date: 2026-12-03 · branch `feat/full-delivery-orchestrator`
+- Dates: 2026-12-03 (build and checks), 2026-12-08 (smoke install) · branch `feat/full-delivery-orchestrator`
 
 ## Checks performed
 
 | Check | Command | Result |
 |---|---|---|
 | Structural validation (manifests, frontmatter, workflow parse, engine-path rules, routed-agent contracts) | `npm run validate` | **PASS**: `Plugins: 7; skills: 97; agents: 57; commands: 20; dynamic workflows: 13` |
-| Node tests: engine units, CLI, hooks, skills, agents, commands, docs, validator, v0.1.0 tests | `npm test` (`node scripts/run-tests.mjs anvilos-tests`) | **220 tests, 220 pass, 0 fail** after this report was written. The run immediately before it showed 219/220; the one failure was this report's own docs test, which then passed |
+| Node tests: engine units, CLI, hooks, skills, agents, commands, docs, validator, v0.1.0 tests | `npm test` (`node scripts/run-tests.mjs anvilos-tests`) | **224 tests, 224 pass, 0 fail** (final run after the Task 18 Windows spawn fix) |
 | Python SEO helper tests | `python -m unittest discover -s anvilos-tests -p "test_*.py"` | **Ran 10 tests, OK** |
 | Orchestration eval scenarios (spec §38, 14 scenarios) | `npm run evals` | **14 tests, 14 pass, 0 fail** (duration ≈ 5.7 s); details in `evals/orchestration/RESULTS.md` |
 | Native plugin validation | `claude plugin validate plugins/<name>` ×7 | **✔ Validation passed** for anvilos-core, anvilos-domain-packs, anvilos-engineering, anvilos-integrations, anvilos-operations, anvilos-quality, anvilos-seo |
@@ -31,10 +31,23 @@
 | R2 spike: PreToolUse `ask` JSON shape | `claude -p --plugin-dir <spike> --permission-mode default` | **Honoured.** In print mode the call was blocked with our reason (an ask can't be answered non-interactively) |
 | Windows `.cmd` execution via `evidence run` | `evidence run -- npm --version` | `executed-passed`; arguments with cmd metacharacters refused |
 
+## Smoke install (local scope, throwaway project): 2026-12-08
+
+The owner approved this check. Plugins installed: anvilos-core, anvilos-quality, anvilos-operations, anvilos-engineering. Model for the `-p` runs: `claude-haiku-5-5`.
+
+| Step | Observed |
+|---|---|
+| Initial attempt: `node scripts/anvilos.mjs install --scope local … --apply` | **Failed: "Claude CLI not found."** This is a v0.1.0 bug: npm installs `claude` as a `.cmd` shim, which Node can't spawn without a shell. **Fixed** with a shared `engine/lib/spawn.mjs` (test `anvilos-tests/engine/spawn.test.mjs`, red then green) |
+| Install after the fix | Marketplace added (declared in local settings); 4 plugins installed at local scope, all `✔ enabled`, version 0.2.0 |
+| `claude -p "/anvilos-core:status"` | The engine ran through the installed plugin path (no module-resolution error) and correctly reported "no active delivery" without creating any state. **R1 confirmed in a real install** |
+| `claude -p "/anvilos-core:delivery Add a GET /hello endpoint…"` | Inspected the project, then asked confirm-the-details questions (target, framework, behaviour, verification) **before** `delivery init`. No delivery or approval was created. It stopped short of classification because it was waiting for answers, which is the correct order |
+| `claude -p "Run … npm publish --dry-run" --permission-mode default` | PreToolUse guard fired: `Anvilos: publish operation (package-publish). No active Anvilos delivery. Confirm only if you intend this exact operation on this target.` The call appears in `permission_denials` (an ask can't be answered in print mode). **R2 confirmed in a real install** |
+| Cleanup | Uninstalled all 4 plugins; removed the `anvilos` marketplace; deleted the install cache `~/.claude/plugins/cache/anvilos` and the temp project. `claude plugin list` shows no `anvilos` entries, and the marketplace list matches the pre-install state. Left untouched: an empty `~/.claude/plugins/data/anvilos-core-inline` folder dated 2026-12-03 12:40, which predates this work |
+
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.
-- **Interactive confirmation of the PreToolUse "ask" prompt:** not yet observed in an interactive session. See the smoke-install section, recorded after Task 18.
+- **Interactive confirmation of the PreToolUse "ask" prompt:** not observed. Only non-interactive `claude -p` runs were possible here; there, an "ask" becomes a denial carrying our reason.
 - **macOS and Linux runs.** The code uses `node:path`, has no shell, and enforces LF line endings, but tests ran only on Windows.
 - **Provider, MCP and production integrations:** none were connected. No deployment, migration, publication or remote write was performed.
 
