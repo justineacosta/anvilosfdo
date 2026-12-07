@@ -134,7 +134,7 @@ Intents: `new-feature existing-app-assessment build-ui build-api wire-module def
 | `quality evaluate [<gate>]` | Gates: `requirements tests build code-review security accessibility docs operational`. Status: PASS, PASS WITH WARNINGS, BLOCKED, FAILED, NOT APPLICABLE |
 | `quality readiness` | Computes APPROVED / APPROVED WITH WARNINGS / BLOCKED / NOT READY, stores it, sets Q08 and writes `reports/q08-readiness.md`. Never authorizes deployment |
 
-Review gates count only **independent** reviews: the reviewer must not own the reviewed task.
+Review gates count only **independent**, **current** reviews: the reviewer must not own the reviewed task, and the reviewed files must not have changed since (reviews and build evidence are fingerprinted). A release approval turns stale when project files change after it.
 
 ### `recover` and `checkpoint`: interruption and recovery
 

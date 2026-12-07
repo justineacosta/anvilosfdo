@@ -50,7 +50,7 @@ export function reconcile(projectDir, state, _ctx) {
     const v = verificationStatus(projectDir, state, t);
     if (!v.ok) add('evidence-stale', t.id, `${t.id} is done but its verification is no longer current: ${v.problems.map(x => `${x.status} ${x.command}`).join('; ')}`, '07-qa', `Re-run ${t.id}'s verification commands with \`evidence run --task ${t.id}\`; do not trust the earlier completion.`);
   }
-  for (const a of approvalStatus(state).filter(x => x.status === 'stale')) {
+  for (const a of approvalStatus(state, { projectDir }).filter(x => x.status === 'stale')) {
     add('approval-stale', a.gate, `${a.gate} approval is stale (scope or plan changed after it)`, GATE_PHASE[a.gate], `Ask the user to re-approve the ${a.gate} gate; record their words with \`approve ${a.gate} --statement …\`.`);
   }
   for (const c of contractStatus(state).filter(x => x.stale)) {

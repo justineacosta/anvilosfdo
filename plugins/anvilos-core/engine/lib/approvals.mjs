@@ -7,6 +7,8 @@ import { missing } from './contract.mjs';
 import { validateGraph } from './tasks.mjs';
 import { coverage } from './requirements.mjs';
 import { findCapability } from './registry.mjs';
+import { loadData } from './data.mjs';
+import { fingerprint } from './paths.mjs';
 
 export { GATES };
 export const OPERATION_CLASSES = ['deploy', 'publish', 'migration', 'destructive', 'force-push', 'secrets', 'infra', 'external-write', 'credential-change', 'financial'];
@@ -16,14 +18,23 @@ function latest(state, gate) {
   return null;
 }
 
-export function approvalStatus(state) {
+/**
+ * Gate approval status. With opts.projectDir, a release approval is also stale when project files changed after it
+ * (its recorded fingerprint no longer matches).
+ */
+export function approvalStatus(state, opts = {}) {
   return GATES.map(gate => {
     if (!state.gates.includes(gate)) return { gate, status: 'not-required' };
     const a = latest(state, gate);
     if (!a) return { gate, status: 'missing' };
     if (a.decision === 'rejected') return { gate, status: 'rejected', approval: a.id };
-    const stale = a.stale || a.scopeVersion < state.scope.currentVersion || (gate === 'implementation' && state.planVersion > a.planVersion);
-    return { gate, status: stale ? 'stale' : 'approved', approval: a.id };
+    let stale = a.stale || a.scopeVersion < state.scope.currentVersion || (gate === 'implementation' && state.planVersion > a.planVersion);
+    let reason = stale ? 'scope or plan changed since approval' : null;
+    if (!stale && gate === 'release' && opts.projectDir && a.projectFingerprint && fingerprint(opts.projectDir, ['**']) !== a.projectFingerprint) {
+      stale = true;
+      reason = 'project files changed since release approval';
+    }
+    return { gate, status: stale ? 'stale' : 'approved', approval: a.id, ...(reason ? { reason } : {}) };
   });
 }
 
@@ -94,6 +105,8 @@ export function approve(state, input, ctx) {
     return state;
   }
   if (waiver) {
+    const qualityGates = Object.keys(loadData('quality-gates').gates);
+    if (!qualityGates.includes(waiver)) throw new EngineError('USAGE', `--waiver must name a quality gate: ${qualityGates.join(', ')}`, 1);
     if (decision === 'approved' && waiver === 'security' && openFindings(state, { gate: 'security', severities: ['critical'] }).length) {
       throw refuse('RULE_APPROVAL', 'the security gate cannot be waived while critical findings are open');
     }
@@ -107,6 +120,7 @@ export function approve(state, input, ctx) {
     if (unmet.length) throw refuse('RULE_APPROVAL', `cannot approve ${gate}: ${unmet.join('; ')}`);
   }
   const rec = { ...base, gate };
+  if (gate === 'release' && decision === 'approved' && input.projectFingerprint) rec.projectFingerprint = input.projectFingerprint;
   state.approvals.push(rec);
   if (gate === 'scope' && decision === 'approved') {
     for (const r of state.requirements) if (r.status === 'proposed') r.status = 'approved';

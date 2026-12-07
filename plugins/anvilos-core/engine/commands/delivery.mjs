@@ -53,7 +53,10 @@ function init(args, ctx) {
     autonomy: autonomyFrom(ctx),
     budgetLimits: { agentDispatches: 40, ...(b[classification.size] || {}), retriesPerTask: b.retriesPerTask, parallelWriters: b.parallelWriters },
   }, ctx);
-  store.withLock(ctx.projectDir, id, () => store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx));
+  store.withLock(ctx.projectDir, id, () => {
+    if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
+    store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx);
+  });
   store.setActive(ctx.projectDir, id);
   print(ctx, summary(state), s => `Delivery ${s.deliveryId} created (${s.path}, ${s.classification.size}); gates: ${s.gates.join(', ')}; active.`);
   return 0;
@@ -139,7 +142,10 @@ function importWorkflow(args, ctx) {
   const current = state.phases.find(p => p.status === 'in_progress') || state.phases.find(p => p.status === 'pending');
   if (current) state.phase = current.id;
   state.nextActions.unshift('Reconcile imported state with the repository (`recover reconcile`) and re-answer the contract questions before relying on it.');
-  store.withLock(ctx.projectDir, id, () => store.save(ctx.projectDir, state, { event: 'delivery.imported', ref: v1id, by: ctx.actor }, ctx));
+  store.withLock(ctx.projectDir, id, () => {
+    if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
+    store.save(ctx.projectDir, state, { event: 'delivery.imported', ref: v1id, by: ctx.actor }, ctx);
+  });
   store.setActive(ctx.projectDir, id);
   print(ctx, summary(state), s => `Imported v1 workflow ${v1id} as delivery ${s.deliveryId} (original left untouched); active.`);
   return 0;

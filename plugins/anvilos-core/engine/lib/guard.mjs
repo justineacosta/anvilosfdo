@@ -27,8 +27,8 @@ function deliveryNote(cwd) {
   if (!id) return 'No active Anvilos delivery.';
   try {
     const s = load(cwd, id);
-    const rel = approvalStatus(s).find(a => a.gate === 'release');
-    const relText = rel.status === 'approved' ? 'release gate approved' : rel.status === 'not-required' ? 'release gate not part of this delivery' : 'release gate NOT approved';
+    const rel = approvalStatus(s, { projectDir: cwd }).find(a => a.gate === 'release');
+    const relText = rel.status === 'approved' ? 'release gate approved' : rel.status === 'not-required' ? 'release gate not part of this delivery' : rel.status === 'stale' ? `release gate stale (${rel.reason || 'changed since approval'}); re-approval needed` : 'release gate NOT approved';
     const ops = s.approvals.filter(a => a.op && a.decision === 'approved').map(a => `${a.op}→${a.target}`);
     return `Active delivery ${id}: ${relText}, readiness ${s.acceptance.releaseReadiness}${ops.length ? `; recorded operation approvals: ${ops.join(', ')}` : '; no operation approvals recorded'}.`;
   } catch { return `Active delivery ${id}: state could not be read.`; }

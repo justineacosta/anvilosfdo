@@ -39,7 +39,7 @@ function checkAgentContract(file, plugin){
   const name=path.basename(file,'.md');
   if(!(ROUTED_AGENTS[plugin]||[]).includes(name)) return;
   const text=readFileSync(file,'utf8');
-  const missing=CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}\s*$`,'m').test(text));
+  const missing=CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}[ \\t]*$`,'m').test(text));
   if(missing.length) errors.push(`${path.relative(root,file)}: orchestrator-routed agent is missing contract sections: ${missing.join(', ')}`);
 }
 function checkEngineRefs(file, plugin){

@@ -32,7 +32,7 @@ export function spawnPortable(bin, args = [], opts = {}) {
     const all = [file, ...args];
     const bad = all.find(a => CMD_META.test(a));
     if (bad) throw new EngineError('USAGE', `argument ${JSON.stringify(bad)} contains characters cmd.exe would interpret; run the underlying node script directly instead`, 1);
-    const line = all.map(a => (/\s/.test(a) ? `"${a}"` : a)).join(' ');
+    const line = all.map(a => (a === '' ? '""' : /\s/.test(a) ? `"${a}"` : a)).join(' ');
     argv = ['/d', '/s', '/c', `"${line}"`];
     file = process.env.ComSpec || 'cmd.exe';
     options = { ...options, windowsVerbatimArguments: true };

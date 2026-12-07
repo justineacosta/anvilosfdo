@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1 — Review follow-ups (the deferred minor findings from the 0.2.0 review)
+- **Freshness is strict:**
+  - Build and typecheck evidence is fingerprinted over the whole project, and reviews over the files they covered. If those files change, the build, review and tagged gates become BLOCKED until the work is re-run or re-reviewed.
+  - A release approval records a project fingerprint and turns **stale** when files change afterwards. Status, approvals, the board, recovery and the PreToolUse guard all report it.
+- **Waivers:** must name a real quality gate, and expire when the scope **or plan** version moves on.
+- **Approval checkpoints:** taken under the same lock as the approval, with the path stored on the approval record.
+- **`delivery init` and `import-workflow`:** re-check existence under the lock, so two concurrent inits of one id can no longer overwrite each other.
+- **Path matching** (ownership, overlap, out-of-scope, fingerprints) ignores case on Windows and macOS.
+- **`gitStatus`** uses `-z` (exact non-ASCII paths).
+- **The Windows `cmd.exe` path** keeps empty-string arguments.
+- **The validator** detects contract headings exactly (trailing spaces allowed; look-alikes such as "## Roles" rejected).
+
 ## 0.2.0 — Full Delivery Orchestrator (P0–P2)
 - **Delivery engine** in `anvilos-core` (`engine/cli.mjs`, zero dependencies):
   - delivery records (schema v2) and the 10-question Delivery Intelligence Contract
