@@ -34,7 +34,7 @@ details summary{cursor:pointer;color:var(--muted)}code{font-size:12px}
 /** renderCanvas(state, ctx) → HTML string */
 export function renderCanvas(state, ctx = {}) {
   const contract = contractStatus(state);
-  const gates = approvalStatus(state).filter(g => g.status !== 'not-required');
+  const gates = approvalStatus(state, { projectDir: ctx.projectDir }).filter(g => g.status !== 'not-required');
   const cov = coverage(state);
   const risks = riskSummary(state);
   const crit = new Set(criticalPath(state));

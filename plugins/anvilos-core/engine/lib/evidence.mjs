@@ -49,7 +49,7 @@ function checkRelated(state, ids) {
  * Record an executed command (from executeCommand) as evidence. `fingerprintValue` is computed by the caller
  * before execution (files as tested). Writes the redacted, capped log via writeLog(relPath, text).
  */
-export function recordRun(state, { argv, kind = 'command', task = null, requirements = [], gate = null, run, fingerprintValue = null, head = null }, ctx, writeLog) {
+export function recordRun(state, { argv, kind = 'command', task = null, requirements = [], gate = null, run, fingerprintValue = null, fingerprintGlobs = null, head = null }, ctx, writeLog) {
   if (!EXEC_KINDS.includes(kind)) throw new EngineError('USAGE', `--kind must be one of ${EXEC_KINDS.join(', ')}`, 1);
   const notReq = requirements.filter(r => !/^REQ-\d+$/.test(r));
   if (notReq.length) throw new EngineError('USAGE', `--req accepts requirement ids only (got ${notReq.join(', ')}); link tasks with --task so the evidence is fingerprinted`, 1);
@@ -61,7 +61,7 @@ export function recordRun(state, { argv, kind = 'command', task = null, requirem
   const entry = {
     id, kind, command: argv.map(a => redact(a)), verificationKey: commandKey(argv.map(a => redact(a))), exitCode: run.exitCode, durationMs: run.durationMs,
     timedOut: run.timedOut, result: run.exitCode === 0 ? 'executed-passed' : 'executed-failed', log,
-    producedBy: ctx.actor, gitHead: head, fingerprint: fingerprintValue, relatesTo, at: ctx.now(),
+    producedBy: ctx.actor, gitHead: head, fingerprint: fingerprintValue, ...(fingerprintGlobs ? { fingerprintGlobs } : {}), relatesTo, at: ctx.now(),
   };
   if (gate) entry.gate = gate;
   state.evidence.push(entry);
@@ -70,12 +70,20 @@ export function recordRun(state, { argv, kind = 'command', task = null, requirem
 }
 
 /** Convenience used by the CLI: fingerprint, execute (outside any lock), then return data for recordRun. */
-export function prepareRun(projectDir, task, argv, timeoutMs) {
-  const globs = task ? (task.ownedPaths.length ? task.ownedPaths : ['**']) : null;
+export function prepareRun(projectDir, task, argv, timeoutMs, kind = 'command') {
+  // Task evidence covers the task's owned files; build/typecheck evidence covers the whole project.
+  const globs = task ? (task.ownedPaths.length ? task.ownedPaths : ['**']) : (['build', 'typecheck'].includes(kind) ? ['**'] : null);
   const fingerprintValue = globs ? fingerprint(projectDir, globs) : null;
   const head = gitHead(projectDir);
   const run = executeCommand(projectDir, argv, timeoutMs);
-  return { run, fingerprintValue, head };
+  return { run, fingerprintValue, fingerprintGlobs: globs, head };
+}
+
+/** Globs a review of these related ids covers: the union of their tasks' owned paths (whole project if any is empty or none given). */
+export function reviewGlobs(state, relatesTo = []) {
+  const tasks = relatesTo.filter(id => /^T-\d+$/.test(id)).map(id => state.tasks.find(t => t.id === id)).filter(Boolean);
+  if (!tasks.length || tasks.some(t => !t.ownedPaths.length)) return ['**'];
+  return [...new Set(tasks.flatMap(t => t.ownedPaths))];
 }
 
 function checkFinding(f, i) {
@@ -85,7 +93,7 @@ function checkFinding(f, i) {
 }
 
 export function recordEvidence(state, input, ctx) {
-  const { kind, summary, producedBy, relatesTo = [], findings = [], result, gate = null, path: artifactPath } = input || {};
+  const { kind, summary, producedBy, relatesTo = [], findings = [], result, gate = null, path: artifactPath, fingerprint: fp = null, fingerprintGlobs = null } = input || {};
   if (typeof result === 'string' && result.startsWith('executed')) throw refuse('RULE_EVIDENCE', 'executed results come only from `evidence run`; record the command there instead');
   if (!RECORD_KINDS.includes(kind)) throw new EngineError('USAGE', `evidence kind must be one of ${RECORD_KINDS.join(', ')} (commands use \`evidence run\`)`, 1);
   if (!summary || typeof summary !== 'string') throw new EngineError('USAGE', 'evidence needs a summary', 1);
@@ -100,6 +108,7 @@ export function recordEvidence(state, input, ctx) {
   };
   if (gate) entry.gate = gate;
   if (artifactPath) entry.path = artifactPath;
+  if (fp) { entry.fingerprint = fp; entry.fingerprintGlobs = fingerprintGlobs || ['**']; }
   state.evidence.push(entry);
   for (const t of relatesTo.filter(x => /^T-\d+$/.test(x))) findRecord(state.tasks, t, 'task').evidence.push(id);
   return entry;

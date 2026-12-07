@@ -168,11 +168,23 @@ export function withLock(projectDir, id, fn, opts = {}) {
 /** Snapshot state into checkpoints/NNN-<label>.json. Returns the path relative to the delivery dir. */
 export function checkpoint(projectDir, id, label, ctx) {
   const state = load(projectDir, id);
+  const rel = nextCheckpointPath(projectDir, id, label);
+  writeCheckpoint(projectDir, state, rel, label, ctx);
+  return rel;
+}
+
+/** Path (relative to the delivery dir) the next checkpoint with this label will use. Call under the delivery lock. */
+export function nextCheckpointPath(projectDir, id, label) {
   const p = paths(projectDir, id);
   mkdirSync(p.checkpoints, { recursive: true });
   const n = readdirSync(p.checkpoints).filter(f => /^\d{3,}-.*\.json$/.test(f)).length + 1;
   const slug = String(label || 'checkpoint').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'checkpoint';
-  const rel = `checkpoints/${String(n).padStart(3, '0')}-${slug}.json`;
+  return `checkpoints/${String(n).padStart(3, '0')}-${slug}.json`;
+}
+
+/** Write a checkpoint snapshot of the given (already saved) state. Call under the delivery lock. */
+export function writeCheckpoint(projectDir, state, rel, label, ctx) {
+  const p = paths(projectDir, state.deliveryId);
   const at = ctx?.now ? ctx.now() : new Date().toISOString();
   atomicWrite(path.join(p.dir, rel), JSON.stringify({ label, at, gitHead: gitHead(projectDir), state }, null, 2) + '\n');
   return rel;

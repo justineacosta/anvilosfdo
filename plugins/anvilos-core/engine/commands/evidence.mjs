@@ -2,7 +2,8 @@
 import { EngineError } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { findRecord } from '../lib/ids.mjs';
-import { prepareRun, recordRun, recordEvidence, updateFinding, addArtifact, setArtifactUrl } from '../lib/evidence.mjs';
+import { fingerprint } from '../lib/paths.mjs';
+import { prepareRun, recordRun, recordEvidence, reviewGlobs, updateFinding, addArtifact, setArtifactUrl } from '../lib/evidence.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, readJsonInput, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
 function run(ctx) {
@@ -13,7 +14,7 @@ function run(ctx) {
   const before = store.load(ctx.projectDir, id);
   const task = taskId ? findRecord(before.tasks, taskId, 'task') : null;
   const timeout = Number(optFlag(ctx, 'timeout', '600000'));
-  const prepared = prepareRun(ctx.projectDir, task, argv, Number.isFinite(timeout) && timeout > 0 ? timeout : 600000);
+  const prepared = prepareRun(ctx.projectDir, task, argv, Number.isFinite(timeout) && timeout > 0 ? timeout : 600000, optFlag(ctx, 'kind', 'command'));
   let entry;
   mutate(ctx, (state) => {
     entry = recordRun(state, { argv, kind: optFlag(ctx, 'kind', 'command'), task: taskId, requirements: csvFlag(ctx, 'req'), gate: optFlag(ctx, 'gate'), ...prepared }, ctx,
@@ -30,7 +31,12 @@ export async function runEvidence(args, ctx) {
   if (action === 'record') {
     const input = readJsonInput(ctx, 'input');
     let entry;
-    mutate(ctx, (state) => { entry = recordEvidence(state, input, ctx); return { event: 'evidence.recorded', ref: entry.id }; });
+    mutate(ctx, (state) => {
+      // Reviews are fingerprinted over the files they covered, so later changes make them stale.
+      const withFp = input?.kind === 'review' ? (() => { const globs = reviewGlobs(state, input.relatesTo || []); return { ...input, fingerprint: fingerprint(ctx.projectDir, globs), fingerprintGlobs: globs }; })() : input;
+      entry = recordEvidence(state, withFp, ctx);
+      return { event: 'evidence.recorded', ref: entry.id };
+    });
     print(ctx, entry, e => `${e.id}: ${e.kind} ${e.result}${e.findings.length ? ` — ${e.findings.length} finding(s)` : ''}`);
     return 0;
   }

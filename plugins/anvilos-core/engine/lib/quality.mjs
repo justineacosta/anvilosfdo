@@ -29,7 +29,7 @@ export function requiredQualityGates(state, knowledge, config) {
 function liveWaiver(state, gate) {
   for (let i = state.approvals.length - 1; i >= 0; i--) {
     const a = state.approvals[i];
-    if (a.waiver === gate && a.decision === 'approved' && !a.stale && a.scopeVersion >= state.scope.currentVersion) return a;
+    if (a.waiver === gate && a.decision === 'approved' && !a.stale && a.scopeVersion >= state.scope.currentVersion && (a.planVersion ?? 0) >= state.planVersion) return a;
   }
   return null;
 }
@@ -45,6 +45,16 @@ function findingsVerdict(state, gate) {
 
 function evaluateRaw(state, gate, ctx) {
   const reasons = [], basis = [];
+  // Freshness: evidence fingerprinted over files is stale once those files change (checked only when the project is known).
+  const fpCache = new Map();
+  const fresh = (e) => {
+    if (!ctx.projectDir) return true;
+    if (!e.fingerprint) return false;
+    const globs = e.fingerprintGlobs || ['**'];
+    const key = globs.join('\0');
+    if (!fpCache.has(key)) fpCache.set(key, fingerprint(ctx.projectDir, globs));
+    return fpCache.get(key) === e.fingerprint;
+  };
   const live = state.tasks.filter(t => t.status !== 'cancelled');
   if (gate === 'requirements') {
     const approved = state.requirements.filter(r => r.status === 'approved');
@@ -73,12 +83,17 @@ function evaluateRaw(state, gate, ctx) {
     const e = [...state.evidence].reverse().find(x => ['build', 'typecheck'].includes(x.kind));
     if (!e) return { status: 'BLOCKED', reasons: ['no build or typecheck evidence (`evidence run --kind build -- …`)'], basis };
     basis.push(e.id);
-    return e.result === 'executed-passed' ? { status: 'PASS', reasons, basis } : { status: 'FAILED', reasons: [`${e.id} failed`], basis };
+    if (e.result !== 'executed-passed') return { status: 'FAILED', reasons: [`${e.id} failed`], basis };
+    if (!fresh(e)) return { status: 'BLOCKED', reasons: [`${e.id} is stale (project files changed since the build); re-run it`], basis };
+    return { status: 'PASS', reasons, basis };
   }
   if (REVIEW_GATES.includes(gate)) {
     const reviews = state.evidence.filter(e => e.kind === 'review' && e.gate === gate);
     const ownerOf = (id) => state.tasks.find(t => t.id === id)?.owner;
-    const independent = reviews.filter(e => !(e.relatesTo || []).some(id => ownerOf(id) && ownerOf(id) === e.producedBy));
+    const independentAll = reviews.filter(e => !(e.relatesTo || []).some(id => ownerOf(id) && ownerOf(id) === e.producedBy));
+    const staleReviews = independentAll.filter(e => !fresh(e));
+    if (staleReviews.length) reasons.push(`${staleReviews.map(e => e.id).join(', ')} stale (reviewed files changed since); re-review required`);
+    const independent = independentAll.filter(e => fresh(e));
     if (reviews.length > independent.length) reasons.push(`${reviews.length - independent.length} review(s) ignored: reviewer owns the reviewed task`);
     if (!independent.length) return { status: 'BLOCKED', reasons: [...reasons, 'independent review required'], basis };
     basis.push(...independent.map(e => e.id));
@@ -94,8 +109,11 @@ function evaluateRaw(state, gate, ctx) {
     return { status: fv.status, reasons: [...reasons, ...fv.reasons], basis };
   }
   if (TAGGED_GATES.includes(gate)) {
-    const ev = state.evidence.filter(e => ['review', 'manual'].includes(e.kind) && e.gate === gate);
-    if (!ev.length) return { status: 'BLOCKED', reasons: [`no ${gate} evidence (\`evidence record\` with gate "${gate}")`], basis };
+    const evAll = state.evidence.filter(e => ['review', 'manual'].includes(e.kind) && e.gate === gate);
+    const staleEv = evAll.filter(e => e.kind === 'review' && !fresh(e));
+    if (staleEv.length) reasons.push(`${staleEv.map(e => e.id).join(', ')} stale (reviewed files changed since); re-review required`);
+    const ev = evAll.filter(e => !(e.kind === 'review' && !fresh(e)));
+    if (!ev.length) return { status: 'BLOCKED', reasons: [...reasons, `no current ${gate} evidence (\`evidence record\` with gate "${gate}")`], basis };
     basis.push(...ev.map(e => e.id));
     const fv = findingsVerdict(state, gate);
     return { status: fv.status, reasons: fv.reasons, basis };

@@ -5,6 +5,10 @@ import path from 'node:path';
 import { git, isGitRepo } from './git.mjs';
 
 const WILDCARD = /[*?]/;
+/** Windows and macOS file systems are case-insensitive by default; ownership and scope matching follow that. */
+export const CASE_INSENSITIVE_PATHS = process.platform === 'win32' || process.platform === 'darwin';
+const FLAGS = CASE_INSENSITIVE_PATHS ? 'i' : '';
+const fold = (p) => (CASE_INSENSITIVE_PATHS ? p.toLowerCase() : p);
 
 export function normalizeGlob(g) {
   return String(g).replace(/\\/g, '/').replace(/^\.\//, '').replace(/^\/+/, '');
@@ -15,7 +19,7 @@ export function globToRegExp(glob) {
   const g = normalizeGlob(glob);
   if (!WILDCARD.test(g)) {
     const lit = g.replace(/\/+$/, '').replace(/[.+^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`^${lit}(?:/.*)?$`);
+    return new RegExp(`^${lit}(?:/.*)?$`, FLAGS);
   }
   let re = '';
   for (let i = 0; i < g.length; i++) {
@@ -26,7 +30,7 @@ export function globToRegExp(glob) {
     else if (c === '?') re += '[^/]';
     else re += c.replace(/[.+^${}()|[\]\\]/g, '\\$&');
   }
-  return new RegExp(`^${re}$`);
+  return new RegExp(`^${re}$`, FLAGS);
 }
 
 export function matchesAny(file, globs) {
@@ -44,7 +48,7 @@ function literalPrefix(glob) {
 /** Conservative overlap test: true when either glob's literal prefix is a path prefix of the other's. */
 export function globsOverlap(a, b) {
   for (const x of a || []) for (const y of b || []) {
-    const px = literalPrefix(x), py = literalPrefix(y);
+    const px = fold(literalPrefix(x)), py = fold(literalPrefix(y));
     if (px === '' || py === '' || px.startsWith(py) || py.startsWith(px)) return true;
   }
   return false;

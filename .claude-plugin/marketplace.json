@@ -4,8 +4,8 @@
     "name": "Justine Acosta"
   },
   "metadata": {
-    "description": "Anvilos \u2014 a modular Claude Code software engineering operating system",
-    "version": "0.2.0"
+    "description": "Anvilos — a modular Claude Code software engineering operating system",
+    "version": "0.2.1"
   },
   "plugins": [
     {

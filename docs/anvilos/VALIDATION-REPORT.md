@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1)
 
 ## Inventory
 
@@ -62,7 +62,7 @@ The review found 2 Critical and 8 Important issues. All ten were fixed, each wit
 - **Ownership:** a writer with empty `ownedPaths` now overlaps every other writer.
 - **Review verdicts:** a `changes-requested` or `rejected` review result fails the review gate until a later independent review clears it. Unknown review results are refused.
 
-Minor findings are listed as deferred in the final summary.
+The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a regression test (`anvilos-tests/engine/minor-fixes.test.mjs`). The suite now has 246 tests, all passing; evals 14/14; validation PASS.
 
 ## Not performed
 

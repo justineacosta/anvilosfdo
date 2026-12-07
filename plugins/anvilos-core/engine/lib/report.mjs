@@ -20,7 +20,7 @@ export function status(state, _ctx) {
   return {
     deliveryId: state.deliveryId, title: state.title, status: state.status, phase: state.phase, path: state.path,
     classification: state.classification, autonomy: state.autonomy, scopeVersion: state.scope.currentVersion,
-    gates: approvalStatus(state).filter(g => g.status !== 'not-required'),
+    gates: approvalStatus(state, { projectDir: _ctx?.projectDir }).filter(g => g.status !== 'not-required'),
     contract: { missing: missing(state, QUESTION_IDS), stale: contractStatus(state).filter(c => c.stale).map(c => c.q) },
     tasks: { counts, ready: readyTasks(state).map(t => t.id), inProgress: state.tasks.filter(t => t.status === 'in_progress').map(t => t.id) },
     readiness: state.acceptance.releaseReadiness, acceptance: state.acceptance,
@@ -115,7 +115,7 @@ function generated(state, kind, ctx) {
     L.push('### Execution batches', '', ...batches(state).map((b, i) => `${i + 1}. ${b.join(', ')}`), '', `Critical path: ${criticalPath(state).join(' → ') || 'none'}`, '');
     L.push('| Task | Kind | Owner | Depends on | Owned paths | Isolation | Status |', '|---|---|---|---|---|---|---|');
     for (const t of state.tasks) L.push(`| ${t.id} | ${t.kind} | ${cell(t.owner)} | ${t.dependsOn.join(', ') || '—'} | ${cell(t.ownedPaths.join(', '))} | ${t.isolation} | ${t.status} |`);
-    L.push('', `Gates: ${approvalStatus(state).filter(g => g.status !== 'not-required').map(g => `${g.gate} (${g.status})`).join(', ')}`, `Budget: ${state.budget.limits.agentDispatches} agent dispatches, ${state.budget.limits.retriesPerTask} retries per task, ${state.budget.limits.parallelWriters} parallel writers`, '');
+    L.push('', `Gates: ${approvalStatus(state, { projectDir: ctx.projectDir }).filter(g => g.status !== 'not-required').map(g => `${g.gate} (${g.status})`).join(', ')}`, `Budget: ${state.budget.limits.agentDispatches} agent dispatches, ${state.budget.limits.retriesPerTask} retries per task, ${state.budget.limits.parallelWriters} parallel writers`, '');
   }
   if (kind === 'q06' || kind === 'final') {
     L.push('### Risk register', '', '| ID | Severity | P×I | Status | Risk | Owner | Mitigation | Contingency |', '|---|---|---|---|---|---|---|---|');

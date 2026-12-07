@@ -95,6 +95,7 @@ Registering a design mockup adds the design gate. Projects override gate sets an
 
 - **Approvals** need the user's own words (`--statement`). The engine refuses gates whose prerequisites are unmet, and approvals go stale when scope or plan changes.
 - **Operation approvals** (deploy, migration, publish, destructive and so on) are scoped to a single target environment.
+- **A release approval** records a project fingerprint and turns stale when files change afterwards. Build and review evidence likewise go stale when the files they covered change.
 - **The PreToolUse guard** makes Claude Code ask before sensitive Bash or PowerShell commands and reports the release-gate status. It never allows or denies anything itself.
 - **Evidence:**
   - Commands run without a shell.
