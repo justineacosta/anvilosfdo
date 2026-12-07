@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync, readdir
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { spawnPortable } from '../plugins/anvilos-core/engine/lib/spawn.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '..');
@@ -18,7 +19,7 @@ function option(name, fallback = null) {
 }
 function has(name) { return args.includes(name); }
 function run(bin, argv, options = {}) {
-  const r = spawnSync(bin, argv, { cwd: options.cwd || cwd, encoding: 'utf8', shell: false, windowsHide: true, stdio: options.inherit ? 'inherit' : 'pipe' });
+  const r = spawnPortable(bin, argv, { cwd: options.cwd || cwd, encoding: 'utf8', stdio: options.inherit ? 'inherit' : 'pipe' });
   if (options.inherit) return r.status ?? 1;
   return { status: r.status ?? 1, stdout: r.stdout || '', stderr: r.stderr || '' };
 }

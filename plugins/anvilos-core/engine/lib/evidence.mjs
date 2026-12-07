@@ -1,7 +1,5 @@
 // Evidence Registry & Artifact Management (spec §15, §32). Executed results come only from executeCommand.
-import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import path from 'node:path';
+import { spawnPortable } from './spawn.mjs';
 import { EngineError, refuse } from './errors.mjs';
 import { nextId, findRecord } from './ids.mjs';
 import { redact } from './redact.mjs';
@@ -20,7 +18,6 @@ export const RECORD_KINDS = ['review', 'manual', 'written', 'not-applicable', 'a
 export const ARTIFACT_TYPES = ['design-mockup', 'design-spec', 'requirements-spec', 'architecture', 'adr', 'api-spec', 'test-report', 'security-report', 'release-report', 'retrospective', 'board', 'discovery-report', 'other'];
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 const FINDING_STATUSES = ['open', 'accepted', 'resolved', 'false-positive'];
-const CMD_META = /["%^&|<>!]/;
 
 export function capLog(text) {
   const buf = Buffer.from(text, 'utf8');
@@ -28,37 +25,11 @@ export function capLog(text) {
   return buf.subarray(0, LOG_CAP).toString('utf8').replace(/�+$/, '') + TRUNCATED;
 }
 
-/** On Windows, resolve a bare command through PATH/PATHEXT so .cmd shims (npm, npx, pnpm…) can run. */
-function resolveWindows(cmd) {
-  if (process.platform !== 'win32' || /[\\/]/.test(cmd) || path.extname(cmd)) return cmd;
-  const exts = (process.env.PATHEXT || '.COM;.EXE;.BAT;.CMD').split(';').filter(Boolean);
-  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
-    for (const ext of exts) {
-      const p = path.join(dir, cmd + ext.toLowerCase());
-      if (existsSync(p)) return p;
-    }
-  }
-  return cmd;
-}
-
 /** Run argv without a shell. Returns { exitCode, durationMs, output, timedOut }. Never throws for command failure. */
 export function executeCommand(projectDir, argv, timeoutMs = 600000) {
   if (!Array.isArray(argv) || !argv.length) throw new EngineError('USAGE', 'evidence run needs a command after --', 1);
   const started = Date.now();
-  let bin = resolveWindows(argv[0]);
-  let args = argv.slice(1);
-  let opts = { cwd: projectDir, encoding: 'utf8', shell: false, windowsHide: true, timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 };
-  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin)) {
-    // Node refuses to spawn .cmd/.bat without a shell. Invoke cmd.exe explicitly, refusing shell metacharacters.
-    const all = [bin, ...args];
-    const bad = all.find(a => CMD_META.test(a));
-    if (bad) throw new EngineError('USAGE', `argument ${JSON.stringify(bad)} contains characters cmd.exe would interpret; run the underlying node script directly instead`, 1);
-    const line = all.map(a => (/[\s]/.test(a) ? `"${a}"` : a)).join(' ');
-    args = ['/d', '/s', '/c', `"${line}"`];
-    bin = process.env.ComSpec || 'cmd.exe';
-    opts = { ...opts, windowsVerbatimArguments: true };
-  }
-  const r = spawnSync(bin, args, opts);
+  const r = spawnPortable(argv[0], argv.slice(1), { cwd: projectDir, encoding: 'utf8', timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
   const timedOut = r.error?.code === 'ETIMEDOUT' || (r.signal && r.status === null);
   let output = `$ ${argv.join(' ')}\n${r.stdout || ''}${r.stderr ? `\n[stderr]\n${r.stderr}` : ''}`;
   if (r.error && !timedOut) output += `\n[anvilos: could not run command: ${r.error.code || r.error.message}]\n`;
