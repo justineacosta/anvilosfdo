@@ -22,7 +22,7 @@ Choose tools from evidence of what's installed and authorised, not from assumpti
 2. **Check what exists, read-only:**
    - CLIs: `command -v <tool>` or `<tool> --version`;
    - authentication: the tool's own status command (for example `gh auth status`), never by reading credential files;
-   - MCP servers, connectors and plugins: the tools listed in this session and the capability registry via `anvilos-core:delivery-orchestrator` (`registry scan` to list what is installed, `registry route <need>` to pick a capability).
+   - MCP servers, connectors and plugins: the tools listed in this session and the capability registry via `anvilos-core:delivery-orchestrator` (`registry scan` to list what is installed, `registry route <intent>` with one of the engine's fixed intents, such as `provider-integration`, to pick a capability).
 3. **Record the result** as facts: present and authenticated, present but not authenticated, or absent.
 4. **Choose the least-privileged option** that can do the job: read-only before write, project-scoped before account-wide, an existing connector before a new one.
 5. **If nothing suitable exists,** tell the user what's missing and the options (install, authenticate, or do it manually) and let them decide. Installing, connecting or authenticating needs their approval.

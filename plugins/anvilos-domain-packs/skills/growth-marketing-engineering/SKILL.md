@@ -20,7 +20,7 @@ Measure what users do and test changes properly, so growth decisions rest on rel
 ## Method
 1. **Write the tracking plan first:** each event's name (consistent `object_action` style), trigger, properties with types, owner and the question it answers.
 2. **Implement events against the plan,** server-side for business-critical events (purchases, sign-ups) and client-side for interaction events; test that each fires once with the right properties.
-3. **Respect consent:** no non-essential tracking before consent where the user says it's required; no personal data in event properties; honour opt-outs everywhere.
+3. **Respect consent:** no non-essential tracking before consent where law or project policy requires it (if unsure, ask the user and default to asking for consent first); no personal data in event properties; honour opt-outs everywhere.
 4. **Design experiments properly:** a hypothesis, one primary metric and guardrail metrics, the minimum detectable effect, the sample size and duration, all decided before launch.
 5. **Assign users stably** (hash of a stable ID), log exposures, and keep a kill switch.
 6. **Analyse honestly:** run to the planned sample size, check for sample-ratio mismatch, and report the effect with its confidence interval, including null results.

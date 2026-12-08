@@ -20,7 +20,7 @@ Ship a plugin that installs cleanly, loads every component, and stays self-conta
 ## Method
 1. **Decide the boundary:** a plugin groups capabilities a user would install together (core, engineering, quality, …). Core owns the engine; other plugins depend on core through skills, not file paths.
 2. **Create the layout:** `plugins/<name>/.claude-plugin/plugin.json`, plus `skills/<skill>/SKILL.md`, `agents/<agent>.md`, `commands/<command>.md`, `workflows/<workflow>.js` and `hooks/hooks.json` as needed, and a plugin `README.md`.
-3. **Write the manifest:** `name`, `version`, `description`, `author` and license fields consistent with the other plugins.
+3. **Write the manifest:** `name`, `version`, `description`, `author` and license fields consistent with the other plugins, plus `"dependencies": ["anvilos-core"]` for every non-core plugin (so core is installed with it) and component paths such as `"workflows": "./workflows/"` where the plugin has them. Marketplace entries carry `description` and `strict` like the existing ones.
 4. **List it in the marketplace:** add an entry to `.claude-plugin/marketplace.json` with `name` and a `source` path inside the repository.
 5. **Keep plugins self-contained:** no calls to scripts that live at the repository root (they are not shipped with installed plugins), and engine calls only from core as `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`.
 6. **Keep hooks light:** fast, read-only context or guard checks; never network calls or writes outside the project.

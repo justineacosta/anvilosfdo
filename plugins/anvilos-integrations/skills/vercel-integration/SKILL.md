@@ -33,6 +33,7 @@ Deploy to Vercel with each environment correctly configured, previews that can't
 - **Preview deployments connected to production data are a finding.**
 - **Region follows the data:** functions far from their database add latency to every query.
 - **Rollback is promoting the previous deployment;** know which one before releasing.
+- **Changing a hosted project is an external write:** adding or changing environment variables, domains or project settings needs `approve --op external-write --target <env> --statement "<user's words>"` via `anvilos-core:delivery-orchestrator`, and setting or rotating a production secret needs `approve --op credential-change --target production --statement "<user's words>"`. The user or release manager applies the change.
 
 ## Checklist
 - [ ] Variables scoped per environment; production secrets production-only.

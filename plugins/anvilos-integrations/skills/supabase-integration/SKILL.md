@@ -32,6 +32,7 @@ Use Supabase's database, Auth, Storage, Realtime and Edge Functions so that the 
 - **`using (true)` on anything but deliberately public data is a finding.**
 - **The service-role key bypasses RLS:** anywhere it can reach the client is a critical finding.
 - **Authorisation reads from tables you control** (memberships, roles), not from `user_metadata`.
+- **Hosted settings are external writes:** changing a hosted project's Auth settings, buckets, policies outside migrations or other configuration needs `approve --op external-write --target <env> --statement "<user's words>"` via `anvilos-core:delivery-orchestrator`; rotating keys needs `approve --op credential-change --target <env> --statement "<user's words>"`.
 - **Hosted-project changes are releases:** applying migrations to staging or production needs `approve --op migration --target <env> --statement "<user's words>"` via `anvilos-core:delivery-orchestrator`.
 
 ## Checklist

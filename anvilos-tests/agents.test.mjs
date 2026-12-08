@@ -74,11 +74,11 @@ test('reviewers are read-only: agents whose contract says read-only have no Writ
     const [plugin, name] = e.qualifiedName.split(':');
     const body = parseFrontmatter(readFileSync(path.join(REPO_ROOT, 'plugins', plugin, 'agents', `${name}.md`), 'utf8')).body;
     const sec = (h) => (body.split(`## ${h}\n`)[1] || '').split('\n## ')[0];
-    const readOnly = /read-only/i.test(sec('Tools')) || /read-only (reviewer|auditor|threat modeller)|^Reviewer for/im.test(sec('Role'));
+    const readOnly = /(-reviewer|-auditor|threat-modeler)$/.test(e.qualifiedName) || /read-only/i.test(sec('Tools')) || /read-only (reviewer|auditor|threat modeller)|^Reviewer for/im.test(sec('Role'));
     if (!readOnly) continue;
     n++;
     assert.ok(!e.tools.includes('Write') && !e.tools.includes('Edit'), `${e.qualifiedName} is read-only but has ${e.tools}`);
-    if (e.tools.includes('Bash')) assert.match(sec('Tools'), /Bash (only )?for read-only|Bash only for|Bash for read-only/i, `${e.qualifiedName}: Bash must be limited to read-only checks in ## Tools`);
+    if (e.tools.includes('Bash')) assert.match(sec('Tools'), /Bash[^.]*read-only/i, `${e.qualifiedName}: Bash must be limited to read-only checks in ## Tools`);
   }
   assert.ok(n >= 30, `found ${n} read-only agents`);
 });

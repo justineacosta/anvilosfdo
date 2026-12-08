@@ -19,8 +19,8 @@ Finish independent work faster with several agents while guaranteeing that no tw
 ## Method
 1. **Make dependencies explicit:** each task's `dependsOn`, and the interfaces it consumes and produces.
 2. **Give each writer owned paths** (globs such as `src/checkout/**`) that don't overlap any other active writer's paths; shared files (lock files, route tables, shared types) belong to one task.
-3. **Plan batches:** `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" task plan` shows batches, the critical path and graph problems (cycles, overlaps); fix problems before starting.
-4. **Start a batch:** `task start <id>` for each ready task. The engine refuses a start if dependencies aren't done, paths overlap an active writer, or the parallel-writer limit is reached. Use `--isolation worktree` when overlapping writers are unavoidable.
+3. **Plan batches:** `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" task plan` shows batches, the critical path and graph problems (dependency cycles and missing dependencies); fix them before starting. Owned-path overlaps are only caught when a task starts, so check them yourself while planning.
+4. **Start a batch:** `task start <id>` for each ready task. The engine refuses a start if dependencies aren't done, paths overlap an active writer, or the parallel-writer limit is reached. When overlapping writers are unavoidable, start both tasks with `--isolation worktree`; the engine allows the overlap only when both tasks are worktree-isolated.
 5. **Brief each agent** with the task contract: scope, owned paths, inputs, acceptance criteria and verification commands.
 6. **Collect results:** `task submit <id> --result -` with the agent-result JSON; files outside owned paths are flagged and need a decision.
 7. **Integrate after each batch:** merge worktrees if used, run the combined test suite, and resolve interface mismatches before the next batch.
@@ -54,7 +54,7 @@ Finish independent work faster with several agents while guaranteeing that no tw
 - Use `status --brief` to give agents the current state.
 
 ## Example
-Plan: T-001 API contract (done), T-002 backend orders endpoint (`src/api/orders/**`), T-003 frontend orders page (`src/web/orders/**`), T-004 end-to-end test (depends on T-002 and T-003). `task plan` shows batch 1 = T-002 and T-003 and batch 2 = T-004. Both implementers start; T-003's result touches `src/shared/types.ts`, which is flagged, and the user accepts it as part of the contract. The combined suite passes, and T-004 starts.
+Plan: T-001 API contract (done), T-002 backend orders endpoint (`src/api/orders/**`), T-003 frontend orders page (`src/web/orders/**`), T-004 end-to-end test (depends on T-002 and T-003). With T-001 done, `task next` lists T-002 and T-003 as ready together, and `task plan` shows T-004 after them. Both implementers start; T-003's result touches `src/shared/types.ts`, which is flagged, and the user accepts it as part of the contract. The combined suite passes, and T-004 starts.
 
 ## Handoffs
 - Writing the plan and contracts → `anvilos-core:writing-plans`.

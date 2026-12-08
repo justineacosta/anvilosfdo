@@ -19,8 +19,8 @@ Serve many customer organisations from one system without any of them ever seein
 
 ## Method
 1. **Choose the isolation model:** shared tables with a `tenant_id` (cheapest, needs strict enforcement), a schema per tenant, or a database per tenant (strongest, costliest). Record why.
-2. **Enforce scoping by construction:** every tenant-owned table has `tenant_id`; queries go through a tenant-scoped repository or database row-level security; the tenant comes from the authenticated session, never from request input.
-3. **Prove isolation with tests:** for each tenant-owned resource, a test that tenant B can't list, read, update or delete tenant A's records, including through search, exports and background jobs.
+2. **Enforce scoping by construction:** every tenant-owned table has `tenant_id`; queries go through a tenant-scoped repository or database row-level security; the tenant comes from the authenticated session, never from request input. With Postgres row-level security, set the tenant per transaction (`SET LOCAL app.tenant_id = …` or `set_config('app.tenant_id', $1, true)`), never per session, because pooled connections are reused across requests; connect as a role that does not own the tables (or use `FORCE ROW LEVEL SECURITY`) and has no `BYPASSRLS`.
+3. **Prove isolation with tests:** for each tenant-owned resource, a test that tenant B can't list, read, update or delete tenant A's records, including through search, exports and background jobs, run through the connection pool with interleaved requests from both tenants.
 4. **Model organisations and roles:** members, roles (owner, admin, member), invitations with expiry, and ownership transfer.
 5. **Separate plans from code:** entitlements (features and limits per plan) checked through one function, so plan changes don't need code changes.
 6. **Apply per-tenant limits:** rate limits, quotas and fair scheduling of background work, so one tenant can't slow down the rest.
@@ -56,7 +56,7 @@ Serve many customer organisations from one system without any of them ever seein
 - Tenant data deletion in production is a destructive operation that needs the user's explicit approval.
 
 ## Example
-A project-management SaaS on shared tables: every table has `tenant_id`, Postgres row-level security uses a session setting the API sets from the signed-in user's organisation, and repositories never accept a tenant parameter. A test suite creates two organisations and tries 40 cross-tenant reads and writes, including search and CSV export; all are denied. Plans define `max_projects` and `sso_enabled` in one entitlement table. Support impersonation needs a ticket number, expires after 30 minutes and appears in the customer's audit log.
+A project-management SaaS on shared tables: every table has `tenant_id`, Postgres row-level security reads `app.tenant_id`, which the API sets with `SET LOCAL` at the start of each transaction from the signed-in user's organisation; the app role doesn't own the tables and has no `BYPASSRLS`; and repositories never accept a tenant parameter. A test suite creates two organisations and, through the pool with interleaved requests, tries 40 cross-tenant reads and writes, including search and CSV export; all are denied. Plans define `max_projects` and `sso_enabled` in one entitlement table. Support impersonation needs a ticket number, expires after 30 minutes and appears in the customer's audit log.
 
 ## Handoffs
 - Database policies and schema → `anvilos-engineering:database-engineering`.

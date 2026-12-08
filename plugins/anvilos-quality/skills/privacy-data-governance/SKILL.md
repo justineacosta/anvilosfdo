@@ -21,7 +21,7 @@ Know what personal data the system handles and why, collect no more than needed,
 1. **Inventory the data:** for each field, record the category (contact, identifier, financial, health, location, children's, credentials, free text that may hold anything), its source, where it's stored, who can access it and where it flows.
 2. **State the purpose** for each field in one line, and the basis the user has told you applies (consent, contract, legitimate interest, legal obligation). Don't decide the legal basis yourself.
 3. **Minimise:** drop fields with no purpose; prefer coarse values (year, not birth date; region, not address) and pseudonymous identifiers.
-4. **Check consent and notices** where the user says they're required: no tracking or marketing before consent, and a record of what was agreed and when.
+4. **Check consent and notices** where law or project policy requires them (if unsure, ask the user and default to asking for consent first): no tracking or marketing before consent, and a record of what was agreed and when.
 5. **Check access:** least privilege, admin access audited, no personal data in URLs, and none in logs, error reports or analytics properties.
 6. **Set retention and deletion:** a retention period per category, an automated deletion or anonymisation job, and deletion that reaches backups, search indexes, caches and third parties within a stated time.
 7. **Support data-subject requests:** find all of one person's data by a stable identifier; export it in a readable format; delete or anonymise it.

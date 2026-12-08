@@ -54,7 +54,7 @@ Turn requirements and risks into the smallest set of tests that would actually c
 
 ## Verification and evidence
 - Run each verification command through the orchestrator so it is recorded: via `anvilos-core:delivery-orchestrator`, `evidence run --task <id> --kind test -- <command>`. A failing run is recorded too (it is not an engine error).
-- `task complete` is refused until every verification command has passing evidence recorded after the last change to the task's owned files.
+- `task complete` needs the task submitted for review first (`task submit <id> --result -`) and is refused until every verification command has passing evidence recorded after the last change to the task's owned files.
 - The `tests` quality gate FAILS on any failing result and BLOCKS on missing or stale results.
 
 ## Example

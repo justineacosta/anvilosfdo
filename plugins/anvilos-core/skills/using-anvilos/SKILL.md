@@ -24,7 +24,7 @@ Help a session pick the right Anvilos component for a request, use it the way it
    - **engine**: `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`, which records deliveries, tasks, requirements, approvals, evidence and gates in `.anvilos/`;
    - **hooks**: a SessionStart brief of the active delivery and a PreToolUse guard that asks before some sensitive commands.
 2. **Size the request:** a question or small change needs one skill; a feature with several parts needs a plan; a governed delivery (approvals, evidence, release readiness) needs the orchestrator.
-3. **Discover before choosing:** `registry route "<intent>"` suggests capabilities; `registry scan` lists what's installed, including non-Anvilos plugins the registry may prefer (for example superpowers' methodology skills).
+3. **Discover before choosing:** `registry route <intent>` suggests capabilities for one of the engine's fixed intents (for example `new-feature`, `defect`, `security-review`, `build-api`; the delivery-orchestrator skill lists them all); `registry scan` lists what's installed, including non-Anvilos plugins the registry may prefer (for example superpowers' methodology skills).
 4. **Use one capability at a time** unless the plan says otherwise; don't activate every specialist.
 5. **Check for an active delivery:** `status --brief`; if one exists, work inside it (tasks, evidence, approvals) rather than around it.
 6. **Hand off explicitly:** name the next capability by its qualified name and what it needs.
@@ -52,11 +52,11 @@ Help a session pick the right Anvilos component for a request, use it the way it
 
 ## Verification and evidence
 - `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" status --brief` shows the active delivery, if any.
-- `registry route "<intent>" --json` records why a capability was chosen.
+- `registry route <intent> --json` records why a capability was chosen.
 - Inside a delivery, work is proven with evidence (`evidence run`, `evidence record`), never by statement.
 
 ## Example
-"Can you check our login for security problems?" Sizing: an analysis, not a delivery. `registry route "security review of login"` suggests `anvilos-quality:security-engineering` and the `security-reviewer` agent. `status --brief` shows no active delivery, so the skill runs directly and reports findings, with fixes offered as a follow-up plan.
+"Can you check our login for security problems?" Sizing: an analysis, not a delivery. `registry route security-review` suggests `anvilos-quality:security-engineering` and the `security-reviewer` agent. `status --brief` shows no active delivery, so the skill runs directly and reports findings, with fixes offered as a follow-up plan.
 
 ## Handoffs
 - Routing a specific request → `anvilos-core:anvilos`.

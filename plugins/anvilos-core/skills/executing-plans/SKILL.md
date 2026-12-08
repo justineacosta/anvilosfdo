@@ -21,8 +21,8 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 3. **Keep a progress record** (the delivery's task statuses, or a ledger file) and resume from it after any interruption instead of from memory.
 4. **For each task:** read it in full; start it (`node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" task start <id>` inside a delivery); write the failing test, watch it fail for the right reason, implement, and watch it pass.
 5. **Run every verification command** the task names and compare the output with what the plan expects. If the code is wrong, debug it; if the plan is wrong, make the smallest change that satisfies the spec and record the decision and its cost if wrong.
-6. **Commit** as the plan says, and mark the task complete only with passing evidence recorded after the last change.
-7. **Stop and ask** only for irreversible or destructive operations, security-sensitive actions, external side effects (push, merge, publish), or a plan so broken that every path is a guess.
+6. **Commit** as the plan says. Inside a delivery, record the result with `task submit <id> --result -` (the agent-result JSON), which moves the task to review, then `task complete <id>`, which needs passing evidence recorded after the last change.
+7. **Stop and ask** before any production, destructive, migration, credential, publishing, external-write or financial operation (including push and merge), and when the plan is so broken that every path is a guess.
 8. **Finish with one independent review** of the whole branch; fix important findings test-first, and list the decisions you made and the minor findings you deferred.
 
 ## Checklist
@@ -34,7 +34,7 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - [ ] Independent whole-branch review done; decisions and deferred items reported.
 
 ## Verification and evidence
-- Inside a delivery, record each verification with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" evidence run --task <id> --kind test -- <command>`; `task complete <id>` refuses without passing evidence after the last change.
+- Inside a delivery, record each verification with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" evidence run --task <id> --kind test -- <command>`; `task submit <id> --result -` must come first; `task complete <id>` refuses without passing evidence after the last change.
 - Report test results from the actual output, never from expectation.
 
 ## Handoffs

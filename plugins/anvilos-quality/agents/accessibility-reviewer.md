@@ -30,7 +30,7 @@ Independent, read-only reviewer of accessibility against WCAG 2.2 AA.
 - `anvilos-quality:accessibility-audit`
 
 ## Tools
-Read, Grep and Glob, plus Bash only for local automated accessibility checks. No file edits.
+Read, Grep and Glob, plus Bash only for local, read-only automated accessibility checks. No file edits.
 
 ## Permissions
 - Never record approvals, edit `.anvilos/`, or run engine commands that change delivery state. The orchestrator does that.

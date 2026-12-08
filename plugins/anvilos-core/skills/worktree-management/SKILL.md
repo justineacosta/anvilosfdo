@@ -20,7 +20,7 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 2. **Pick the location:** the project's convention if it has one, otherwise `.worktrees/<name>` inside the repository, confirmed as git-ignored (`git check-ignore .worktrees`) so worktrees are never committed.
 3. **Create it with its own branch:** `git worktree add .worktrees/<name> -b <branch>` from the intended base.
 4. **Set up and baseline:** install dependencies in the worktree and run the test suite before changing anything, so later failures can be told apart from existing ones.
-5. **Work only inside the worktree** for that task; inside a delivery, start the task with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" task start <id> --isolation worktree` so the engine allows overlapping owned paths.
+5. **Work only inside the worktree** for that task; inside a delivery, start the task with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" task start <id> --isolation worktree` so the engine can allow overlapping owned paths; it allows the overlap only when both tasks are worktree-isolated.
 6. **Integrate** through the normal finish: merge or pull request, with tests re-run on the merged result.
 7. **Clean up:** `git worktree remove <path>` for worktrees you created, then `git worktree prune`. If removal is refused because of modified or untracked files, show them and ask; never use `--force` without the user's say-so.
 

@@ -125,7 +125,7 @@ export const PENDING = new Set([
   'anvilos-seo:seo-topic-clusters',
 ]);
 
-/** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites, so the list can't grow back. */
+/** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites. Raising it is a visible change that review must catch. */
 export const PENDING_CAP = 21;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
@@ -162,7 +162,17 @@ function capabilities() {
   return names;
 }
 const SKILLS = allSkills();
-const rewritten = SKILLS.filter(s => REWRITE_SCOPE.has(s.id) && !PENDING.has(s.id));
+// Every skill is held to the standard except these hand-written ones, which keep their own structure. New skills are covered by default.
+export const EXEMPT = new Set([
+  'anvilos-core:anvilos', 'anvilos-core:anvilos-status', 'anvilos-core:change-impact-analysis', 'anvilos-core:delivery-orchestrator',
+  'anvilos-core:delivery-retrospective', 'anvilos-core:workflow-resume', 'anvilos-engineering:claude-design-handoff', 'anvilos-engineering:plan-canvas',
+]);
+const rewritten = SKILLS.filter(s => !EXEMPT.has(s.id) && !PENDING.has(s.id));
+
+test('EXEMPT is frozen at the 8 hand-written skills and holds no rewrite-scope skill', () => {
+  assert.equal(EXEMPT.size, 8);
+  for (const id of EXEMPT) assert.ok(!REWRITE_SCOPE.has(id), id);
+});
 const inOrder = (text, sections) => {
   let last = -1;
   for (const s of sections) {
