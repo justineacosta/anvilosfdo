@@ -189,16 +189,16 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-seo:seo-drift | Compares an established SEO baseline with current observations to identify material changes. Use for periodic | plugins/anvilos-seo/skills/seo-drift/SKILL.md |
 | anvilos-seo:seo-ecommerce | Reviews product/category SEO, product data, faceted navigation, variants, and commerce schema. Use for e-comme | plugins/anvilos-seo/skills/seo-ecommerce/SKILL.md |
 | anvilos-seo:seo-geo | Evaluates content structure and source quality for discoverability and citation in AI answer experiences. Use | plugins/anvilos-seo/skills/seo-geo/SKILL.md |
-| anvilos-seo:seo-images | Reviews image discoverability, accessibility, formats, dimensions, and delivery performance. Use when optimizi | plugins/anvilos-seo/skills/seo-images/SKILL.md |
-| anvilos-seo:seo-international | Reviews locale targeting, hreflang, language/country URLs, canonicals, and international content. Use for mult | plugins/anvilos-seo/skills/seo-international/SKILL.md |
+| anvilos-seo:seo-images | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dim | plugins/anvilos-seo/skills/seo-images/SKILL.md |
+| anvilos-seo:seo-international | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, va | plugins/anvilos-seo/skills/seo-international/SKILL.md |
 | anvilos-seo:seo-keyword-research | Organizes keyword opportunities by intent, topic, business relevance, and evidence quality. Use for keyword re | plugins/anvilos-seo/skills/seo-keyword-research/SKILL.md |
 | anvilos-seo:seo-local | Reviews local landing pages, business identity consistency, local schema, reviews, and local intent. Use for l | plugins/anvilos-seo/skills/seo-local/SKILL.md |
-| anvilos-seo:seo-page | Audits one page for intent, metadata, structure, content, schema, UX, and internal links. Use for a specific U | plugins/anvilos-seo/skills/seo-page/SKILL.md |
+| anvilos-seo:seo-page | Audits a single page end to end: the query and intent it targets, title and meta description, headings, conten | plugins/anvilos-seo/skills/seo-page/SKILL.md |
 | anvilos-seo:seo-programmatic | Plans safe, useful, non-doorway programmatic page systems with quality and indexation controls. Use for templa | plugins/anvilos-seo/skills/seo-programmatic/SKILL.md |
-| anvilos-seo:seo-schema | Audits and specifies structured data with type selection, required properties, and validation. Use when evalua | plugins/anvilos-seo/skills/seo-schema/SKILL.md |
-| anvilos-seo:seo-sitemap | Reviews XML sitemap integrity, coverage, indexability alignment, and discovery. Use for sitemap troubleshootin | plugins/anvilos-seo/skills/seo-sitemap/SKILL.md |
+| anvilos-seo:seo-schema | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recom | plugins/anvilos-seo/skills/seo-schema/SKILL.md |
+| anvilos-seo:seo-sitemap | Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate l | plugins/anvilos-seo/skills/seo-sitemap/SKILL.md |
 | anvilos-seo:seo-sxo | Connects search intent with page experience, task completion, trust, and conversion paths. Use when organic la | plugins/anvilos-seo/skills/seo-sxo/SKILL.md |
-| anvilos-seo:seo-technical | Reviews crawlability, indexability, canonicals, robots, sitemaps, rendering, redirects, and technical signals. | plugins/anvilos-seo/skills/seo-technical/SKILL.md |
+| anvilos-seo:seo-technical | Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex, ca | plugins/anvilos-seo/skills/seo-technical/SKILL.md |
 | anvilos-seo:seo-topic-clusters | Maps topical coverage, entities, internal links, and content clusters. Use for content architecture and topica | plugins/anvilos-seo/skills/seo-topic-clusters/SKILL.md |
 
 ## Commands

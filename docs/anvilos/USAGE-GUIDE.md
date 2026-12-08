@@ -969,16 +969,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `seo-drift` | Compares an established SEO baseline with current observations to identify material changes. Use for periodic monitoring when a baseline… |
 | `seo-ecommerce` | Reviews product/category SEO, product data, faceted navigation, variants, and commerce schema. Use for e-commerce SEO. |
 | `seo-geo` | Evaluates content structure and source quality for discoverability and citation in AI answer experiences. Use for generative-engine… |
-| `seo-images` | Reviews image discoverability, accessibility, formats, dimensions, and delivery performance. Use when optimizing image search and image… |
-| `seo-international` | Reviews locale targeting, hreflang, language/country URLs, canonicals, and international content. Use for multi-language or multi-region… |
+| `seo-images` | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dimensions, responsive sizes,… |
+| `seo-international` | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid hreflang sets with… |
 | `seo-keyword-research` | Organizes keyword opportunities by intent, topic, business relevance, and evidence quality. Use for keyword research and topic… |
 | `seo-local` | Reviews local landing pages, business identity consistency, local schema, reviews, and local intent. Use for local business SEO. |
-| `seo-page` | Audits one page for intent, metadata, structure, content, schema, UX, and internal links. Use for a specific URL or page. |
+| `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
 | `seo-programmatic` | Plans safe, useful, non-doorway programmatic page systems with quality and indexation controls. Use for template-driven page generation at… |
-| `seo-schema` | Audits and specifies structured data with type selection, required properties, and validation. Use when evaluating or implementing… |
-| `seo-sitemap` | Reviews XML sitemap integrity, coverage, indexability alignment, and discovery. Use for sitemap troubleshooting or validation. |
+| `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended properties, markup… |
+| `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate lastmod, size limits and… |
 | `seo-sxo` | Connects search intent with page experience, task completion, trust, and conversion paths. Use when organic landing pages fail to satisfy… |
-| `seo-technical` | Reviews crawlability, indexability, canonicals, robots, sitemaps, rendering, redirects, and technical signals. Use for technical SEO… |
+| `seo-technical` | Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex, canonicals, redirects and… |
 | `seo-topic-clusters` | Maps topical coverage, entities, internal links, and content clusters. Use for content architecture and topical strategy. |
 
 **Agents (12)**

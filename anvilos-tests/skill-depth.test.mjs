@@ -112,21 +112,15 @@ export const PENDING = new Set([
   'anvilos-seo:seo-drift',
   'anvilos-seo:seo-ecommerce',
   'anvilos-seo:seo-geo',
-  'anvilos-seo:seo-images',
-  'anvilos-seo:seo-international',
   'anvilos-seo:seo-keyword-research',
   'anvilos-seo:seo-local',
-  'anvilos-seo:seo-page',
   'anvilos-seo:seo-programmatic',
-  'anvilos-seo:seo-schema',
-  'anvilos-seo:seo-sitemap',
   'anvilos-seo:seo-sxo',
-  'anvilos-seo:seo-technical',
   'anvilos-seo:seo-topic-clusters',
 ]);
 
 /** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites. Raising it is a visible change that review must catch. */
-export const PENDING_CAP = 21;
+export const PENDING_CAP = 15;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
