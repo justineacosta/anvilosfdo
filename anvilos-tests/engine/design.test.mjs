@@ -53,3 +53,76 @@ test('parseCanvas reads boards in order with page/fill/interactive flags', () =>
   assert.equal(c.boards.find(b => b.path === 'Phone.dc.html').fill, false);
   assert.deepEqual(c.designSystems, [{ namespace: 'acme', title: 'Acme DS', artifact: 'https://claude.ai/artifact/EXAMPLE', version: '1' }]);
 });
+
+// ---- Task 2: fingerprints and change classification ----
+import { screenFingerprints, diffSnapshots } from '../../plugins/anvilos-core/engine/lib/design.mjs';
+
+function data(files) {
+  const screens = new Map();
+  for (const [rel, html] of Object.entries(files)) {
+    if (!rel.endsWith('.dc.html') || rel.startsWith('project/ds/')) continue;
+    const p = rel.slice('project/'.length);
+    screens.set(p, { info: parseScreen(p, html), fingerprints: screenFingerprints(html) });
+  }
+  return { canvas: parseCanvas(JSON.parse(files['project/canvas.json'])), screens, tokens: JSON.parse(files['project/ds/acme/tokens.json']), fingerprint: 'x' };
+}
+const kindOf = (d, p) => d.screens.find(s => s.path === p).kind;
+
+test('fingerprints ignore CRLF and attribute order', () => {
+  const h = F['project/Home.dc.html'];
+  const a = screenFingerprints(h);
+  assert.deepEqual(screenFingerprints(h.replace(/\n/g, '\r\n')), a);
+  assert.deepEqual(screenFingerprints(h.replace('variant="primary" size="sm"', 'size="sm" variant="primary"')), a);
+  for (const k of ['structure', 'style', 'copy', 'whole']) assert.match(a[k], /^[0-9a-f]{64}$/);
+});
+
+test('copy-only edit is classified copy', () => {
+  const b = fixtureFiles();
+  b['project/Home.dc.html'] = b['project/Home.dc.html'].replace("Today's bookings", "Tomorrow's bookings");
+  assert.equal(kindOf(diffSnapshots(data(F), data(b)), 'Home.dc.html'), 'copy');
+});
+
+test('style edit is classified style', () => {
+  const b = fixtureFiles();
+  b['project/Home.dc.html'] = b['project/Home.dc.html'].replace('gap: 24px', 'gap: 32px');
+  const d = diffSnapshots(data(F), data(b));
+  assert.equal(kindOf(d, 'Home.dc.html'), 'style');
+  assert.equal(kindOf(d, 'Detail.dc.html'), 'unchanged');
+  assert.equal(d.changed, 1);
+});
+
+test('structure edit is classified layout', () => {
+  const b = fixtureFiles();
+  b['project/Home.dc.html'] = b['project/Home.dc.html'].replace('<h2 style="margin: 0">Up next</h2>', '<h2 style="margin: 0">Up next</h2><div></div>');
+  assert.equal(kindOf(diffSnapshots(data(F), data(b)), 'Home.dc.html'), 'layout');
+});
+
+test('token value change marks screens that use it as style', () => {
+  const b = fixtureFiles();
+  const t = JSON.parse(b['project/ds/acme/tokens.json']);
+  t.color.tokens[0].value.light = '#000000';
+  b['project/ds/acme/tokens.json'] = JSON.stringify(t);
+  const d = diffSnapshots(data(F), data(b));
+  assert.equal(kindOf(d, 'Home.dc.html'), 'style');
+  assert.equal(kindOf(d, 'Phone.dc.html'), 'unchanged');
+  assert.deepEqual(d.tokens, [{ name: 'color-primary', from: { light: '#cc785c', dark: '#e08a6e' }, to: { light: '#000000', dark: '#e08a6e' } }]);
+});
+
+test('added and removed screens', () => {
+  const b = fixtureFiles();
+  delete b['project/Phone.dc.html'];
+  b['project/New.dc.html'] = F['project/Detail.dc.html'];
+  const d = diffSnapshots(data(F), data(b));
+  assert.equal(kindOf(d, 'Phone.dc.html'), 'removed');
+  assert.equal(kindOf(d, 'New.dc.html'), 'added');
+});
+
+test('declined fingerprints suppress a repeated change', () => {
+  const b = fixtureFiles();
+  b['project/Home.dc.html'] = b['project/Home.dc.html'].replace('gap: 24px', 'gap: 32px');
+  const observed = data(b);
+  const declined = [{ screen: 'Home.dc.html', fingerprints: observed.screens.get('Home.dc.html').fingerprints }];
+  const d = diffSnapshots(data(F), observed, declined);
+  assert.equal(kindOf(d, 'Home.dc.html'), 'unchanged');
+  assert.equal(d.changed, 0);
+});

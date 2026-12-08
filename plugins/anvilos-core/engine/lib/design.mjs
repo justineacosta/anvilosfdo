@@ -1,5 +1,6 @@
 // Claude Design handoff: parse canvas snapshots (canvas.json + .dc.html screens + design-system tokens).
 // Deterministic and offline. Canvas content is untrusted data: nothing here executes it or follows it.
+import { createHash } from 'node:crypto';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const HEADING = /^h[1-6]$/;
@@ -146,6 +147,82 @@ export function parseScreen(path, html) {
   info.tokens = [...new Set([...css.matchAll(VAR_RE)].map(m => m[1]))].sort();
   info.rawColors = (css.match(COLOR_RE) || []).length;
   return info;
+}
+
+// ---- Fingerprints and change classification ----
+
+const sha = (text) => createHash('sha256').update(text).digest('hex');
+
+/**
+ * Four sha256 fingerprints of a screen, stable across CRLF/LF, whitespace and attribute order:
+ * structure (element tree + non-style attributes), style (style attributes + helmet CSS), copy (visible text,
+ * holes included) and whole (the three plus everything outside the screen content, such as the logic script).
+ */
+export function screenFingerprints(html) {
+  const text = String(html ?? '').replace(/\r\n/g, '\n');
+  const { content, helmetCss } = screenParts(text);
+  const structure = [], style = [collapse(helmetCss)], copy = [];
+  let skip = 0;
+  for (const ev of scanMarkup(content)) {
+    if (ev.type === 'text') { if (!skip) { const t = collapse(decodeEntities(ev.text)); if (t) copy.push(t); } continue; }
+    if (ev.type === 'open') {
+      if (ev.tag === 'script' || ev.tag === 'style') { if (!ev.selfClosing) skip++; continue; }
+      const keys = Object.keys(ev.attrs).filter(k => k !== 'style' && !k.startsWith('hint-')).sort();
+      structure.push(`<${ev.tag}${keys.map(k => ` ${k}=${JSON.stringify(collapse(ev.attrs[k]))}`).join('')}>`);
+      if (ev.attrs.style) style.push(collapse(ev.attrs.style).replace(/\s*([;:,])\s*/g, '$1').replace(/;$/, ''));
+      continue;
+    }
+    if (ev.tag === 'script' || ev.tag === 'style') { if (skip) skip--; continue; }
+    structure.push(`</${ev.tag}>`);
+  }
+  const outside = collapse(text.replace(/<x-dc[\s>][\s\S]*?<\/x-dc\s*>/i, ''));
+  const fp = { structure: sha(structure.join('\n')), style: sha(style.join('\n')), copy: sha(copy.join('\n')) };
+  return { ...fp, whole: sha([fp.structure, fp.style, fp.copy, outside].join('\n')) };
+}
+
+/** Every token in a Claude Design tokens.json as name → value (any section with a tokens[] array). */
+export function tokenValues(tokens) {
+  const out = {};
+  if (!tokens || typeof tokens !== 'object') return out;
+  for (const section of Object.values(tokens)) {
+    if (!section || typeof section !== 'object' || !Array.isArray(section.tokens)) continue;
+    for (const t of section.tokens) if (t && typeof t.name === 'string') out[t.name] = t.value;
+  }
+  return out;
+}
+
+const sameFp = (a, b) => Boolean(a && b) && ['structure', 'style', 'copy', 'whole'].every(k => a[k] === b[k]);
+
+/**
+ * Compare an observed snapshot with the current one, screen by screen.
+ * kind precedence: added/removed → layout (structure, or anything outside the content such as logic) → style (style,
+ * or a referenced token's value) → copy → unchanged. Screens matching a declined fingerprint set count as unchanged.
+ */
+export function diffSnapshots(current, observed, declined = []) {
+  const before = tokenValues(current.tokens), after = tokenValues(observed.tokens);
+  const tokens = [];
+  for (const name of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
+    if (JSON.stringify(before[name] ?? null) !== JSON.stringify(after[name] ?? null)) tokens.push({ name, from: before[name] ?? null, to: after[name] ?? null });
+  }
+  const changedVars = new Set(tokens.map(t => `--${t.name}`));
+  const order = [...(current.canvas?.order || []), ...current.screens.keys(), ...(observed.canvas?.order || []), ...observed.screens.keys()];
+  const screens = [];
+  for (const p of [...new Set(order)]) {
+    const a = current.screens.get(p), b = observed.screens.get(p);
+    if (!a && !b) continue;
+    let kind;
+    if (!a) kind = 'added';
+    else if (!b) kind = 'removed';
+    else if (declined.some(d => d.screen === p && sameFp(d.fingerprints, b.fingerprints))) kind = 'unchanged';
+    else if (a.fingerprints.structure !== b.fingerprints.structure) kind = 'layout';
+    else if (a.fingerprints.style !== b.fingerprints.style || (b.info?.tokens || []).some(v => changedVars.has(v))) kind = 'style';
+    else if (a.fingerprints.copy !== b.fingerprints.copy) kind = 'copy';
+    else if (a.fingerprints.whole !== b.fingerprints.whole) kind = 'layout';
+    else kind = 'unchanged';
+    screens.push({ path: p, kind });
+  }
+  const canvasKey = (c) => JSON.stringify({ order: c?.order || [], boards: c?.boards || [] });
+  return { screens, tokens, canvasChanged: canvasKey(current.canvas) !== canvasKey(observed.canvas), changed: screens.filter(s => s.kind !== 'unchanged').length };
 }
 
 /** Parse project/canvas.json into boards (in canvas order), pages and design systems. */
