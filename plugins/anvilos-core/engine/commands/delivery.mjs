@@ -16,8 +16,14 @@ function projectIdFor(ctx) {
   return path.basename(ctx.projectDir).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[^a-z0-9]+/, '') || 'project';
 }
 
+/** Challenge deliveries (fixed size, settings, clock) are only created by `challenge start`. */
+function rejectChallengeType(ctx) {
+  if (ctx.flags.type === 'challenge') throw new EngineError('USAGE', "type 'challenge' is created with `challenge start \"<title>\" --deadline … --kind …`, not through delivery init, classify or import-workflow", 1);
+}
+
 /** Classification input from flags (validated by enum). */
 export function classificationFromFlags(ctx) {
+  rejectChallengeType(ctx);
   const type = requireFlag(ctx, 'type', 'e.g. bug-fix, feature, saas');
   const size = requireFlag(ctx, 'size', SIZES.join('|'));
   const risk = optFlag(ctx, 'risk', 'medium');
@@ -122,6 +128,7 @@ const V1_PHASE_MAP = { discovery: '01-discovery', requirements: '02-requirements
 /** Convert a v0.1.0 workflow record into a v2 delivery. The original file is never modified. */
 function importWorkflow(args, ctx) {
   const v1id = requireArg(args, 0, 'v1-workflow-id');
+  rejectChallengeType(ctx);
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v1id)) throw new EngineError('BAD_ID', `invalid v1 workflow id ${JSON.stringify(v1id)}`, 1);
   const file = path.join(ctx.projectDir, '.anvilos', 'state', 'workflows', `${v1id}.json`);
   let v1;

@@ -74,3 +74,19 @@ test("challenge deadline needs the user's words and records history", () => {
     assert.ok(c.deadlineHistory[0].at);
   } finally { done(); }
 });
+
+test('delivery init --type challenge is refused with a pointer to challenge start', () => {
+  const { dir, E, done } = env();
+  try {
+    for (const args of [
+      ['delivery', 'init', 'x', '--type', 'challenge', '--size', 'large'],
+      ['delivery', 'classify', '--type', 'challenge', '--size', 'small'],
+      ['delivery', 'import-workflow', 'v1', '--type', 'challenge', '--size', 'small'],
+    ]) {
+      const r = E(args);
+      assert.equal(r.status, 1, args.join(' '));
+      assert.match(r.stderr, /challenge start/, args.join(' '));
+    }
+    assert.throws(() => readDelivery(dir, 'x'));
+  } finally { done(); }
+});
