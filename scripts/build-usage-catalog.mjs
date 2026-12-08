@@ -29,7 +29,7 @@ export function renderCatalog(root = ROOT) {
     L.push(`### ${p}`, '', `**Skills (${skills.length})**`, '', '| Skill | What it is for |', '|---|---|');
     for (const s of skills) L.push(`| \`${s.name}\` | ${short(s.description, 140)} |`);
     L.push('', `**Agents (${agents.length})**`, '', '| Agent | Model | Tools | What it does |', '|---|---|---|---|');
-    for (const a of agents) L.push(`| \`${a.name}\`${a.contractComplete ? ' ★' : ''} | ${a.model || ''} | ${cell((a.tools || []).join(', '))} | ${short(a.description, 120)} |`);
+    for (const a of agents) L.push(`| \`${a.name}\`${a.contractComplete ? '' : ' (incomplete contract)'} | ${a.model || ''} | ${cell((a.tools || []).join(', '))} | ${short(a.description, 120)} |`);
     L.push('');
   }
   return L.join('\n').trimEnd();

@@ -29,7 +29,7 @@ Keep third-party code from becoming the weakest link: know what you depend on, f
 - **Fewer dependencies is a security feature;** add one only with a clear benefit.
 - **Critical or high vulnerabilities in reachable code** must be fixed (upgrade, patch or replace) before release, or explicitly accepted by the user with a reason and a revisit date.
 - **Unreachable or dev-only findings** can be accepted with a recorded justification.
-- **Pin and lock:** commit lockfiles; pin CI actions and base images to a version or digest rather than a moving tag.
+- **Pin and lock:** commit lockfiles; pin third-party CI actions to a full commit SHA (tags can be moved) and base images to a digest.
 - **One upgrade concern per change** (security fix versus major version upgrade) so failures are attributable.
 - **Licence conflicts are blockers** until the user decides.
 

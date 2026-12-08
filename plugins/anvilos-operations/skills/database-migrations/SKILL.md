@@ -21,12 +21,12 @@ Change a live database without downtime surprises or data loss: every step compa
 1. **Classify each change:** additive (new table, nullable column, new index), transforming (backfill, type change) or destructive (drop, rename, tighten a constraint).
 2. **Split breaking changes into expand → migrate → contract:**
    - **Expand:** add the new structure; old code keeps working.
-   - **Migrate:** deploy code that writes both and reads new; backfill existing rows in batches.
+   - **Migrate:** deploy code that writes both and still reads old; backfill existing rows in batches; then switch reads to new (or read new with a fallback to old).
    - **Contract:** after all code uses the new structure, remove the old in a later release.
 3. **Check locking and duration:** large-table index builds, column rewrites and constraint validation can lock or take long. Use the database's online options (for example concurrent index creation) and batch backfills.
 4. **Write the recovery plan (Q09):** a verified recent backup and restore procedure; a rollback script for reversible steps; forward-recovery for irreversible ones. State plainly which steps are not reversible.
 5. **Rehearse** on a production-like copy and measure duration.
-6. **Get approval per environment:** `approve --op migration --target <environment>` with the user's words; the guard asks before migration commands.
+6. **Get approval per environment:** `approve --op migration --target <environment>` with the user's words. The PreToolUse guard recognises only some migration tools (for example Prisma, Supabase and Rails), so a missing prompt is not clearance: the operation approval is the control.
 7. **Run, verify and record:** run in the planned window, verify row counts and constraints, and watch application errors.
 
 ## Decision rules

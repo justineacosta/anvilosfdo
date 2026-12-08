@@ -87,7 +87,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-quality:threat-modeler | Read, Grep, Glob | opus | complete | plugins/anvilos-quality/agents/threat-modeler.md |
 | anvilos-seo:seo-analytics | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-analytics.md |
 | anvilos-seo:seo-competitor | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-competitor.md |
-| anvilos-seo:seo-content | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-content.md |
+| anvilos-seo:seo-content | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-content.md |
 | anvilos-seo:seo-content-strategist | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-content-strategist.md |
 | anvilos-seo:seo-ecommerce | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-ecommerce.md |
 | anvilos-seo:seo-geo | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-geo.md |

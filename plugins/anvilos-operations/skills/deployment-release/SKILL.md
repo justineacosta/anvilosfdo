@@ -31,7 +31,7 @@ Move a release into an environment without surprises: verified before, watched d
 - **Deploy the tested artifact;** don't rebuild between environments.
 - **Database changes run before or after the code deploy** depending on compatibility (expand before the deploy, contract after).
 - **Roll back on breached thresholds** rather than debugging live; investigate afterwards.
-- **The guard asks before sensitive commands** (deploys, force-pushes, migrations); confirm only the exact operation intended.
+- **The PreToolUse guard asks before the sensitive commands it recognises** (common deploy, force-push and migration commands); it does not know every tool, so a missing prompt is not clearance: the operation approval is the control. When it asks, confirm only the exact operation intended.
 
 ## Checklist
 - [ ] Release approved; production operation approval for this target recorded.
