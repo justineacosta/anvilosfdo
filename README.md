@@ -1,6 +1,6 @@
 # Anvilos
 
-[![Version](https://img.shields.io/badge/version-0.2.2-0b4f8a)](docs/anvilos/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.2.3-0b4f8a)](docs/anvilos/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b4f8a)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-0b4f8a)](package.json)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugins-c1121f)](https://claude.com/claude-code)
@@ -43,9 +43,15 @@ Then, in Claude Code:
 /anvilos-core:delivery Fix the order total when a discount is applied
 ```
 
-- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.2.2.
+- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.2.3.
 - **Scopes:** `--scope project` is shared through `.claude/settings.json`, `--scope local` is just you, and `--scope user` covers all your projects.
 - **Fewer plugins:** use `--plugins anvilos-core,anvilos-quality` to install a subset. `anvilos-core` is required.
+
+**You can also just say it.** Once the plugins are installed, typing "use anvilos" (or "anvilos help") loads the Anvilos router:
+- if a delivery is in progress, it offers to resume it;
+- if not, it shows the command menu.
+
+"Use anvilos to add CSV export" goes straight into a governed delivery, the same as `/anvilos-core:delivery`. Slash commands are the most predictable route; plain words depend on Claude matching the router skill.
 
 Other ways to install, updating and uninstalling: [usage guide §2](docs/anvilos/USAGE-GUIDE.md#2-install-and-set-up).
 

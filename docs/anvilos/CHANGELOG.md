@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased: documentation upkeep
+## 0.2.3 — "use anvilos" entry point and documentation upkeep
+- **"use anvilos" works in plain words.** The existing `anvilos-core:anvilos` router now:
+  - owns the trigger phrases ("use anvilos", "with anvilos", "run anvilos", "anvilos help", "start anvilos");
+  - handles a bare request: `status --brief`, then offers resume for an active delivery or a command menu, and starts nothing until a task is named;
+  - sends "use anvilos to <task>" to `delivery-orchestrator`.
+
+  A test fails if the router loses a phrase or if any other skill or command claims one. The new eval scenario 15 covers the engine side, and live script 15 covers the model side; the live script is NOT RUN.
+- **Corrected wording:** `recover reconcile` is described as "changes no work state" instead of "read-only", because it appends a `recover.reconciled` history entry.
 - **Rule.** Updating the documentation is now part of finishing any change.
   - `ANVILOS-CLAUDE-ADDENDUM.md` gains a "Documentation upkeep" section, which Claude Code loads through `CLAUDE.md`.
   - The new `docs/anvilos/DOCS-MAINTENANCE.md` maps each kind of change to the documents to update.

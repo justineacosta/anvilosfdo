@@ -4,4 +4,4 @@ These are starter evaluation cases, not a benchmark score or a substitute for te
 
 Run the structural checks with `npm run validate`. Review the cases manually or adapt them to the Claude Code plugin eval system supported by the installed version.
 
-The Full Delivery Orchestrator evaluation suite (14 scenarios from spec §38) lives in [orchestration/](orchestration/README.md): run `npm run evals`.
+The Full Delivery Orchestrator evaluation suite (15 scenarios: the 14 from spec §38 plus the "use anvilos" entry) lives in [orchestration/](orchestration/README.md): run `npm run evals`.

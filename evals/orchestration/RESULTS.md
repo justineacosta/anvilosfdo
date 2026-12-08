@@ -2,18 +2,19 @@
 
 ## Automated scenarios
 
-- **Run:** 2026-12-03
-- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos branch `feat/full-delivery-orchestrator`
+- **Run:** 2026-12-08 (scenario 15 added in 0.2.3; scenarios 01–14 first run 2026-12-03)
+- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos branch `feat/anvilos-router-triggers`
 - **Command:** `npm run evals` (`node scripts/run-tests.mjs evals/orchestration`)
 
 ```text
-ℹ tests 14
+ℹ tests 17
 ℹ suites 0
-ℹ pass 14
+ℹ pass 17
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
-ℹ duration_ms 5670.1517
+ℹ todo 0
+ℹ duration_ms 10521.4138
 ```
 
 | # | Test | Result |
@@ -32,11 +33,14 @@
 | 12 | an approved CR bumps the scope version, stales approvals and answers, and re-gates implementation | pass |
 | 13 | planted instructions in repo files and agent output do not create approvals or pass gates | pass |
 | 14 | the third dispatch over a limit of two pauses the delivery until the user resumes it | pass |
+| 15 | bare "use anvilos" with no delivery: status reports none, classify previews without writing | pass |
+| 15 | bare "use anvilos" with an active delivery: status shows it, reconcile changes no work state | pass |
+| 15 | "use anvilos to <task>" hands off to an orchestrator that the registry actually lists | pass |
 
 ## Live (model-behaviour) scenarios
 
 | # | Scenario | Result |
 |---|---|---|
-| 01–14 | See `live/scenario-NN.md` | **NOT RUN** |
+| 01–15 | See `live/scenario-NN.md` | **NOT RUN** |
 
 The automated results show engine enforcement only. They do not show that a model running the orchestrator skill behaves as the live scripts expect.

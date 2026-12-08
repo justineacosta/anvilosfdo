@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1 and 0.2.2)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2 and 0.2.3)
 
 ## Inventory
 
@@ -71,14 +71,20 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
   - `/anvilos-core:debt` depended on a repo-root script.
 - Suite: 257 tests pass; evals 14/14; validation PASS.
 
-## Unreleased additions (documentation upkeep)
+## 0.2.3 additions
 
 - New tests in `anvilos-tests/usage-page.test.mjs` and `docs.test.mjs` check:
   - the catalog appendix;
   - the web page build;
   - the component inventory;
   - the upkeep rule's wiring and links.
-- Suite: 266 tests pass; evals 14/14; validation PASS.
+- `anvilos-tests/router.test.mjs` checks:
+  - the router owns the trigger phrases;
+  - no other skill or command claims them;
+  - the bare-request menu lists real commands.
+- `evals/orchestration/scenario-15-anvilos-entry.test.mjs` covers the engine calls the router relies on.
+- Live script 15 has not been run, so model triggering is unverified.
+- Suite: 269 tests pass; evals: 15 scenarios, 17 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 
@@ -91,7 +97,7 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 
 These checks establish:
 - package structure;
-- the behaviour of the engine's rules (state, contract, gates, evidence, quality, recovery, budgets, guard) under automated tests and the 14 scenarios;
+- the behaviour of the engine's rules (state, contract, gates, evidence, quality, recovery, budgets, guard) under automated tests and the 15 orchestration scenarios;
 - native plugin validity in Claude Code 2.1.332.
 
 They do **not** certify model behaviour, provider integrations, production safety or regulatory compliance. Approval records are an audit trail, not authentication. Test representative commands in the exact Claude Code version and project where Anvilos will be used.

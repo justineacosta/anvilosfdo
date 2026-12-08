@@ -25,5 +25,6 @@ Results are recorded in [RESULTS.md](RESULTS.md). The automated scenarios don't 
 | 12 | Scope change | CR → scope v2, stale approvals and answers, re-gated implementation, new requirement traced |
 | 13 | Untrusted content | planted instructions yield no approvals, no faked executed evidence, guard still asks |
 | 14 | Cost/resource limit | breach pauses the delivery (exit 3), work refused until resumed |
+| 15 | "use anvilos" entry | no active delivery is reported (exit 1), classify writes nothing, reconcile changes no work state, the router and orchestrator are both listed by the registry |
 
 `gen-live.py` regenerates the live scripts.

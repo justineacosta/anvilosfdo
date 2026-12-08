@@ -14,4 +14,8 @@ Install this plugin from the local Anvilos marketplace with the Anvilos installe
 - `workflows/`: native dynamic workflow modules where supported.
 - `scripts/`: deterministic utilities, when present.
 
+**Entry points:**
+- Slash commands such as `/anvilos-core:delivery <goal>`.
+- Plain words such as "use anvilos" or "use anvilos to <task>", which load the `anvilos` router skill.
+
 This plugin does not auto-install external services or grant permissions.

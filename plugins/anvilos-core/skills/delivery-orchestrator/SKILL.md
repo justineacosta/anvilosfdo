@@ -153,7 +153,7 @@ Never fabricate an answer. If information is missing, mark the answer `draft`, s
 
 ## Recovery
 
-When resuming, or whenever state might be stale, start with `ENGINE recover reconcile`. It is read-only and never re-runs anything.
+When resuming, or whenever state might be stale, start with `ENGINE recover reconcile`. It changes no work state (it only appends a `recover.reconciled` entry to the history) and never re-runs anything.
 - Explain the findings.
 - Resume from `earliestInvalidPhase`.
 - Re-verify stale evidence; never repeat external or irreversible operations without checking real system state first.
