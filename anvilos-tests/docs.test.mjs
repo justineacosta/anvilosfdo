@@ -66,3 +66,26 @@ test('USAGE-GUIDE covers every command, native workflow, skill and agent, and th
     if (existsSync(dir('agents'))) for (const a of readdirSync(dir('agents'))) assert.ok(guide.includes(`\`${a.replace(/\.md$/, '')}\``), `agent ${a}`);
   }
 });
+
+test('README is the front page: current version, real counts, and every relative link resolves', () => {
+  assert.ok(existsSync(path.join(REPO_ROOT, 'README.md')), 'README.md missing');
+  const readme = read('README.md');
+  const ver = JSON.parse(read('.claude-plugin/marketplace.json')).metadata.version;
+  assert.ok(readme.includes(`version-${ver}-`), `README version badge must show ${ver}`);
+  const reg = scanCapabilities({ marketplaceRoot: path.resolve(REPO_ROOT), pluginsHome: null, projectDir: null });
+  const skills = reg.entries.filter(e => e.kind === 'skill').length;
+  const agents = reg.entries.filter(e => e.kind === 'agent').length;
+  assert.match(readme, new RegExp(String.raw`\b${skills} skills\b`), `README must state ${skills} skills`);
+  assert.match(readme, new RegExp(String.raw`\b${agents} (specialist )?agents\b`), `README must state ${agents} agents`);
+  for (const p of readdirSync(path.join(REPO_ROOT, 'plugins'))) assert.ok(readme.includes(`\`${p}\``), `README plugin table lists ${p}`);
+  for (const must of ['docs/anvilos/USAGE-GUIDE.md', 'ANVILOS.md', 'LICENSE']) assert.ok(readme.includes(`](${must}`), `README links ${must}`);
+  const links = [...readme.matchAll(/\]\(([^)\s]+)\)/g)].map(m => m[1]).filter(u => !/^(https?:|#|mailto:)/.test(u));
+  for (const u of links) assert.ok(existsSync(path.join(REPO_ROOT, u.split('#')[0])), `README link resolves: ${u}`);
+});
+
+test('ANVILOS.md version headings track the current version', () => {
+  const doc = read('ANVILOS.md');
+  const ver = JSON.parse(read('.claude-plugin/marketplace.json')).metadata.version;
+  assert.ok(doc.includes(`**Inventory (${ver}):**`), `ANVILOS.md inventory heading must show ${ver}`);
+  assert.doesNotMatch(doc, /Orchestrator \(0\.2\.0\)/);
+});
