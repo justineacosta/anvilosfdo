@@ -42,6 +42,10 @@ export function briefStatus(state, ctx) {
     `Release readiness: ${s.readiness} · risks open ${s.risks.open} (unmitigated high/critical: ${s.risks.unmitigatedHighOrCritical.join(', ') || 'none'})`,
     `Budget: dispatches ${s.budget.used.agentDispatches}/${s.budget.limits.agentDispatches}`,
   ];
+  if (state.design) {
+    const pending = state.design.changes.filter(c => c.status === 'pending').length;
+    lines.push(`Design: ${state.design.source.title} · ${state.design.screens.filter(x => !x.retired).length} screens · ${pending} pending change(s)`);
+  }
   for (const i of s.issues.slice(-6)) lines.push(`Issue: ${i}`);
   for (const a of s.nextActions.slice(0, 4)) lines.push(`Next: ${a}`);
   if (s.status === 'completed') lines.push('Next: delivery completed. Production release and client acceptance are separate decisions (`approve --op deploy`, `accept --client`).');

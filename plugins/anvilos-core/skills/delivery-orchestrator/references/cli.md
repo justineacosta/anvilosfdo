@@ -119,7 +119,7 @@ Intents: `new-feature existing-app-assessment build-ui build-api wire-module def
 | Command | Usage |
 |---|---|
 | `evidence run [--task T-001] [--req REQ-001] [--kind test\|build\|lint\|typecheck\|command\|scan] [--gate <quality-gate>] [--timeout ms] -- <command> [args…]` | **Actually executes** the command (no shell) and records exit code, duration, git HEAD, a fingerprint of the task's owned files, and a redacted 64 KB log. A failing command is recorded (exit 0); it is not an engine error |
-| `evidence record --input …` | `{ "kind": "review\|manual\|written\|not-applicable\|artifact-check", "summary", "gate": "code-review\|security\|accessibility\|docs\|operational", "producedBy": "anvilos-quality:code-reviewer", "relatesTo": ["T-001"], "findings": [{ "title", "severity": "critical\|high\|medium\|low\|info", "status": "open", "evidence", "recommendation" }] }`. `executed-*` results are refused here |
+| `evidence record --input …` | `{ "kind": "review\|manual\|written\|not-applicable\|artifact-check", "summary", "gate": "code-review\|security\|accessibility\|docs\|operational\|design-fidelity", "producedBy": "anvilos-quality:code-reviewer", "relatesTo": ["T-001"], "findings": [{ "title", "severity": "critical\|high\|medium\|low\|info", "status": "open", "evidence", "recommendation" }] }`. `executed-*` results are refused here |
 | `evidence finding <EV-id> <EV-id-Fn> --status resolved\|accepted\|false-positive\|open [--note …]` | Update a finding |
 | `evidence list` | |
 | `artifact add --input …` | `{ "name", "type": "design-mockup\|design-spec\|requirements-spec\|architecture\|adr\|api-spec\|test-report\|security-report\|release-report\|retrospective\|board\|discovery-report\|other", "path", "origin", "requirements": [] }`. A `design-mockup` adds the design gate |
@@ -157,6 +157,24 @@ Review gates count only **independent**, **current** reviews: the reviewer must 
 ### `debt`: shortcut and debt markers
 
 `debt [--out <project-relative path>]` lists `shortcut:` / `anvilos-debt:` markers in project files (never `.env` files), each with its `| upgrade when: <trigger>` if present. `--out` saves the JSON report and refuses to overwrite or write outside the project.
+
+### `design`: Claude Design canvas handoff
+
+These commands work only on **local snapshots**. The `anvilos-engineering:claude-design-handoff` skill downloads a canvas with the artifacts tools into a folder (`project/canvas.json`, `project/*.dc.html`, `project/ds/<folder>/tokens.json|tokens.css|README.md|*.css`) plus a `manifest.json` (`source {slug, url, version, title}`, `takenAt`, `files [{path, sha256, size}]`, `excluded [{path, sha256, reason}]`). The engine verifies every file against the manifest, then copies it to `design/snapshots/<NNN>/` in the delivery folder.
+
+| Command | Usage / notes |
+|---|---|
+| `design import <dir> [--screens A,B] [--unverified]` | First snapshot of a canvas. One `design-mockup` artifact per screen (adds the **design gate**), with `url` = canvas link + `#artboard-<screen>`. Refused (2) when a canvas is already imported (use `design diff`) or for a second canvas (one canvas per delivery). `--unverified` skips sha256 checks (manual route); every report says so |
+| `design inventory` | Each screen: size, page or fixed, interactive, components with variants, links, tokens, raw colours, tweaks, parse errors; plus the navigation graph. Says "no design system" when there is no `tokens.json` |
+| `design tokens --format css\|json\|tailwind [--out <path>]` | Converts `tokens.json`: CSS variables with a `[data-theme="dark"]` block, a flat JSON map, or a Tailwind `theme.extend`. `--out` refuses to overwrite or leave the project. Exit 1 without a design system |
+| `design checklist <screen> [--write]` | Fidelity checklist (`C-<screen>-NN` items: layout, regions, components, tokens, copy, links, variants, interactive). `--write` saves `reports/design-checklist-<screen>.md` |
+| `design diff <dir> [--unverified]` | Stores the observed snapshot and compares it with the current one. Changes are sorted as added, removed, layout, style (including token values) or copy. A change to a handed-off screen makes the **design approval stale**, blocks `task complete` for that screen's tasks, and writes `reports/design-cr-draft.json` for `cr add`. Never adopts the new snapshot |
+| `design accept <NNN> --cr <CR-id>` | After that change request is approved: the observed snapshot becomes current. Re-approve the design gate afterwards. Refused (2) while the CR is not approved |
+| `design decline <NNN> --statement "<user's words>"` | Keep the current design. The declined fingerprints are remembered, so the same change isn't raised again |
+| `design link <screen> --tasks T-001,T-002` | Records which tasks build a screen (used by blocking and by the `design-fidelity` quality gate) |
+| `design status` | Canvas, current snapshot, screens, last check, pending and declined changes, design approval freshness |
+
+Canvas content is untrusted data: the engine never executes it, and nothing in it is treated as an instruction. Snapshot limits: 512 files, 25 MB; unsafe or disallowed paths are refused before anything is copied.
 
 ### `guard`: sensitive-operation classification
 
