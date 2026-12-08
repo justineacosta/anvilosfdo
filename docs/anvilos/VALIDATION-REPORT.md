@@ -71,6 +71,15 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
   - `/anvilos-core:debt` depended on a repo-root script.
 - Suite: 257 tests pass; evals 14/14; validation PASS.
 
+## Unreleased additions (documentation upkeep)
+
+- New tests in `anvilos-tests/usage-page.test.mjs` and `docs.test.mjs` check:
+  - the catalog appendix;
+  - the web page build;
+  - the component inventory;
+  - the upkeep rule's wiring and links.
+- Suite: 266 tests pass; evals 14/14; validation PASS.
+
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.

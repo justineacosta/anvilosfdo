@@ -89,3 +89,46 @@ test('ANVILOS.md version headings track the current version', () => {
   assert.ok(doc.includes(`**Inventory (${ver}):**`), `ANVILOS.md inventory heading must show ${ver}`);
   assert.doesNotMatch(doc, /Orchestrator \(0\.2\.0\)/);
 });
+
+test('documentation upkeep rule is wired in: addendum, checklist, CONTRIBUTING, PR template; their links resolve', () => {
+  const addendum = read('ANVILOS-CLAUDE-ADDENDUM.md');
+  assert.match(addendum, /## Documentation upkeep/);
+  assert.match(addendum, /docs\/anvilos\/DOCS-MAINTENANCE\.md/);
+  assert.match(read('CLAUDE.md'), /@ANVILOS-CLAUDE-ADDENDUM\.md/, 'CLAUDE.md must import the addendum');
+  assert.match(read('docs/anvilos/CONTRIBUTING.md'), /DOCS-MAINTENANCE\.md/);
+  assert.match(read('.github/pull_request_template.md'), /DOCS-MAINTENANCE\.md/);
+  const pkg = JSON.parse(read('package.json'));
+  for (const s of ['docs:catalog', 'docs:page']) assert.ok(pkg.scripts[s], `npm script ${s}`);
+  const checklist = read('docs/anvilos/DOCS-MAINTENANCE.md');
+  for (const s of ['npm run docs:catalog', 'npm run docs:page', 'registry audit --out docs/anvilos/CAPABILITY-AUDIT.md']) assert.ok(checklist.includes(s), `checklist mentions ${s}`);
+  const resolves = (file) => {
+    const base = path.dirname(path.join(REPO_ROOT, file));
+    for (const [, u] of read(file).matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(https?:|#|mailto:)/.test(u)) continue;
+      assert.ok(existsSync(path.join(base, u.split('#')[0])), `${file} link resolves: ${u}`);
+    }
+  };
+  for (const f of ['docs/anvilos/DOCS-MAINTENANCE.md', 'docs/anvilos/CONTRIBUTING.md', 'ANVILOS.md']) resolves(f);
+});
+
+test('COMPONENT-INVENTORY.json matches the plugins on disk', () => {
+  const inv = JSON.parse(read('docs/anvilos/COMPONENT-INVENTORY.json'));
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+  const files = (p, sub) => existsSync(path.join(REPO_ROOT, 'plugins', p, sub)) ? walk(path.join(REPO_ROOT, 'plugins', p, sub)) : [];
+  const plugins = readdirSync(path.join(REPO_ROOT, 'plugins'));
+  assert.deepEqual(Object.keys(inv).sort(), [...plugins].sort(), 'inventory lists exactly the plugins in plugins/');
+  for (const p of plugins) {
+    const actual = {
+      skills: files(p, 'skills').filter(f => path.basename(f) === 'SKILL.md').length,
+      agents: files(p, 'agents').filter(f => f.endsWith('.md')).length,
+      commands: files(p, 'commands').filter(f => f.endsWith('.md')).length,
+      workflows: files(p, 'workflows').filter(f => f.endsWith('.js')).length,
+    };
+    for (const k of Object.keys(actual)) assert.equal(inv[p][k], actual[k], `COMPONENT-INVENTORY ${p}.${k} (update docs/anvilos/COMPONENT-INVENTORY.json)`);
+  }
+  const engine = path.join(REPO_ROOT, 'plugins/anvilos-core/engine');
+  assert.equal(inv['anvilos-core'].engine.modules, readdirSync(path.join(engine, 'lib')).filter(f => f.endsWith('.mjs')).length, 'COMPONENT-INVENTORY engine.modules = engine/lib/*.mjs');
+  assert.deepEqual([...inv['anvilos-core'].engine.data].sort(), readdirSync(path.join(engine, 'data')).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')).sort(), 'COMPONENT-INVENTORY engine.data = engine/data/*.json');
+  const hooks = Object.keys(JSON.parse(read('plugins/anvilos-core/hooks/hooks.json')).hooks || {});
+  assert.deepEqual([...inv['anvilos-core'].hooks].sort(), hooks.sort(), 'COMPONENT-INVENTORY hooks = hooks.json events');
+});

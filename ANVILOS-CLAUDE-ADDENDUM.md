@@ -16,5 +16,22 @@ This file governs contributions to Anvilos itself; installed plugins load their 
 - Run `npm run validate`.
 - Run `npm test` and the Python test suite when Python utilities change.
 - Run `claude plugin validate <plugin-path>` for each plugin when Claude CLI is available.
-- Update docs and changelog for user-visible capabilities or schema changes.
 - Do not claim platform-native validation if only local structural validation was performed.
+
+## Documentation upkeep
+- Updating the documentation is part of finishing any change to this repository. Do it in the same branch, before committing the final change or opening the pull request, not as a follow-up.
+- Use the change → documents matrix in `docs/anvilos/DOCS-MAINTENANCE.md`. Update every document that matches the change, or confirm it is still accurate. The set covers:
+  - the front page: `README.md`, `ANVILOS.md` and the plugin READMEs;
+  - the usage guide and its claude.ai web page;
+  - the release records: CHANGELOG, VALIDATION-REPORT and every version field;
+  - the reference docs: CLI references, CAPABILITY-AUDIT, COMPONENT-INVENTORY, AGENT-REGISTRY, WORKFLOW-CATALOG, ORCHESTRATOR, SECURITY-MODEL and the installation docs.
+- Regenerate rather than hand-edit generated content:
+  - `npm run docs:catalog` for the usage-guide catalog;
+  - `registry audit --out docs/anvilos/CAPABILITY-AUDIT.md`;
+  - `npm run docs:page` for the web page.
+- When `USAGE-GUIDE.md` changes, republish the existing web page to the same slug, as described in DOCS-MAINTENANCE.md. Never create a second artifact for the guide. Republishing changes what viewers see, so confirm with the user before doing it.
+- Passing drift tests do not prove the docs are current. They check versions, counts, links, the catalog and the component inventory, but not wording or examples.
+- End the work with a docs report in the final message:
+  - the documents updated;
+  - the documents checked and left unchanged;
+  - any skipped, and why.

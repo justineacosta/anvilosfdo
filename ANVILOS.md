@@ -133,24 +133,28 @@ plugins/
   anvilos-seo/              # offline/local SEO utilities
   anvilos-integrations/
   anvilos-domain-packs/      # optional domain capabilities
-scripts/                  # local CLI and inventory/validation utilities
-schemas/                  # workflow state schema
+scripts/                  # local CLI, validation, inventory and docs builders (docs:catalog, docs:page)
+schemas/                  # delivery, config and workflow state schemas
 config/                    # example configuration
-docs/                      # architecture, workflows, security, source analysis
-tests/                     # structural and utility tests
+docs/anvilos/               # usage guide, architecture, workflows, security, source analysis
+anvilos-tests/             # engine, CLI, hook, docs and utility tests
+evals/orchestration/       # orchestration evaluation scenarios
 ```
 
 ## Documentation
 
-- `docs/ARCHITECTURE.md` — system design and plugin responsibilities.
-- `docs/WORKFLOW-CATALOG.md` — standard end-to-end workflow catalog.
-- `docs/AGENT-REGISTRY.md` — specialist agents and tool boundaries.
-- `docs/WORKFLOW-STATE.md` — checkpoints and recovery.
-- `docs/SECURITY-MODEL.md` — approvals, permissions, and threat boundaries.
-- `docs/SOURCE-ANALYSIS.md` — source-derived findings from the three supplied archives.
-- `docs/INSTALLATION.md` — installation and upgrade details.
-- `docs/workflows/` — portable workflow playbooks and fallbacks.
+- [docs/anvilos/USAGE-GUIDE.md](docs/anvilos/USAGE-GUIDE.md): setup, a verified walkthrough, and an example for every command, workflow and plugin.
+- [docs/anvilos/ORCHESTRATOR.md](docs/anvilos/ORCHESTRATOR.md): the Full Delivery Orchestrator and its known limitations.
+- [docs/anvilos/ARCHITECTURE.md](docs/anvilos/ARCHITECTURE.md): system design and plugin responsibilities.
+- [docs/anvilos/WORKFLOW-CATALOG.md](docs/anvilos/WORKFLOW-CATALOG.md): delivery paths and the standard workflow catalog.
+- [docs/anvilos/AGENT-REGISTRY.md](docs/anvilos/AGENT-REGISTRY.md): specialist agents and tool boundaries.
+- [docs/anvilos/WORKFLOW-STATE.md](docs/anvilos/WORKFLOW-STATE.md): checkpoints and recovery.
+- [docs/anvilos/SECURITY-MODEL.md](docs/anvilos/SECURITY-MODEL.md): approvals, permissions and threat boundaries.
+- [docs/anvilos/SOURCE-ANALYSIS.md](docs/anvilos/SOURCE-ANALYSIS.md): source-derived findings from the three supplied archives.
+- [docs/anvilos/INSTALLATION.md](docs/anvilos/INSTALLATION.md): installation and upgrade details.
+- [docs/anvilos/DOCS-MAINTENANCE.md](docs/anvilos/DOCS-MAINTENANCE.md): which documents to update for each kind of change.
+- [docs/anvilos/workflows/](docs/anvilos/workflows/): portable workflow playbooks and fallbacks.
 
 ## License
 
-MIT. See `LICENSE`. Reference repositories are listed in `docs/SOURCE-ANALYSIS.md`; Anvilos's implementation is independently authored and does not copy their source files.
+MIT. See `LICENSE`. Reference repositories are listed in `docs/anvilos/SOURCE-ANALYSIS.md`; Anvilos's implementation is independently authored and does not copy their source files.
