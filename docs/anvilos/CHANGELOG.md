@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- **CI on every pull request and push to main** (`.github/workflows/ci.yml`):
+  - `npm run validate`, `npm test` (with Python) and `npm run evals` on Linux, Windows and macOS with Node 20 and 24;
+  - native `claude plugin validate` for all 7 plugins;
+  - read-only permissions and no secrets.
+
+  A test keeps the workflow aligned with the supported Node versions and platforms.
+
 ## 0.3.1 — Claude Design handoff: deferred review fixes
 - **Import:**
   - an unknown `--screens` name is refused before anything is stored;
