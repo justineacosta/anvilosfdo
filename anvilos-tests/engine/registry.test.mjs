@@ -30,9 +30,18 @@ test('scan of this repo finds the v0.1.0 inventory', () => {
 });
 
 test('agent contractComplete false with missingSections for boilerplate agent', () => {
-  const lead = findCapability(bundled(), 'anvilos-seo:seo-lead', 'agent');
-  assert.equal(lead.contractComplete, false);
-  assert.deepEqual(lead.missingSections, AGENT_CONTRACT_SECTIONS);
+  const proj = makeDir();
+  try {
+    writeFile(proj, '.claude/agents/boiler.md', '---\nname: boiler\ndescription: Old boilerplate agent.\ntools: Read\n---\n# Boiler\n\n## Mission\nDo things.\n\n## Required output\n- A report.\n');
+    const boiler = findCapability(scanCapabilities({ marketplaceRoot: REPO_ROOT, pluginsHome: emptyHome, projectDir: proj }), 'project:boiler', 'agent');
+    assert.equal(boiler.contractComplete, false);
+    assert.deepEqual(boiler.missingSections, AGENT_CONTRACT_SECTIONS);
+  } finally { cleanup(proj); }
+});
+
+test('every bundled agent has a complete contract', () => {
+  const incomplete = bundled().entries.filter(e => e.source === 'bundled' && e.kind === 'agent' && !e.contractComplete).map(e => e.qualifiedName);
+  assert.deepEqual(incomplete, []);
 });
 
 test('installed plugin overrides bundled for bare name per preference', () => {
