@@ -39,6 +39,8 @@ From an Anvilos source checkout: `node scripts/anvilos.mjs delivery <group> <act
 | `init` | `delivery init <id> --type … --size … [--risk …] [--layers …] [--greenfield] [--title …] [--request "<verbatim request>"] [--autonomy 1-4]` | Creates the delivery and makes it active. Exits 2 if it exists |
 | `import-workflow` | `delivery import-workflow <v1-id> [--as <id>] --type … --size …` | Converts a v0.1.0 `.anvilos/state/workflows/<id>.json`. The original is untouched; v1 approvals are **not** imported |
 | `list` / `use <id>` | | List deliveries / set the active one |
+| `phase` | `delivery phase <phase-id> --status pending|in_progress|completed|blocked|skipped [--reason "…"]` | Set a lifecycle phase explicitly (skipping needs `--reason`). Phases also move automatically: scope/architecture/design/implementation approvals complete earlier phases; a task start opens 06-implementation; readiness moves to QA and release; release approval opens 10-handoff; `delivery complete` skips phases never reached, with a reason |
+| `phases` | `delivery phases` | Show every phase with status (`>` marks the current one) |
 | `status` | `delivery status [--brief\|--json]` | Same as top-level `status` |
 | `pause --reason` / `resume` / `cancel --reason` | | Status transitions |
 | `complete` | `delivery complete [--defer-retro "<reason>"]` | Needs every task `done`/`cancelled` and Q10 answered (or deferred with a reason) |
@@ -151,6 +153,10 @@ Review gates count only **independent**, **current** reviews: the reviewer must 
 ### `canvas`: Plan Canvas delivery board
 
 `canvas render` writes `.anvilos/deliveries/<id>/canvas.html`: a read-only, self-contained board with no scripts and no external requests. It is git-ignored per delivery. Publish it with the `plan-canvas` skill.
+
+### `debt`: shortcut and debt markers
+
+`debt [--out <project-relative path>]` lists `shortcut:` / `anvilos-debt:` markers in project files (never `.env` files), each with its `| upgrade when: <trigger>` if present. `--out` saves the JSON report and refuses to overwrite or write outside the project.
 
 ### `guard`: sensitive-operation classification
 

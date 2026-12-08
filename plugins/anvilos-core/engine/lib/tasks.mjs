@@ -4,6 +4,7 @@ import { nextId, findRecord } from './ids.mjs';
 import { TASK_KINDS } from './schema.mjs';
 import { globsOverlap, matchesAny, normalizeGlob } from './paths.mjs';
 import { verificationStatus } from './verification.mjs';
+import { autoAdvance } from './phases.mjs';
 
 const EDITABLE = ['title', 'purpose', 'description', 'inputs', 'dependsOn', 'owner', 'kind', 'ownedPaths', 'isolation', 'requirements', 'expectedOutput', 'acceptance', 'verification'];
 const NO_COMMAND_KINDS = ['analysis', 'design', 'docs', 'review'];
@@ -134,6 +135,7 @@ export function startTask(state, id, opts, ctx) {
   if (t.status === 'failed') t.retries += 1;
   t.isolation = isolation;
   t.status = 'in_progress';
+  if (['implementation', 'test'].includes(t.kind)) autoAdvance(state, '05-planning', '06-implementation', ctx);
   t.startedAt = ctx.now();
   return state;
 }

@@ -56,7 +56,7 @@ Any `db` or `data` layer also requires q09 (recovery). A registered design mocku
 
 ## Operating loop
 
-Follow the delivery's phases (`ENGINE status --json` lists them). The phase table and per-phase deliverables are in [references/lifecycle.md](references/lifecycle.md). Skip phases that aren't in the path. For a phase that is in the path but doesn't apply, record why in the relevant report.
+Follow the delivery's phases (`ENGINE status --json` lists them). The phase table and per-phase deliverables are in [references/lifecycle.md](references/lifecycle.md). Skip phases that aren't in the path. For a phase that is in the path but doesn't apply, record it with `ENGINE delivery phase <phase-id> --status skipped --reason "…"`. Phases also advance automatically on approvals, task starts, readiness and completion; check them with `ENGINE delivery phases`.
 
 1. **00 Intake and triage.** Restate the request and ask about anything material that is unresolved, one question at a time. Then run:
    - `ENGINE delivery classify --type … --size … --risk … --layers …` and show the result.

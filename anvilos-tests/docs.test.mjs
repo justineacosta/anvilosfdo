@@ -8,17 +8,17 @@ import { START, END } from '../plugins/anvilos-core/engine/lib/markers.mjs';
 
 const read = (rel) => readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 
-test('all plugin manifests and marketplace at 0.2.1 with author Justine Acosta', () => {
+test('all plugin manifests and marketplace at 0.2.2 with author Justine Acosta', () => {
   for (const p of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
     const m = JSON.parse(read(`plugins/${p}/.claude-plugin/plugin.json`));
-    assert.equal(m.version, '0.2.1', p);
+    assert.equal(m.version, '0.2.2', p);
     assert.equal(m.author.name, 'Justine Acosta', p);
   }
   const market = JSON.parse(read('.claude-plugin/marketplace.json'));
-  assert.equal(market.metadata.version, '0.2.1');
+  assert.equal(market.metadata.version, '0.2.2');
   assert.equal(market.owner.name, 'Justine Acosta');
-  assert.equal(JSON.parse(read('package.json')).version, '0.2.1');
-  assert.equal(JSON.parse(read('ANVILOS-PACKAGE-REFERENCE.json')).version, '0.2.1');
+  assert.equal(JSON.parse(read('package.json')).version, '0.2.2');
+  assert.equal(JSON.parse(read('ANVILOS-PACKAGE-REFERENCE.json')).version, '0.2.2');
 });
 
 test('CAPABILITY-AUDIT generated block matches current registry render', () => {
@@ -48,4 +48,21 @@ test('VALIDATION-REPORT mentions 0.2.0 and evals; orchestrator docs exist with k
   for (const f of ['DELIVERY-CONTRACT.md', 'CLI.md']) assert.ok(existsSync(path.join(REPO_ROOT, 'docs/anvilos', f)), f);
   assert.match(read('docs/anvilos/ROADMAP.md'), /P3[\s\S]*P4[\s\S]*P5/);
   assert.match(read('docs/anvilos/CHANGELOG.md'), /0\.2\.0/);
+});
+
+test('USAGE-GUIDE covers every command, native workflow, skill and agent, and the current version', async () => {
+  const guide = read('docs/anvilos/USAGE-GUIDE.md');
+  const { readdirSync } = await import('node:fs');
+  const ver = JSON.parse(read('.claude-plugin/marketplace.json')).metadata.version;
+  assert.match(guide, new RegExp(`Version ${ver.replace(/\./g, '\.')}`));
+  for (const p of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
+    const dir = (sub) => path.join(REPO_ROOT, 'plugins', p, sub);
+    if (existsSync(dir('commands'))) for (const f of readdirSync(dir('commands'))) assert.ok(guide.includes(`/${p}:${f.replace(/\.md$/, '')}`), `command /${p}:${f}`);
+    if (existsSync(dir('workflows'))) for (const f of readdirSync(dir('workflows'))) {
+      const name = /name:\s*"([^"]+)"/.exec(read(`plugins/${p}/workflows/${f}`))[1];
+      assert.ok(guide.includes(`${p}:${name}`), `workflow ${p}:${name}`);
+    }
+    if (existsSync(dir('skills'))) for (const s of readdirSync(dir('skills'))) assert.ok(guide.includes(`\`${s}\``), `skill ${s}`);
+    if (existsSync(dir('agents'))) for (const a of readdirSync(dir('agents'))) assert.ok(guide.includes(`\`${a.replace(/\.md$/, '')}\``), `agent ${a}`);
+  }
 });

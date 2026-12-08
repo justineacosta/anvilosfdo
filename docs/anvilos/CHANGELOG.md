@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.2 — Usage guide, phase tracking, plugin-local debt scan
+- **Usage guide** (`docs/anvilos/USAGE-GUIDE.md`):
+  - set-up steps;
+  - a section for clients and stakeholders;
+  - a verified end-to-end walkthrough with real output;
+  - an example for every command and native workflow, and per-plugin skills and agents;
+  - recipes and troubleshooting;
+  - a generated catalog of all 97 skills and 57 agents.
+
+  A test fails if a command, workflow, skill or agent is missing from it.
+- **Lifecycle phases now advance.** New commands: `delivery phase <id> --status … [--reason]` and `delivery phases`. Phases also move automatically and forward-only: gate approvals complete earlier phases, a task start opens implementation, readiness moves to QA and release, release approval opens handoff, and completion skips unreached phases with a reason. Previously the phase stayed at "00-intake" for the whole delivery.
+- **`/anvilos-core:debt`** runs through the engine (`debt [--out <path>]`), so it works from an installed plugin. `scripts/debt-ledger.mjs` now delegates to the engine.
+- **The validator** rejects any repo-root script reference (`node scripts/…`) in plugin skills and commands.
+- **Completed and cancelled deliveries** no longer say "continue the current phase".
+
 ## 0.2.1 — Review follow-ups (the deferred minor findings from the 0.2.0 review)
 - **Freshness is strict:**
   - Build and typecheck evidence is fingerprinted over the whole project, and reviews over the files they covered. If those files change, the build, review and tagged gates become BLOCKED until the work is re-run or re-reviewed.

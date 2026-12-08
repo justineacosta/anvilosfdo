@@ -89,3 +89,11 @@ test('cli: status --json and --brief; report render', () => {
     assert.equal(runEngine(['report', 'render', 'q99'], { cwd: dir }).status, 1);
   } finally { cleanup(dir); }
 });
+
+test('briefStatus for a completed delivery says so instead of "continue the current phase"', () => {
+  const s = delivery();
+  s.status = 'completed';
+  const b = briefStatus(s, testCtx());
+  assert.match(b, /Next: delivery completed/);
+  assert.doesNotMatch(b, /continue the current phase/);
+});

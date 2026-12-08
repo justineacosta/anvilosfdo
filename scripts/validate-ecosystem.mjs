@@ -45,7 +45,7 @@ function checkAgentContract(file, plugin){
 function checkEngineRefs(file, plugin){
   const text=readFileSync(file,'utf8');
   const rel=path.relative(root,file);
-  if (text.includes('node scripts/anvilos.mjs')) errors.push(`${rel}: references the repo-root CLI (not shipped with installed plugins); use the anvilos-core engine`);
+  if (/node scripts\//.test(text)) errors.push(`${rel}: references a repo-root script (not shipped with installed plugins); use the anvilos-core engine`);
   if (text.includes('engine/cli.mjs')) {
     if (plugin!=='anvilos-core') errors.push(`${rel}: references engine/cli.mjs outside anvilos-core; \${CLAUDE_PLUGIN_ROOT} would point at the wrong plugin — delegate to anvilos-core skills`);
     else if (!text.includes('node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"')) errors.push(`${rel}: engine must be invoked as node "\${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`);

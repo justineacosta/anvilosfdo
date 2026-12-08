@@ -35,6 +35,7 @@ export const COMMANDS = {
   report: () => import('./commands/report.mjs'),
   canvas: () => import('./commands/canvas.mjs'),
   guard: () => import('./commands/guard.mjs'),
+  debt: () => import('./commands/debt.mjs'),
 };
 
 export function parseArgs(argv) {
