@@ -905,13 +905,13 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | Skill | What it is for |
 |---|---|
 | `cloud-devops` | Designs cloud environments, CI/CD, infrastructure configuration, containers, and deployment automation. Use for deployment and cloud… |
-| `database-migrations` | Prepares safe, reversible, observable database migration plans. Use when deploying database schema or data transformations. |
-| `deployment-release` | Plans and executes controlled build, staging, production, rollback, and release verification. Use when preparing or performing application… |
+| `database-migrations` | Plans and runs schema and data migrations safely: backward-compatible expand/contract steps, backfills, locking and duration risks,… |
+| `deployment-release` | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with… |
 | `environment-configuration` | Manages environment separation, configuration validation, and secret-handling practices. Use when changing runtime or deployment… |
 | `incident-response` | Coordinates incident triage, containment, recovery, communication, and post-incident learning. Use when production or critical services… |
-| `maintenance-operations` | Plans upgrades, backups, restore tests, patching, dependency maintenance, and technical health reviews. Use for routine operational care… |
-| `observability-operations` | Designs actionable logs, metrics, traces, dashboards, alerts, and SLO signals. Use when adding or reviewing production observability. |
-| `release-management` | Coordinates scope, approvals, versioning, release notes, and go/no-go decisions. Use for formal release coordination. |
+| `maintenance-operations` | Keeps a running system healthy over time: dependency and runtime upgrades, certificate and secret expiry, data retention and cleanup,… |
+| `observability-operations` | Makes systems observable and operable: structured logs, metrics, traces, health checks, dashboards, service-level objectives and… |
+| `release-management` | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring, backups, runbook),… |
 
 **Agents (6)**
 
@@ -931,11 +931,11 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | Skill | What it is for |
 |---|---|
 | `browser-automation` | Uses browser automation for deterministic user journeys, screenshots, and UI validation. Use when browser-based verification or automation… |
-| `external-service-integration` | Connects third-party APIs with secret management, timeouts, retries, and provider contracts. Use for external REST/GraphQL or SDK… |
+| `external-service-integration` | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development, official SDKs,… |
 | `github-integration` | Connects GitHub repositories, branches, pull requests, checks, and issue workflows. Use for GitHub automation and repository integration. |
-| `integration-engineering` | Designs and implements maintainable integrations with explicit contracts and failure handling. Use when connecting external systems or… |
+| `integration-engineering` | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with idempotency,… |
 | `integration-testing` | Validates provider contracts, sandbox behavior, failure cases, and integration boundaries. Use to test external and internal integrations. |
-| `mcp-integration` | Evaluates, configures, and safely uses Model Context Protocol servers and tools. Use when adding or working with MCP integrations. |
+| `mcp-integration` | Integrates Model Context Protocol (MCP) servers safely: discovering what is configured, choosing servers and scopes, least-privilege… |
 | `supabase-integration` | Integrates Supabase database, Auth, Storage, Edge Functions, and security policies. Use for Supabase-backed applications. |
 | `tool-discovery` | Discovers available CLI, MCP, connector, and plugin capabilities before selecting a tool. Use when an integration capability is needed or… |
 | `vercel-integration` | Integrates Vercel deployments, projects, environments, and deployment verification. Use for Vercel-based delivery and operations. |
@@ -958,7 +958,7 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Skill | What it is for |
 |---|---|
-| `seo` | Routes SEO work to the appropriate audit, technical, content, schema, local, or analytics capability. Use as the entry point for broad SEO… |
+| `seo` | Entry point for search visibility work: identifies the SEO question (technical, content, local, international, e-commerce, schema,… |
 | `seo-agentic-readiness` | Evaluates whether site content and interfaces are understandable and accessible to automated agents. Use for agent… |
 | `seo-analytics` | Interprets Search Console and analytics exports with dimensions, caveats, and actionable findings. Use when analytics data is supplied or… |
 | `seo-audit` | Runs a structured site-wide SEO audit with evidence, severity, and prioritized actions. Use for site-wide audits; use seo-page for a… |
