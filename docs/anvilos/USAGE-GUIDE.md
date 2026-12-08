@@ -930,16 +930,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `browser-automation` | Uses browser automation for deterministic user journeys, screenshots, and UI validation. Use when browser-based verification or automation… |
+| `browser-automation` | Automates a real browser against the user's own app on a local or approved test environment: stable end-to-end journeys with role-based… |
 | `external-service-integration` | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development, official SDKs,… |
-| `github-integration` | Connects GitHub repositories, branches, pull requests, checks, and issue workflows. Use for GitHub automation and repository integration. |
+| `github-integration` | Builds GitHub automation safely: Actions workflows with least-privilege permissions and SHA-pinned actions, GitHub Apps or tokens with… |
 | `integration-engineering` | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with idempotency,… |
-| `integration-testing` | Validates provider contracts, sandbox behavior, failure cases, and integration boundaries. Use to test external and internal integrations. |
+| `integration-testing` | Tests the boundaries between the app and its databases, queues and providers: real local dependencies where cheap, recorded or… |
 | `mcp-integration` | Integrates Model Context Protocol (MCP) servers safely: discovering what is configured, choosing servers and scopes, least-privilege… |
-| `supabase-integration` | Integrates Supabase database, Auth, Storage, Edge Functions, and security policies. Use for Supabase-backed applications. |
-| `tool-discovery` | Discovers available CLI, MCP, connector, and plugin capabilities before selecting a tool. Use when an integration capability is needed or… |
-| `vercel-integration` | Integrates Vercel deployments, projects, environments, and deployment verification. Use for Vercel-based delivery and operations. |
-| `webhook-engineering` | Designs authenticated, replay-safe, idempotent webhook producers and consumers. Use when implementing webhook workflows. |
+| `supabase-integration` | Builds Supabase-backed apps safely: schema changes as migrations, row-level security enabled with tested policies on every exposed table,… |
+| `tool-discovery` | Finds out which CLIs, MCP servers, connectors, plugins and credentials are actually available in this session before choosing how to do a… |
+| `vercel-integration` | Sets up Vercel projects safely: environment variables scoped to development, preview and production, no secrets in client-exposed… |
+| `webhook-engineering` | Designs webhook producers and consumers that are authenticated, replay-safe and idempotent: signature verification over the raw body,… |
 
 **Agents (6)**
 

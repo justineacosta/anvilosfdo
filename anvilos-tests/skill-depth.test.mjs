@@ -123,13 +123,6 @@ export const PENDING = new Set([
   'anvilos-core:using-anvilos',
   'anvilos-core:workflow-authoring',
   'anvilos-core:worktree-management',
-  'anvilos-integrations:browser-automation',
-  'anvilos-integrations:github-integration',
-  'anvilos-integrations:integration-testing',
-  'anvilos-integrations:supabase-integration',
-  'anvilos-integrations:tool-discovery',
-  'anvilos-integrations:vercel-integration',
-  'anvilos-integrations:webhook-engineering',
   'anvilos-seo:seo-agentic-readiness',
   'anvilos-seo:seo-analytics',
   'anvilos-seo:seo-audit',
@@ -154,7 +147,7 @@ export const PENDING = new Set([
 ]);
 
 /** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites, so the list can't grow back. */
-export const PENDING_CAP = 49;
+export const PENDING_CAP = 42;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
