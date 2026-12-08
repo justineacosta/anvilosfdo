@@ -1,5 +1,5 @@
 {
-  "$comment": "Quality gate catalogue (spec \u00a715). Status values: PASS, PASS WITH WARNINGS, BLOCKED, FAILED, NOT APPLICABLE. Rules are implemented in engine/lib/quality.mjs; evaluation uses recorded evidence only.",
+  "$comment": "Quality gate catalogue (spec §15). Status values: PASS, PASS WITH WARNINGS, BLOCKED, FAILED, NOT APPLICABLE. Rules are implemented in engine/lib/quality.mjs; evaluation uses recorded evidence only.",
   "gates": {
     "requirements": {
       "title": "Requirements completeness",
@@ -32,6 +32,10 @@
     "operational": {
       "title": "Operational readiness",
       "rule": "Review or manual evidence tagged gate operational: rollback, monitoring, backups, runbook (release-preparation or large)."
+    },
+    "design-fidelity": {
+      "title": "Design fidelity",
+      "rule": "Independent review (gate design-fidelity) of every handed-off screen's tasks against the canvas checklist; required when the delivery has a Claude Design handoff. Open critical/high findings FAIL, medium warns; stale when reviewed files change."
     }
   }
 }

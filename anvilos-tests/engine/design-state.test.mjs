@@ -137,3 +137,75 @@ test('delivery without design still validates; malformed design is reported', ()
     assert.ok(errs.some(e => /design\.screens/.test(e)));
   } finally { done(); }
 });
+
+// ---- Task 6: design-fidelity quality gate ----
+import { requiredQualityGates, evaluateGate, readiness } from '../../plugins/anvilos-core/engine/lib/quality.mjs';
+import { recordEvidence } from '../../plugins/anvilos-core/engine/lib/evidence.mjs';
+
+function handedOff() {
+  const env = setup();
+  const { s, snapDir, ctx } = env;
+  imp(s, snapDir, ctx);
+  for (const screen of ['Home', 'Detail']) {
+    addTask(s, { title: `Build ${screen}`, owner: 'anvilos-engineering:frontend-engineer', kind: 'design', ownedPaths: [`src/${screen.toLowerCase()}/**`], acceptance: [`matches ${screen}`], verification: [] }, ctx);
+    linkScreenTasks(s, `${screen}.dc.html`, [s.tasks.at(-1).id]);
+  }
+  return env;
+}
+const review = (s, ctx, relatesTo, over = {}) => recordEvidence(s, { kind: 'review', gate: 'design-fidelity', summary: 'Matches the canvas checklist', producedBy: 'anvilos-engineering:ux-design-reviewer', relatesTo, result: 'approved', findings: [], ...over }, ctx);
+const fidelity = (s) => evaluateGate(s, 'design-fidelity', {});
+
+test('fidelity gate is required only with a design handoff', () => {
+  const { s, snapDir, ctx, done } = setup();
+  try {
+    assert.ok(!requiredQualityGates(s, null, defaultConfig()).includes('design-fidelity'));
+    imp(s, snapDir, ctx);
+    assert.ok(requiredQualityGates(s, null, defaultConfig()).includes('design-fidelity'));
+  } finally { done(); }
+});
+
+test('fidelity: owner self-review is ignored', () => {
+  const { s, ctx, done } = handedOff();
+  try {
+    review(s, ctx, s.tasks.map(t => t.id), { producedBy: 'anvilos-engineering:frontend-engineer' });
+    const g = fidelity(s);
+    assert.equal(g.status, 'BLOCKED');
+    assert.ok(g.reasons.some(r => /independent review required/.test(r)));
+  } finally { done(); }
+});
+
+test('fidelity: an uncovered screen task blocks', () => {
+  const { s, ctx, done } = handedOff();
+  try {
+    review(s, ctx, [s.tasks[0].id]);
+    const g = fidelity(s);
+    assert.equal(g.status, 'BLOCKED');
+    assert.ok(g.reasons.some(r => r.includes(`review does not cover: ${s.tasks[1].id}`)));
+    review(s, ctx, [s.tasks[1].id]);
+    assert.equal(fidelity(s).status, 'PASS');
+  } finally { done(); }
+});
+
+test('fidelity: a high finding fails, a medium one warns', () => {
+  const { s, ctx, done } = handedOff();
+  try {
+    review(s, ctx, s.tasks.map(t => t.id), { findings: [{ severity: 'high', title: 'Header layout differs from canvas', evidence: 'C-Home-02' }] });
+    assert.equal(fidelity(s).status, 'FAILED');
+  } finally { done(); }
+  const env = handedOff();
+  try {
+    review(env.s, env.ctx, env.s.tasks.map(t => t.id), { findings: [{ severity: 'medium', title: 'Spacing slightly off', evidence: 'C-Home-04' }] });
+    assert.equal(fidelity(env.s).status, 'PASS WITH WARNINGS');
+  } finally { env.done(); }
+});
+
+test('readiness lists design-fidelity until reviews cover every screen task', () => {
+  const { s, ctx, done } = handedOff();
+  try {
+    const before = readiness(s, {});
+    assert.ok(before.blockers.some(b => /quality gate design-fidelity BLOCKED/.test(b)));
+    review(s, ctx, s.tasks.map(t => t.id));
+    const after = readiness(s, {});
+    assert.ok(!after.blockers.some(b => /design-fidelity/.test(b)));
+  } finally { done(); }
+});

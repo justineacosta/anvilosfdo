@@ -11,7 +11,7 @@ import { isTaskVerified } from './verification.mjs';
 import { autoAdvance, closePhases } from './phases.mjs';
 
 export const QUALITY_GATES = Object.keys(loadData('quality-gates').gates);
-const REVIEW_GATES = ['code-review', 'security'];
+const REVIEW_GATES = ['code-review', 'security', 'design-fidelity'];
 const TAGGED_GATES = ['accessibility', 'docs', 'operational'];
 const NEGATIVE_REVIEW = ['changes-requested', 'rejected'];
 
@@ -24,6 +24,7 @@ export function requiredQualityGates(state, knowledge, config) {
   if (c.layers.includes('frontend') && config?.quality?.requireAccessibilityReviewForUiChanges !== false) req.push('accessibility');
   if (c.size === 'large') req.push('docs');
   if (state.path === 'release-preparation' || c.size === 'large') req.push('operational');
+  if (state.design?.screens?.length) req.push('design-fidelity');
   return req;
 }
 
@@ -99,7 +100,10 @@ function evaluateRaw(state, gate, ctx) {
     if (!independent.length) return { status: 'BLOCKED', reasons: [...reasons, 'independent review required'], basis };
     basis.push(...independent.map(e => e.id));
     const covered = new Set(independent.flatMap(e => e.relatesTo || []));
-    const uncovered = live.filter(t => t.kind === 'implementation' && !covered.has(t.id)).map(t => t.id);
+    // design-fidelity covers the tasks that build handed-off screens; the other review gates cover implementation tasks
+    const screenTasks = new Set((state.design?.screens || []).filter(s => !s.retired).flatMap(s => s.tasks || []));
+    const mustCover = gate === 'design-fidelity' ? live.filter(t => screenTasks.has(t.id)) : live.filter(t => t.kind === 'implementation');
+    const uncovered = mustCover.filter(t => !covered.has(t.id)).map(t => t.id);
     const verdict = new Map();
     for (const e of independent) for (const key of (e.relatesTo?.length ? e.relatesTo : ['*'])) verdict.set(key, e);
     const negative = [...verdict.values()].filter(e => NEGATIVE_REVIEW.includes(e.result));
