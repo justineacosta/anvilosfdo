@@ -854,16 +854,16 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `api-architect` | sonnet | Read, Grep, Glob | Reviews API resources, request/response contracts, compatibility, validation, and errors. |
+| `api-architect` ★ | sonnet | Read, Grep, Glob | Reviews API resources, request/response contracts, compatibility, validation, and errors. |
 | `backend-engineer` ★ | sonnet | Read, Grep, Glob, Edit, Write, Bash | Implements scoped backend functionality (domain logic, persistence, validation, APIs) within owned paths, test-first,… |
-| `database-architect` | sonnet | Read, Grep, Glob | Reviews data models, constraints, indexes, migrations, transactions, and integrity. |
-| `design-system-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Implements shared tokens/primitives within existing design system boundaries. |
+| `database-architect` ★ | sonnet | Read, Grep, Glob | Reviews data models, constraints, indexes, migrations, transactions, and integrity. |
+| `design-system-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Implements shared tokens/primitives within existing design system boundaries. |
 | `frontend-engineer` ★ | sonnet | Read, Grep, Glob, Edit, Write, Bash | Implements scoped frontend work following project patterns and the approved design (all UI states, accessibility)… |
 | `fullstack-wiring-engineer` ★ | sonnet | Read, Grep, Glob, Edit, Write, Bash | Connects screens, forms, APIs, persistence and workflows end to end within owned paths, removing mocks and dead… |
-| `integration-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Connects internal modules and external providers using explicit contracts and failure handling. |
+| `integration-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Connects internal modules and external providers using explicit contracts and failure handling. |
 | `product-analyst` ★ | sonnet | Read, Grep, Glob | Clarifies users, business outcomes, workflows and testable requirements with acceptance criteria (Q01/Q02) for the… |
 | `system-architect` ★ | opus | Read, Grep, Glob | Designs and reviews system boundaries, data flow, APIs, dependencies, security and resilience trade-offs, and drafts… |
-| `ux-design-reviewer` | sonnet | Read, Grep, Glob | Read-only reviewer for UX clarity, consistency, responsive behavior, and interaction coverage. |
+| `ux-design-reviewer` ★ | sonnet | Read, Grep, Glob | Read-only reviewer for UX clarity, consistency, responsive behavior, and interaction coverage. |
 
 ### anvilos-quality
 
@@ -888,15 +888,15 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `accessibility-reviewer` | sonnet | Read, Grep, Glob, Bash | Audits semantic accessibility, keyboard behavior, focus, contrast, and responsive use. |
+| `accessibility-reviewer` ★ | sonnet | Read, Grep, Glob, Bash | Audits semantic accessibility, keyboard behavior, focus, contrast, and responsive use. |
 | `code-reviewer` ★ | sonnet | Read, Grep, Glob | Independent, read-only code reviewer: correctness, regressions, security, maintainability and plan compliance, with… |
-| `performance-engineer` | sonnet | Read, Grep, Glob, Bash | Profiles and reviews performance and scalability with measurement-based recommendations. |
-| `privacy-reviewer` | sonnet | Read, Grep, Glob | Reviews data lifecycle, minimization, retention, access, and sensitive logging. |
+| `performance-engineer` ★ | sonnet | Read, Grep, Glob, Bash | Profiles and reviews performance and scalability with measurement-based recommendations. |
+| `privacy-reviewer` ★ | sonnet | Read, Grep, Glob | Reviews data lifecycle, minimization, retention, access, and sensitive logging. |
 | `qa-architect` ★ | sonnet | Read, Grep, Glob, Bash | Designs the risk-based verification strategy (Q07) mapping requirements to tests, and checks executed evidence for gaps. |
 | `security-reviewer` ★ | opus | Read, Grep, Glob | Independent, read-only application security reviewer: auth, authorization, input validation, injection, secrets, data… |
-| `supply-chain-auditor` | sonnet | Read, Grep, Glob, Bash | Reviews dependencies, license exposure, lockfiles, build scripts, and provenance. |
+| `supply-chain-auditor` ★ | sonnet | Read, Grep, Glob, Bash | Reviews dependencies, license exposure, lockfiles, build scripts, and provenance. |
 | `test-engineer` ★ | sonnet | Read, Grep, Glob, Edit, Write, Bash | Writes and runs scoped automated tests within owned paths (unit, integration, e2e, regression) and returns… |
-| `threat-modeler` | opus | Read, Grep, Glob | Maps assets, actors, trust boundaries, abuse cases, controls, and residual risk. |
+| `threat-modeler` ★ | opus | Read, Grep, Glob | Maps assets, actors, trust boundaries, abuse cases, controls, and residual risk. |
 
 ### anvilos-operations
 
@@ -917,12 +917,12 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `devops-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Implements scoped CI/CD and environment automation with explicit production safeguards. |
-| `documentation-specialist` | sonnet | Read, Grep, Glob, Write, Edit | Produces accurate technical, operational, and user-facing documentation. |
-| `incident-commander` | sonnet | Read, Grep, Glob, Bash | Coordinates incident triage, roles, timeline, containment, recovery, and postmortem. |
-| `migration-reviewer` | sonnet | Read, Grep, Glob | Read-only reviewer for schema/data migration safety, compatibility, lock and rollback risks. |
+| `devops-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Implements scoped CI/CD and environment automation with explicit production safeguards. |
+| `documentation-specialist` ★ | sonnet | Read, Grep, Glob, Write, Edit | Produces accurate technical, operational, and user-facing documentation. |
+| `incident-commander` ★ | sonnet | Read, Grep, Glob, Bash | Coordinates incident triage, roles, timeline, containment, recovery, and postmortem. |
+| `migration-reviewer` ★ | sonnet | Read, Grep, Glob | Read-only reviewer for schema/data migration safety, compatibility, lock and rollback risks. |
 | `release-manager` ★ | sonnet | Read, Grep, Glob, Bash | Prepares release readiness: collects evidence, checks migrations, rollback/forward-recovery, monitoring and approvals,… |
-| `sre-reviewer` | sonnet | Read, Grep, Glob | Read-only reviewer for SLOs, failure modes, observability, capacity, and recoverability. |
+| `sre-reviewer` ★ | sonnet | Read, Grep, Glob | Read-only reviewer for SLOs, failure modes, observability, capacity, and recoverability. |
 
 ### anvilos-integrations
 
@@ -945,12 +945,12 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `browser-automation-specialist` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Creates reliable browser automation and reports actual viewport/browser test evidence. |
-| `github-integration-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Works on scoped GitHub repository/PR/issue automation; requires approval for writes. |
-| `mcp-architect` | sonnet | Read, Grep, Glob | Reviews MCP server selection, tools, scopes, schemas, transport, and least-privilege configuration. |
-| `provider-contract-reviewer` | sonnet | Read, Grep, Glob | Read-only reviewer for third-party API contracts, scopes, rate limits, and error semantics. |
-| `supabase-integration-specialist` | sonnet | Read, Grep, Glob, Bash | Reviews Supabase schema, Auth, RLS, Storage, Realtime, and Edge Function integration. |
-| `vercel-integration-specialist` | sonnet | Read, Grep, Glob, Bash | Reviews Vercel projects, deployments, environments, logs, and safe release paths. |
+| `browser-automation-specialist` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Creates reliable browser automation and reports actual viewport/browser test evidence. |
+| `github-integration-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Works on scoped GitHub repository/PR/issue automation; requires approval for writes. |
+| `mcp-architect` ★ | sonnet | Read, Grep, Glob | Reviews MCP server selection, tools, scopes, schemas, transport, and least-privilege configuration. |
+| `provider-contract-reviewer` ★ | sonnet | Read, Grep, Glob | Read-only reviewer for third-party API contracts, scopes, rate limits, and error semantics. |
+| `supabase-integration-specialist` ★ | sonnet | Read, Grep, Glob, Bash | Reviews Supabase schema, Auth, RLS, Storage, Realtime, and Edge Function integration. |
+| `vercel-integration-specialist` ★ | sonnet | Read, Grep, Glob, Bash | Reviews Vercel projects, deployments, environments, logs, and safe release paths. |
 
 ### anvilos-seo
 
@@ -985,18 +985,18 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `seo-analytics` | sonnet | Read, Grep, Glob, Bash | Analyzes supplied Search Console/analytics exports and reports metric definitions/limitations. |
-| `seo-competitor` | sonnet | Read, Grep, Glob | Researches competitor page strategy using available dated, attributable evidence. |
-| `seo-content` | sonnet | Read, Grep, Glob | Content quality and intent specialist for usefulness, accuracy, originality, and structure. |
-| `seo-content-strategist` | sonnet | Read, Grep, Glob | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
-| `seo-ecommerce` | sonnet | Read, Grep, Glob | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
-| `seo-geo` | sonnet | Read, Grep, Glob | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
-| `seo-international` | sonnet | Read, Grep, Glob, Bash | Reviews international URLs, hreflang, language targeting, and locale consistency. |
-| `seo-lead` | sonnet | Read, Grep, Glob, Bash | Coordinates an evidence-based SEO audit and delegates only relevant categories. |
-| `seo-local` | sonnet | Read, Grep, Glob | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
-| `seo-performance` | sonnet | Read, Grep, Glob, Bash | Performance and Core Web Vitals analyst; separates measured data from source-level hypotheses. |
-| `seo-schema` | sonnet | Read, Grep, Glob, Bash | Structured data specialist; checks truthful properties, JSON-LD syntax, and page parity. |
-| `seo-technical` | sonnet | Read, Grep, Glob, Bash | Technical SEO specialist for crawling, indexing, canonicalization, sitemaps, rendering, and redirects. |
+| `seo-analytics` ★ | sonnet | Read, Grep, Glob, Bash | Analyzes supplied Search Console/analytics exports and reports metric definitions/limitations. |
+| `seo-competitor` ★ | sonnet | Read, Grep, Glob | Researches competitor page strategy using available dated, attributable evidence. |
+| `seo-content` ★ | sonnet | Read, Grep, Glob | Content quality and intent specialist for usefulness, accuracy, originality, and structure. |
+| `seo-content-strategist` ★ | sonnet | Read, Grep, Glob | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
+| `seo-ecommerce` ★ | sonnet | Read, Grep, Glob | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
+| `seo-geo` ★ | sonnet | Read, Grep, Glob | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
+| `seo-international` ★ | sonnet | Read, Grep, Glob, Bash | Reviews international URLs, hreflang, language targeting, and locale consistency. |
+| `seo-lead` ★ | sonnet | Read, Grep, Glob, Bash | Coordinates an evidence-based SEO audit and delegates only relevant categories. |
+| `seo-local` ★ | sonnet | Read, Grep, Glob | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
+| `seo-performance` ★ | sonnet | Read, Grep, Glob, Bash | Performance and Core Web Vitals analyst; separates measured data from source-level hypotheses. |
+| `seo-schema` ★ | sonnet | Read, Grep, Glob, Bash | Structured data specialist; checks truthful properties, JSON-LD syntax, and page parity. |
+| `seo-technical` ★ | sonnet | Read, Grep, Glob, Bash | Technical SEO specialist for crawling, indexing, canonicalization, sitemaps, rendering, and redirects. |
 
 ### anvilos-domain-packs
 
@@ -1019,13 +1019,13 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
-| `ai-agent-architect` | opus | Read, Grep, Glob | AI agent architect for tool use, autonomy boundaries, evaluation, and runtime safety. |
-| `crm-cms-specialist` | sonnet | Read, Grep, Glob | CRM/CMS specialist for customer lifecycle, content publishing, roles, audit trails, and workflows. |
-| `data-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Data platform specialist for ingestion, transformations, data quality, and analytics. |
-| `ecommerce-architect` | opus | Read, Grep, Glob | E-commerce domain architect for catalog, checkout, payment, seller, and fulfillment boundaries. |
-| `game-systems-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Game systems specialist for gameplay architecture, runtime performance, and content pipelines. |
-| `growth-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Growth systems specialist for funnels, analytics events, attribution, and experimentation. |
-| `mobile-engineer` | sonnet | Read, Grep, Glob, Write, Edit, Bash | Mobile specialist for platform behavior, lifecycle, offline state, and mobile UX. |
-| `saas-tenant-architect` | opus | Read, Grep, Glob | Multi-tenant SaaS architect for tenant isolation, identity, entitlements, and offboarding. |
+| `ai-agent-architect` ★ | opus | Read, Grep, Glob | AI agent architect for tool use, autonomy boundaries, evaluation, and runtime safety. |
+| `crm-cms-specialist` ★ | sonnet | Read, Grep, Glob | CRM/CMS specialist for customer lifecycle, content publishing, roles, audit trails, and workflows. |
+| `data-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Data platform specialist for ingestion, transformations, data quality, and analytics. |
+| `ecommerce-architect` ★ | opus | Read, Grep, Glob | E-commerce domain architect for catalog, checkout, payment, seller, and fulfillment boundaries. |
+| `game-systems-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Game systems specialist for gameplay architecture, runtime performance, and content pipelines. |
+| `growth-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Growth systems specialist for funnels, analytics events, attribution, and experimentation. |
+| `mobile-engineer` ★ | sonnet | Read, Grep, Glob, Write, Edit, Bash | Mobile specialist for platform behavior, lifecycle, offline state, and mobile UX. |
+| `saas-tenant-architect` ★ | opus | Read, Grep, Glob | Multi-tenant SaaS architect for tenant isolation, identity, entitlements, and offboarding. |
 
 <!-- anvilos:catalog:end -->

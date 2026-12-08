@@ -46,57 +46,57 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-core:plan-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-core/agents/plan-reviewer.md |
 | anvilos-core:workflow-planner | Read, Grep, Glob | sonnet | complete | plugins/anvilos-core/agents/workflow-planner.md |
 | anvilos-core:workflow-state-auditor | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-core/agents/workflow-state-auditor.md |
-| anvilos-domain-packs:ai-agent-architect | Read, Grep, Glob | opus | missing 12/12 | plugins/anvilos-domain-packs/agents/ai-agent-architect.md |
-| anvilos-domain-packs:crm-cms-specialist | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-domain-packs/agents/crm-cms-specialist.md |
-| anvilos-domain-packs:data-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-domain-packs/agents/data-engineer.md |
-| anvilos-domain-packs:ecommerce-architect | Read, Grep, Glob | opus | missing 12/12 | plugins/anvilos-domain-packs/agents/ecommerce-architect.md |
-| anvilos-domain-packs:game-systems-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-domain-packs/agents/game-systems-engineer.md |
-| anvilos-domain-packs:growth-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-domain-packs/agents/growth-engineer.md |
-| anvilos-domain-packs:mobile-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-domain-packs/agents/mobile-engineer.md |
-| anvilos-domain-packs:saas-tenant-architect | Read, Grep, Glob | opus | missing 12/12 | plugins/anvilos-domain-packs/agents/saas-tenant-architect.md |
-| anvilos-engineering:api-architect | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-engineering/agents/api-architect.md |
+| anvilos-domain-packs:ai-agent-architect | Read, Grep, Glob | opus | complete | plugins/anvilos-domain-packs/agents/ai-agent-architect.md |
+| anvilos-domain-packs:crm-cms-specialist | Read, Grep, Glob | sonnet | complete | plugins/anvilos-domain-packs/agents/crm-cms-specialist.md |
+| anvilos-domain-packs:data-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-domain-packs/agents/data-engineer.md |
+| anvilos-domain-packs:ecommerce-architect | Read, Grep, Glob | opus | complete | plugins/anvilos-domain-packs/agents/ecommerce-architect.md |
+| anvilos-domain-packs:game-systems-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-domain-packs/agents/game-systems-engineer.md |
+| anvilos-domain-packs:growth-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-domain-packs/agents/growth-engineer.md |
+| anvilos-domain-packs:mobile-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-domain-packs/agents/mobile-engineer.md |
+| anvilos-domain-packs:saas-tenant-architect | Read, Grep, Glob | opus | complete | plugins/anvilos-domain-packs/agents/saas-tenant-architect.md |
+| anvilos-engineering:api-architect | Read, Grep, Glob | sonnet | complete | plugins/anvilos-engineering/agents/api-architect.md |
 | anvilos-engineering:backend-engineer | Read, Grep, Glob, Edit, Write, Bash | sonnet | complete | plugins/anvilos-engineering/agents/backend-engineer.md |
-| anvilos-engineering:database-architect | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-engineering/agents/database-architect.md |
-| anvilos-engineering:design-system-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-engineering/agents/design-system-engineer.md |
+| anvilos-engineering:database-architect | Read, Grep, Glob | sonnet | complete | plugins/anvilos-engineering/agents/database-architect.md |
+| anvilos-engineering:design-system-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-engineering/agents/design-system-engineer.md |
 | anvilos-engineering:frontend-engineer | Read, Grep, Glob, Edit, Write, Bash | sonnet | complete | plugins/anvilos-engineering/agents/frontend-engineer.md |
 | anvilos-engineering:fullstack-wiring-engineer | Read, Grep, Glob, Edit, Write, Bash | sonnet | complete | plugins/anvilos-engineering/agents/fullstack-wiring-engineer.md |
-| anvilos-engineering:integration-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-engineering/agents/integration-engineer.md |
+| anvilos-engineering:integration-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-engineering/agents/integration-engineer.md |
 | anvilos-engineering:product-analyst | Read, Grep, Glob | sonnet | complete | plugins/anvilos-engineering/agents/product-analyst.md |
 | anvilos-engineering:system-architect | Read, Grep, Glob | opus | complete | plugins/anvilos-engineering/agents/system-architect.md |
-| anvilos-engineering:ux-design-reviewer | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-engineering/agents/ux-design-reviewer.md |
-| anvilos-integrations:browser-automation-specialist | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/browser-automation-specialist.md |
-| anvilos-integrations:github-integration-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/github-integration-engineer.md |
-| anvilos-integrations:mcp-architect | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/mcp-architect.md |
-| anvilos-integrations:provider-contract-reviewer | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/provider-contract-reviewer.md |
-| anvilos-integrations:supabase-integration-specialist | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/supabase-integration-specialist.md |
-| anvilos-integrations:vercel-integration-specialist | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-integrations/agents/vercel-integration-specialist.md |
-| anvilos-operations:devops-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | missing 12/12 | plugins/anvilos-operations/agents/devops-engineer.md |
-| anvilos-operations:documentation-specialist | Read, Grep, Glob, Write, Edit | sonnet | missing 12/12 | plugins/anvilos-operations/agents/documentation-specialist.md |
-| anvilos-operations:incident-commander | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-operations/agents/incident-commander.md |
-| anvilos-operations:migration-reviewer | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-operations/agents/migration-reviewer.md |
+| anvilos-engineering:ux-design-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-engineering/agents/ux-design-reviewer.md |
+| anvilos-integrations:browser-automation-specialist | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-integrations/agents/browser-automation-specialist.md |
+| anvilos-integrations:github-integration-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-integrations/agents/github-integration-engineer.md |
+| anvilos-integrations:mcp-architect | Read, Grep, Glob | sonnet | complete | plugins/anvilos-integrations/agents/mcp-architect.md |
+| anvilos-integrations:provider-contract-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-integrations/agents/provider-contract-reviewer.md |
+| anvilos-integrations:supabase-integration-specialist | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-integrations/agents/supabase-integration-specialist.md |
+| anvilos-integrations:vercel-integration-specialist | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-integrations/agents/vercel-integration-specialist.md |
+| anvilos-operations:devops-engineer | Read, Grep, Glob, Write, Edit, Bash | sonnet | complete | plugins/anvilos-operations/agents/devops-engineer.md |
+| anvilos-operations:documentation-specialist | Read, Grep, Glob, Write, Edit | sonnet | complete | plugins/anvilos-operations/agents/documentation-specialist.md |
+| anvilos-operations:incident-commander | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-operations/agents/incident-commander.md |
+| anvilos-operations:migration-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-operations/agents/migration-reviewer.md |
 | anvilos-operations:release-manager | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-operations/agents/release-manager.md |
-| anvilos-operations:sre-reviewer | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-operations/agents/sre-reviewer.md |
-| anvilos-quality:accessibility-reviewer | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-quality/agents/accessibility-reviewer.md |
+| anvilos-operations:sre-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-operations/agents/sre-reviewer.md |
+| anvilos-quality:accessibility-reviewer | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-quality/agents/accessibility-reviewer.md |
 | anvilos-quality:code-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-quality/agents/code-reviewer.md |
-| anvilos-quality:performance-engineer | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-quality/agents/performance-engineer.md |
-| anvilos-quality:privacy-reviewer | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-quality/agents/privacy-reviewer.md |
+| anvilos-quality:performance-engineer | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-quality/agents/performance-engineer.md |
+| anvilos-quality:privacy-reviewer | Read, Grep, Glob | sonnet | complete | plugins/anvilos-quality/agents/privacy-reviewer.md |
 | anvilos-quality:qa-architect | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-quality/agents/qa-architect.md |
 | anvilos-quality:security-reviewer | Read, Grep, Glob | opus | complete | plugins/anvilos-quality/agents/security-reviewer.md |
-| anvilos-quality:supply-chain-auditor | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-quality/agents/supply-chain-auditor.md |
+| anvilos-quality:supply-chain-auditor | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-quality/agents/supply-chain-auditor.md |
 | anvilos-quality:test-engineer | Read, Grep, Glob, Edit, Write, Bash | sonnet | complete | plugins/anvilos-quality/agents/test-engineer.md |
-| anvilos-quality:threat-modeler | Read, Grep, Glob | opus | missing 12/12 | plugins/anvilos-quality/agents/threat-modeler.md |
-| anvilos-seo:seo-analytics | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-analytics.md |
-| anvilos-seo:seo-competitor | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-competitor.md |
-| anvilos-seo:seo-content | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-content.md |
-| anvilos-seo:seo-content-strategist | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-content-strategist.md |
-| anvilos-seo:seo-ecommerce | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-ecommerce.md |
-| anvilos-seo:seo-geo | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-geo.md |
-| anvilos-seo:seo-international | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-international.md |
-| anvilos-seo:seo-lead | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-lead.md |
-| anvilos-seo:seo-local | Read, Grep, Glob | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-local.md |
-| anvilos-seo:seo-performance | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-performance.md |
-| anvilos-seo:seo-schema | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-schema.md |
-| anvilos-seo:seo-technical | Read, Grep, Glob, Bash | sonnet | missing 12/12 | plugins/anvilos-seo/agents/seo-technical.md |
+| anvilos-quality:threat-modeler | Read, Grep, Glob | opus | complete | plugins/anvilos-quality/agents/threat-modeler.md |
+| anvilos-seo:seo-analytics | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-analytics.md |
+| anvilos-seo:seo-competitor | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-competitor.md |
+| anvilos-seo:seo-content | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-content.md |
+| anvilos-seo:seo-content-strategist | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-content-strategist.md |
+| anvilos-seo:seo-ecommerce | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-ecommerce.md |
+| anvilos-seo:seo-geo | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-geo.md |
+| anvilos-seo:seo-international | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-international.md |
+| anvilos-seo:seo-lead | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-lead.md |
+| anvilos-seo:seo-local | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-local.md |
+| anvilos-seo:seo-performance | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-performance.md |
+| anvilos-seo:seo-schema | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-schema.md |
+| anvilos-seo:seo-technical | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-technical.md |
 
 ## Skills
 
