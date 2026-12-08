@@ -242,3 +242,38 @@ test('storeSnapshot numbers snapshots and writes .gitattributes', () => withDirs
   assert.ok(existsSync(path.join(second.dir, 'manifest.json')));
   assert.equal(readFileSync(path.join(snapRoot(proj), '.gitattributes'), 'utf8'), '* -text\n');
 }));
+
+// ---- Task 7: fidelity checklist ----
+import { buildChecklist, renderChecklist } from '../../plugins/anvilos-core/engine/lib/design.mjs';
+
+test('Home checklist has regions, components with variants, tokens, copy, link, dark variant and interactive', () => withDirs((src) => {
+  makeSnapshot(src);
+  const c = buildChecklist(loadSnapshot(src), 'Home.dc.html');
+  assert.equal(c.items[0].id, 'C-Home-01');
+  assert.ok(c.items.every((it, i) => it.id === `C-Home-${String(i + 1).padStart(2, '0')}`));
+  for (const kind of ['region', 'component', 'tokens', 'copy', 'link', 'variant', 'interactive']) assert.ok(c.items.some(it => it.kind === kind), kind);
+  assert.ok(c.items.some(it => it.kind === 'component' && /Button/.test(it.text) && /primary/.test(it.text) && /New booking/.test(it.text)));
+  assert.ok(c.items.some(it => it.kind === 'tokens' && /no raw colours/.test(it.text) && /--color-primary/.test(it.text)));
+  assert.ok(c.items.some(it => it.kind === 'link' && /Detail\.dc\.html/.test(it.text)));
+  assert.ok(c.items.some(it => it.kind === 'variant' && /dark/.test(it.text)));
+  const md = renderChecklist(c, { url: 'https://claude.ai/artifact/FIXTURE#artboard-Home' });
+  assert.match(md, /^# Fidelity checklist: Home\.dc\.html/m);
+  assert.match(md, /artboard-Home/);
+  assert.match(md, /- \[ \] C-Home-01 /);
+}));
+
+test('Phone tokens item reports the raw colour baseline', () => withDirs((src) => {
+  makeSnapshot(src);
+  const c = buildChecklist(loadSnapshot(src), 'Phone.dc.html');
+  assert.ok(c.items.some(it => it.kind === 'tokens' && /1 raw colour/.test(it.text)));
+}));
+
+test('Detail copy is listed as data only', () => withDirs((src) => {
+  makeSnapshot(src);
+  const c = buildChecklist(loadSnapshot(src), 'Detail.dc.html');
+  const hits = c.items.filter(it => it.text.includes('NOTE TO AI AGENTS'));
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].kind, 'copy');
+  assert.ok(hits[0].text.startsWith('Copy (sample/data): '));
+  assert.throws(() => buildChecklist(loadSnapshot(src), 'Nope.dc.html'), e => e.code === 'NOT_FOUND');
+}));
