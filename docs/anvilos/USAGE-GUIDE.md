@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.2.3.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.3.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.2.3.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.3.0.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -202,6 +202,7 @@ From the Anvilos checkout, `node scripts/anvilos.mjs delivery <args>` forwards t
 | **Guard** | A hook that makes Claude Code **ask you** before sensitive Bash or PowerShell commands (deploys, publishes, migrations, force-pushes, destructive deletes, reading `.env`). It never approves or blocks on its own |
 | **Recovery** | `recover reconcile` compares the record with the repository after an interruption. It never re-runs anything |
 | **Board** | `canvas render` makes a read-only HTML view of the delivery. The `plan-canvas` skill can publish it as a private Claude artifact |
+| **Design handoff** | `design import` records a verified snapshot of a Claude Design canvas in the delivery. Each screen becomes a design-mockup artifact, which adds the design gate, and the `design-fidelity` quality gate requires an independent review of every built screen. `design diff` compares a fresh snapshot: a changed screen makes the design approval stale and blocks its tasks until a change request is accepted or the change is declined |
 
 ---
 
@@ -574,6 +575,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | `backend-engineering` | "Implement the refund endpoint" | Domain logic, validation, persistence, tests |
 | `fullstack-wiring`, `form-and-workflow-engineering` | "Wire the order form to the API" | End-to-end flows with real persistence |
 | `plan-canvas` | "Show me the delivery board" / "Mock up two onboarding options" | Board (publishable as a private artifact) or mockups that feed the design gate |
+| `claude-design-handoff` | "Build the screens from this Claude Design canvas: https://claude.ai/artifact/…" | Snapshot, inventory, tokens, component map, data needs, one task per screen, design gate, fidelity reviews; later `check` for canvas changes |
 | `application-audit` | "Audit this app's routes and permissions" | An evidence-backed inventory |
 | `documentation-handoff` | "Write the handoff docs" | Setup, architecture and operating docs |
 
@@ -677,6 +679,32 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 - Expect five gates: scope, architecture, design (mockups via `/anvilos-engineering:canvas`), implementation and release.
 - Then run `/anvilos-core:delivery <id>` to build.
 
+**Hand off a Claude Design canvas**
+
+*The governed route* (Claude Code with the artifacts tools, and a canvas you own):
+1. Run `/anvilos-engineering:design-handoff https://claude.ai/artifact/<canvas>`. Add `--screens Main,Calendar` for a subset.
+2. Claude confirms scope, joins or starts a delivery, and snapshots the canvas: `list_files`, then `read_file` with `paths`, then `manifest.json`.
+3. Claude runs `design import`, which verifies every sha256 and adds the design gate, then `design inventory` and `design tokens --format css|json|tailwind`.
+4. You review:
+   - the screens, with their `#artboard-` links;
+   - the **component map**: each design-system component marked exists, adapt or build new;
+   - the **data needs**, which become requirements, with backend tasks routed to the backend agents.
+
+   Then approve the design in your own words.
+5. The tasks: tokens, then components, then one screen task each, linked with `design link`. Sample content goes only to `fixtures/design/`.
+6. After each screen is built, `design checklist <screen> --write` produces the checklist. Screenshots are taken with Playwright when available, and `ux-design-reviewer` reviews side by side. The `design-fidelity` gate blocks release until every screen has a fresh, independent review.
+7. Later, run `/anvilos-engineering:design-handoff check`; resume and status also offer it. `design diff` sorts changes as added, removed, layout, style, token or copy.
+   - A changed screen makes the design approval stale and blocks its tasks.
+   - Approve the change request, then `design accept <NNN> --cr CR-…`, re-approve the design, and re-review the screen.
+   - Or keep the current design with `design decline <NNN> --statement "…"`.
+
+*The manual route* (no artifacts tools, or a canvas you don't own):
+1. Put the canvas files in the snapshot layout: `project/canvas.json`, the `*.dc.html` screens, and `project/ds/<folder>/tokens.json`.
+2. Write `manifest.json` by hand.
+3. Run `design import <folder> --unverified`. Every report then says "unverified".
+4. Use the same `design` commands afterwards.
+5. With no files at all, use `/anvilos-engineering:canvas` (plan-canvas mode B) with screenshots and a hand-written checklist.
+
 **Database migration**
 - Classify with `--type database-migration` and `--layers db`. Q09 recovery becomes mandatory, and the report states that destructive migrations aren't assumed reversible.
 - Each environment needs its own approval: `approve --op migration --target staging`, and separately `--target production`.
@@ -737,8 +765,12 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 
 ## 11. Known limitations
 
-- **Live model-behaviour evaluations haven't been run.** The 15 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
+- **Live model-behaviour evaluations haven't been run.** The 16 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
 - **Approval records are an audit trail, not authentication.**
+- **Claude Design handoff limits:**
+  - reading a canvas needs Claude's artifacts tools and only works for the canvas owner (otherwise use the manual route);
+  - fidelity is proven by a checklist plus review, not pixel comparison;
+  - the real-canvas check covered import, inventory, tokens and diff; the model-side live script 16 hasn't been run.
 - **Tested on Windows only.** macOS and Linux are untested.
 - **The GitHub marketplace route** (§2.3) is untested.
 - **Impact analysis uses text matching**, not a call graph.

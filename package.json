@@ -1,6 +1,6 @@
 {
   "name": "anvilos",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Modular Claude Code software engineering operating system with the Full Delivery Orchestrator",

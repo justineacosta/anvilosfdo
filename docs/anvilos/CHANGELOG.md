@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.3.0 — Claude Design → Claude Code handoff
+- **`/anvilos-engineering:design-handoff <canvas link> | check`** with the new `claude-design-handoff` skill: snapshot a Claude Design canvas, inventory its screens, convert its tokens, review a component map, record each screen's data needs, create one task per screen, gate on the design, and prove fidelity. `check` detects canvas changes. A manual route covers sessions without the artifacts tools.
+- **Engine `design` group** (`lib/design.mjs`): `import`, `inventory`, `tokens --format css|json|tailwind`, `checklist`, `diff`, `accept`, `decline`, `link` and `status`.
+  - Snapshots are sha256-verified against a manifest, with safe paths, allowed file types only, and limits of 512 files and 25 MB.
+  - Fingerprints are stable across CRLF/LF and attribute order.
+  - Changes are sorted as added, removed, layout, style (including token values) or copy.
+- **Strict sync:**
+  - a changed screen makes the design approval stale;
+  - its tasks can't complete until the change is accepted (approved CR, then `design accept`) or declined;
+  - declined changes aren't raised again;
+  - a fidelity review older than an accepted change no longer counts.
+- **New `design-fidelity` quality gate:** an independent review (`ux-design-reviewer`) of every handed-off screen's tasks, required when a delivery has a canvas. It blocks release until satisfied.
+- **Routing intent `design-handoff`.** `/anvilos-core:resume` and `/anvilos-core:status` run or offer the canvas check, and `status --brief` shows a `Design:` line.
+- **Tests:**
+  - unit and CLI tests on a synthetic canvas fixture;
+  - eval scenario 16 (end to end, readiness APPROVED after a canvas change is accepted and re-reviewed);
+  - live script 16 (NOT RUN);
+  - one local, read-only check against a real canvas, recording counts only.
+
 ## 0.2.3 — "use anvilos" entry point and documentation upkeep
 - **"use anvilos" works in plain words.** The existing `anvilos-core:anvilos` router now:
   - owns the trigger phrases ("use anvilos", "with anvilos", "run anvilos", "anvilos help", "start anvilos");

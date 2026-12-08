@@ -48,6 +48,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
 | `recover.mjs` | Recovery Engine | Read-only reconciliation with git and evidence; earliest invalid phase |
 | `impact.mjs` | Change Impact (facts) | Matched files, references (`git grep`), tests, owning tasks and requirements, diff |
 | `report.mjs`, `markers.mjs` | Reporting | `status`/`--brief`, contract reports with named generated blocks that preserve human text |
+| `design.mjs` | Claude Design handoff (0.3.0) | Snapshot verification and storage, screen and canvas parsing (nothing executed), fingerprints and change classification, token conversion, fidelity checklists, the design state (import, diff, accept, decline, screen-task links) and design-approval staleness |
 | `canvas.mjs` | Plan Canvas board | Self-contained, escaped HTML with a CSP and no scripts |
 | `guard.mjs`, `data/sensitive-operations.json` | Agent Safety (enforcement) | Classifies Bash commands. PreToolUse returns **ask** only, and fails open |
 
@@ -89,7 +90,10 @@ See [DELIVERY-CONTRACT.md](DELIVERY-CONTRACT.md). In short:
 | standard | scope, implementation, release | all ten |
 | large | scope, architecture, design, implementation, release | all ten |
 
-Registering a design mockup adds the design gate. Projects override gate sets and budgets in `.anvilos/config.json` ([schemas/anvilos-config.schema.json](../../schemas/anvilos-config.schema.json)). Autonomy defaults to **Level 3 (supervised)**. The engine refuses implementation tasks at Level 1 (advisory) and Level 2 (planning). Level 5 is rejected as not implemented. Autonomy never relaxes approvals.
+Registering a design mockup adds the design gate, and so does importing a Claude Design canvas (`design import`). With a canvas:
+- the `design-fidelity` quality gate is required;
+- a changed screen makes the design approval stale;
+- tasks for that screen can't complete until the change is accepted through a change request, or declined. Projects override gate sets and budgets in `.anvilos/config.json` ([schemas/anvilos-config.schema.json](../../schemas/anvilos-config.schema.json)). Autonomy defaults to **Level 3 (supervised)**. The engine refuses implementation tasks at Level 1 (advisory) and Level 2 (planning). Level 5 is rejected as not implemented. Autonomy never relaxes approvals.
 
 ## Security boundaries
 
@@ -107,7 +111,8 @@ Registering a design mockup adds the design gate. Projects override gate sets an
 ## Known limitations
 
 - **Approval records are an audit trail, not authentication.** The engine can't verify who typed a statement; it relies on the orchestrator passing the user's words honestly.
-- **Live model-behaviour evaluations have not been run.** The 14 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
+- **Live model-behaviour evaluations have not been run.** The 16 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
+- **Claude Design canvases are read only through Claude's artifacts tools** (owner only). The engine works on local snapshots; fidelity is a checklist plus independent review, not pixel comparison.
 - **Installed-plugin discovery is best effort.** It walks `~/.claude/plugins` (depth 6), and its status is reported as unknown when that can't be read.
 - **Change-impact references are text matches** (`git grep`), not a language-aware call graph; the model must analyse them.
 - **Budgets count dispatches, retries and writers.** Real token and cost metering is roadmap P4.

@@ -4,6 +4,8 @@
 > - Core: `delivery-lead`, `workflow-planner`, `codebase-scout`, `plan-reviewer`, `workflow-state-auditor`, `context-curator`
 > - Engineering: `product-analyst`, `system-architect`, `backend-engineer`, `frontend-engineer`, `fullstack-wiring-engineer`
 > - Quality: `code-reviewer`, `security-reviewer`, `qa-architect`, `test-engineer`
+>
+> **0.3.0:** `anvilos-engineering:ux-design-reviewer` is the independent fidelity reviewer for Claude Design handoffs (gate `design-fidelity`), and is never the task owner. `frontend-engineer` builds the screens, and `design-system-engineer` builds the tokens and components.
 > - Operations: `release-manager`
 >
 > Each contract covers Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Reviewers, analysts and planners are read-only; only implementers can edit. The validator enforces the contract sections, and `CAPABILITY-AUDIT.md` lists the completeness of every agent.

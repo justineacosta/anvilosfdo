@@ -1,6 +1,6 @@
 # Anvilos
 
-[![Version](https://img.shields.io/badge/version-0.2.3-0b4f8a)](docs/anvilos/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.0-0b4f8a)](docs/anvilos/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b4f8a)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-0b4f8a)](package.json)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugins-c1121f)](https://claude.com/claude-code)
@@ -43,7 +43,7 @@ Then, in Claude Code:
 /anvilos-core:delivery Fix the order total when a discount is applied
 ```
 
-- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.2.3.
+- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.3.0.
 - **Scopes:** `--scope project` is shared through `.claude/settings.json`, `--scope local` is just you, and `--scope user` covers all your projects.
 - **Fewer plugins:** use `--plugins anvilos-core,anvilos-quality` to install a subset. `anvilos-core` is required.
 
@@ -99,6 +99,17 @@ At any time, `/anvilos-core:status` shows where a delivery stands. After an inte
 | `anvilos-integrations` | MCP, GitHub, Vercel, Supabase, browser automation, webhooks, third-party APIs |
 | `anvilos-seo` | Technical and content SEO, schema, sitemaps, local and international SEO, GEO, analytics |
 | `anvilos-domain-packs` | Optional e-commerce, CRM/CMS, AI agents, mobile, data, growth, games, multi-tenant SaaS |
+
+**From Claude Design to code.** `/anvilos-engineering:design-handoff <canvas link>` takes a Claude Design canvas into a governed delivery:
+- a verified snapshot of the canvas;
+- a screen inventory, and tokens converted to your theme format;
+- a component map you review;
+- the data each screen needs;
+- one task per screen;
+- the design gate;
+- an independent side-by-side fidelity review before release.
+
+`/anvilos-engineering:design-handoff check` compares the canvas again later. A changed screen makes the design approval stale and goes through a change request. See the [usage guide recipe](docs/anvilos/USAGE-GUIDE.md#9-recipes).
 
 **How a delivery runs:**
 1. **Intake.** Claude classifies the work (type, size, risk, layers), which picks one of 13 lifecycle paths.
