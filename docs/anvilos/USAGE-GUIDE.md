@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.4.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.4.2.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.1.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.2.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -637,17 +637,17 @@ The `seo` router skill picks among 21 specialists, such as `seo-technical`, `seo
 **Local helper scripts** need Python 3.10+. They read local files and never fetch URLs:
 
 ```bash
-python plugins/anvilos-seo/scripts/meta_audit.py page.html        # title, description, canonical, H1, lang, viewport
+python plugins/anvilos-seo/scripts/meta_audit.py page.html        # title, description, canonical, H1, lang, viewport, meta robots
 python plugins/anvilos-seo/scripts/jsonld_audit.py page.html      # JSON-LD extraction and syntax check
 python plugins/anvilos-seo/scripts/robots_audit.py robots.txt     # user-agent groups and directives
 python plugins/anvilos-seo/scripts/sitemap_audit.py sitemap.xml   # sitemap validation
-python plugins/anvilos-seo/scripts/hreflang_audit.py page.html    # hreflang omissions/duplicates
-python plugins/anvilos-seo/scripts/link_extract.py page.html      # links and anchors
-python plugins/anvilos-seo/scripts/gsc_csv_summary.py export.csv  # Search Console CSV summary
+python plugins/anvilos-seo/scripts/hreflang_audit.py page.html    # hreflang codes, duplicates, x-default, self-reference
+python plugins/anvilos-seo/scripts/link_extract.py page.html --base https://example.com   # links and anchors (--base is required)
+python plugins/anvilos-seo/scripts/gsc_csv_summary.py export.csv --dimension query   # Search Console CSV summary (query or page)
 python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP preflight only, no fetch
 ```
 
-**Agents:** `seo-lead` (coordinator) and 11 category specialists.
+**Agents:** `seo-lead` (coordinator) and 11 category specialists. Since 0.4.2 each one names the exact scripts it runs and is instructed to use Bash only for those local, read-only scripts.
 
 ### 8.7 anvilos-domain-packs: optional domain expertise
 
@@ -959,41 +959,41 @@ Generated from the capability registry. Every agent has a full contract and leas
 | Skill | What it is for |
 |---|---|
 | `seo` | Entry point for search visibility work: identifies the SEO question (technical, content, local, international, e-commerce, schema,… |
-| `seo-agentic-readiness` | Evaluates whether site content and interfaces are understandable and accessible to automated agents. Use for agent… |
-| `seo-analytics` | Interprets Search Console and analytics exports with dimensions, caveats, and actionable findings. Use when analytics data is supplied or… |
-| `seo-audit` | Runs a structured site-wide SEO audit with evidence, severity, and prioritized actions. Use for site-wide audits; use seo-page for a… |
-| `seo-backlinks` | Analyzes supplied link data for authority, relevance, anchors, risks, and opportunities. Use when backlink datasets or provider access are… |
-| `seo-competitor` | Compares competing sites using supplied or accessible evidence without inventing traffic or ranking data. Use for competitor and SERP… |
-| `seo-content` | Evaluates content usefulness, intent satisfaction, accuracy, originality, structure, and editorial quality. Use when reviewing or… |
-| `seo-content-brief` | Creates evidence-informed briefs with audience, intent, questions, structure, sources, and differentiation. Use before writing or… |
-| `seo-drift` | Compares an established SEO baseline with current observations to identify material changes. Use for periodic monitoring when a baseline… |
-| `seo-ecommerce` | Reviews product/category SEO, product data, faceted navigation, variants, and commerce schema. Use for e-commerce SEO. |
-| `seo-geo` | Evaluates content structure and source quality for discoverability and citation in AI answer experiences. Use for generative-engine… |
-| `seo-images` | Reviews image discoverability, accessibility, formats, dimensions, and delivery performance. Use when optimizing image search and image… |
-| `seo-international` | Reviews locale targeting, hreflang, language/country URLs, canonicals, and international content. Use for multi-language or multi-region… |
-| `seo-keyword-research` | Organizes keyword opportunities by intent, topic, business relevance, and evidence quality. Use for keyword research and topic… |
-| `seo-local` | Reviews local landing pages, business identity consistency, local schema, reviews, and local intent. Use for local business SEO. |
-| `seo-page` | Audits one page for intent, metadata, structure, content, schema, UX, and internal links. Use for a specific URL or page. |
-| `seo-programmatic` | Plans safe, useful, non-doorway programmatic page systems with quality and indexation controls. Use for template-driven page generation at… |
-| `seo-schema` | Audits and specifies structured data with type selection, required properties, and validation. Use when evaluating or implementing… |
-| `seo-sitemap` | Reviews XML sitemap integrity, coverage, indexability alignment, and discovery. Use for sitemap troubleshooting or validation. |
-| `seo-sxo` | Connects search intent with page experience, task completion, trust, and conversion paths. Use when organic landing pages fail to satisfy… |
-| `seo-technical` | Reviews crawlability, indexability, canonicals, robots, sitemaps, rendering, redirects, and technical signals. Use for technical SEO… |
-| `seo-topic-clusters` | Maps topical coverage, entities, internal links, and content clusters. Use for content architecture and topical strategy. |
+| `seo-agentic-readiness` | Checks whether automated agents (AI assistants browsing or acting for a user) can understand and use the site safely: semantic HTML and… |
+| `seo-analytics` | Interprets Search Console and web analytics exports the user supplies: impressions, clicks, CTR and position by query, page, device and… |
+| `seo-audit` | Runs a scoped, site-wide SEO audit: agrees scope and inputs, runs the local scripts on supplied files, brings in the specialist checks… |
+| `seo-backlinks` | Analyses backlink data the user supplies (Search Console links report or a link tool's export): referring domains, relevance, anchor text… |
+| `seo-competitor` | Compares the site with named search competitors using evidence the user supplies or that can be legitimately accessed: which page types… |
+| `seo-content` | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, original and written by… |
+| `seo-content-brief` | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle that makes the piece… |
+| `seo-drift` | Monitors SEO signals against a recorded baseline: saved robots.txt, sitemaps and key templates' titles, canonicals, meta robots, hreflang… |
+| `seo-ecommerce` | E-commerce SEO: category and product pages that serve buyers, faceted navigation that doesn't create crawl traps, canonical handling of… |
+| `seo-geo` | Generative engine optimisation (GEO): makes content easier for AI answer engines to understand, trust and cite: clear answers near the… |
+| `seo-images` | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dimensions, responsive sizes,… |
+| `seo-international` | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid hreflang sets with… |
+| `seo-keyword-research` | Organises keyword opportunities from real data: queries from Search Console, the user's keyword tools, site search, support and sales… |
+| `seo-local` | Improves visibility for local searches: one useful page per real location, consistent business name, address and phone across the site and… |
+| `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
+| `seo-programmatic` | Plans template-generated page sets (locations, integrations, comparisons, product combinations) that each give real, unique value: a data… |
+| `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended properties, markup… |
+| `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate lastmod, size limits and… |
+| `seo-sxo` | Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, that the page lets them… |
+| `seo-technical` | Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex, canonicals, redirects and… |
+| `seo-topic-clusters` | Designs content architecture around topics: pillar pages for broad subjects, cluster pages for specific questions, internal links that… |
 
 **Agents (12)**
 
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
 | `seo-analytics` | sonnet | Read, Grep, Glob, Bash | Analyzes supplied Search Console/analytics exports and reports metric definitions/limitations. |
-| `seo-competitor` | sonnet | Read, Grep, Glob | Researches competitor page strategy using available dated, attributable evidence. |
+| `seo-competitor` | sonnet | Read, Grep, Glob, Bash | Researches competitor page strategy using available dated, attributable evidence. |
 | `seo-content` | sonnet | Read, Grep, Glob, Bash | Content quality and intent specialist for usefulness, accuracy, originality, and structure. |
-| `seo-content-strategist` | sonnet | Read, Grep, Glob | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
-| `seo-ecommerce` | sonnet | Read, Grep, Glob | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
-| `seo-geo` | sonnet | Read, Grep, Glob | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
+| `seo-content-strategist` | sonnet | Read, Grep, Glob, Bash | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
+| `seo-ecommerce` | sonnet | Read, Grep, Glob, Bash | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
+| `seo-geo` | sonnet | Read, Grep, Glob, Bash | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
 | `seo-international` | sonnet | Read, Grep, Glob, Bash | Reviews international URLs, hreflang, language targeting, and locale consistency. |
 | `seo-lead` | sonnet | Read, Grep, Glob, Bash | Coordinates an evidence-based SEO audit and delegates only relevant categories. |
-| `seo-local` | sonnet | Read, Grep, Glob | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
+| `seo-local` | sonnet | Read, Grep, Glob, Bash | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
 | `seo-performance` | sonnet | Read, Grep, Glob, Bash | Performance and Core Web Vitals analyst; separates measured data from source-level hypotheses. |
 | `seo-schema` | sonnet | Read, Grep, Glob, Bash | Structured data specialist; checks truthful properties, JSON-LD syntax, and page parity. |
 | `seo-technical` | sonnet | Read, Grep, Glob, Bash | Technical SEO specialist for crawling, indexing, canonicalization, sitemaps, rendering, and redirects. |

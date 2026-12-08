@@ -10,4 +10,4 @@ Use `release-management` and `deployment-release`. With an active Anvilos delive
 3. Prepare the deployment plan, rollback or forward-recovery steps, monitoring and smoke checks.
 4. Ask for the release gate (`approve release --statement "<user's words>"`).
 
-**Never deploy** from this command. Production needs a separate explicit approval (`approve --op deploy --target production`), and the deployment is run by the user or under their direct instruction.
+**Never deploy** from this command. Production needs a separate explicit approval (`approve --op deploy --target production --statement "<user's words>"`), and the deployment is run by the user or under their direct instruction.

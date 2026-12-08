@@ -10,6 +10,8 @@
 >
 > **0.4.0:** all 57 agents have full contracts. The other 41 (domain packs, integrations, the remaining engineering, operations and quality agents, and the SEO agents) were rewritten from the v0.1.0 boilerplate, keeping their tool lists. Reviewers, auditors and the threat modeller are read-only, and tests check that every skill an agent lists exists.
 >
+> **0.4.2:** the 12 SEO agents were deepened to match the rewritten SEO skills. Each Method names the exact local scripts it runs, and all 12 have Bash and are instructed to use Bash only for those local, read-only scripts (no file edits; the frontmatter grants general Bash, bounded by the user's permission settings and the PreToolUse guard); script runs are reported in `checksRun` and recorded as evidence by the orchestrator.
+>
 > Each contract covers Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Reviewers, analysts and planners are read-only; only implementers can edit. The validator enforces the contract sections, and `CAPABILITY-AUDIT.md` lists the completeness of every agent.
 
 Agents are bounded workers. The model field is a preference, not a guarantee of availability or entitlement. Claude Code applies the tool allowlist declared in each agent file; a coordinator must still check the actual runtime capabilities.

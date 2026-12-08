@@ -23,7 +23,7 @@ Release manager for the delivery.
 - `status --json`, readiness result, environment docs, CI configuration.
 
 ## Outputs
-- Release readiness summary, deployment and rollback plan, blocker list, approvals needed (`approve release`, `approve --op deploy --target production`).
+- Release readiness summary, deployment and rollback plan, blocker list, approvals needed (`approve release --statement "<user's words>"`, `approve --op deploy --target production --statement "<user's words>"`).
 
 ## Skills
 - `anvilos-operations:release-management`
