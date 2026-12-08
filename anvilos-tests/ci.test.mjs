@@ -27,6 +27,15 @@ test('CI runs on Linux for every supported Node line with Python, and runs valid
   assert.match(y, /fail-fast:\s*false/);
 });
 
+test('CI checks out with the repository object format (SHA-256), which actions/checkout cannot fetch', () => {
+  const y = read();
+  assert.doesNotMatch(y, /uses:\s*actions\/checkout@/, 'actions/checkout initialises a SHA-1 repo and cannot fetch SHA-256 commits');
+  const inits = y.match(/git init --object-format=sha256/g) || [];
+  assert.equal(inits.length, 2, 'both jobs check out with --object-format=sha256');
+  assert.match(y, /fetch --depth=1 origin "\$GITHUB_REF"/);
+  assert.match(y, /http\.extraheader=/, 'the token is passed per command, not stored in the remote URL');
+});
+
 test('CI validates every plugin natively with the Claude Code CLI, with read-only permissions', () => {
   const y = read();
   assert.match(y, /npm install -g @anthropic-ai\/claude-code/);

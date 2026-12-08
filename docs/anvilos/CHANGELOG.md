@@ -5,6 +5,7 @@
   - `npm run validate`, `npm test` (with Python) and `npm run evals` on Linux with Node 20 and 24;
   - native `claude plugin validate` for all 7 plugins;
   - read-only permissions and no secrets.
+  - the repository uses SHA-256 object IDs, which `actions/checkout` cannot fetch, so each job checks out with `git init --object-format=sha256` and a per-command token header.
 
   A test keeps the workflow aligned with the supported Node versions and the Linux-only decision.
 
