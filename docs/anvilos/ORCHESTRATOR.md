@@ -23,7 +23,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
    <project>/.anvilos/  config.json · project.json · active · deliveries/<id>/{delivery.json, reports/, evidence/, checkpoints/, canvas.html}
 
    Hooks: SessionStart (active-delivery brief) · PreToolUse Bash/PowerShell guard (asks before sensitive commands)
-   Agents: 16 routed agents with full contracts; the rest are registered with completeness flags
+   Agents: 57 agents with full contracts (16 routed by default); the registry flags any that are incomplete
    Plan Canvas: renders and publishes the board FROM delivery.json; registers mockups for the design gate
 ```
 

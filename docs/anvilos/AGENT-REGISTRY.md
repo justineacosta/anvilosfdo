@@ -8,6 +8,8 @@
 > **0.3.0:** `anvilos-engineering:ux-design-reviewer` is the independent fidelity reviewer for Claude Design handoffs (gate `design-fidelity`), and is never the task owner. `frontend-engineer` builds the screens, and `design-system-engineer` builds the tokens and components.
 > - Operations: `release-manager`
 >
+> **0.4.0:** all 57 agents have full contracts. The other 41 (domain packs, integrations, the remaining engineering, operations and quality agents, and the SEO agents) were rewritten from the v0.1.0 boilerplate, keeping their tool lists. Reviewers, auditors and the threat modeller are read-only, and tests check that every skill an agent lists exists.
+>
 > Each contract covers Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Reviewers, analysts and planners are read-only; only implementers can edit. The validator enforces the contract sections, and `CAPABILITY-AUDIT.md` lists the completeness of every agent.
 
 Agents are bounded workers. The model field is a preference, not a guarantee of availability or entitlement. Claude Code applies the tool allowlist declared in each agent file; a coordinator must still check the actual runtime capabilities.

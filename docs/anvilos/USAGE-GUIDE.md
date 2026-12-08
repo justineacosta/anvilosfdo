@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.3.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.4.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.3.1.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.0.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -532,7 +532,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 
 **How to call an agent:** the orchestrator delegates to agents with a task contract. You can also ask directly: "have the `anvilos-quality:code-reviewer` agent review my changes".
 
-★ marks the 16 agents with full contracts and least-privilege tools.
+★ marks the 16 agents the orchestrator routes to by default. Since 0.4.0 every agent has a full contract and least-privilege tools.
 
 ### 8.1 anvilos-core: orchestration, method, recovery
 
