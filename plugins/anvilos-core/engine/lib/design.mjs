@@ -434,6 +434,7 @@ export function acceptDesign(state, snapshotId, crId, ctx) {
     }
     c.status = 'accepted';
     c.cr = crId;
+    c.acceptedAt = ctx.now();
     refreshStale(state, c.screen);
   }
   for (const c of state.design.changes) if (c.status === 'pending' && c.snapshot !== snapshotId) { c.status = 'superseded'; refreshStale(state, c.screen); }

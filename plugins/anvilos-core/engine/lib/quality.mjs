@@ -103,6 +103,18 @@ function evaluateRaw(state, gate, ctx) {
     // design-fidelity covers the tasks that build handed-off screens; the other review gates cover implementation tasks
     const screenTasks = new Set((state.design?.screens || []).filter(s => !s.retired).flatMap(s => s.tasks || []));
     const mustCover = gate === 'design-fidelity' ? live.filter(t => screenTasks.has(t.id)) : live.filter(t => t.kind === 'implementation');
+    if (gate === 'design-fidelity') {
+      // a review made before the screen's design last changed (an accepted canvas change) no longer covers it
+      for (const t of mustCover) {
+        const changedAt = (state.design.screens || []).filter(s => (s.tasks || []).includes(t.id))
+          .flatMap(s => state.design.changes.filter(c => c.screen === s.path && c.status === 'accepted').map(c => c.acceptedAt || ''))
+          .sort().at(-1);
+        if (changedAt && covered.has(t.id) && !independent.some(e => (e.relatesTo || []).includes(t.id) && e.at >= changedAt)) {
+          covered.delete(t.id);
+          reasons.push(`${t.id}: canvas changed since its fidelity review (accepted ${changedAt}); re-review required`);
+        }
+      }
+    }
     const uncovered = mustCover.filter(t => !covered.has(t.id)).map(t => t.id);
     const verdict = new Map();
     for (const e of independent) for (const key of (e.relatesTo?.length ? e.relatesTo : ['*'])) verdict.set(key, e);

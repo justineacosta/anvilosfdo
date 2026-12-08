@@ -209,3 +209,21 @@ test('readiness lists design-fidelity until reviews cover every screen task', ()
     assert.ok(!after.blockers.some(b => /design-fidelity/.test(b)));
   } finally { done(); }
 });
+
+test('fidelity: a review recorded before an accepted canvas change no longer counts for that screen', () => {
+  const { s, snapDir, ctx, done } = handedOff();
+  const obs = changedSnapshot(h => h.replace('gap: 24px', 'gap: 32px'));
+  try {
+    review(s, ctx, s.tasks.map(t => t.id));
+    assert.equal(fidelity(s).status, 'PASS');
+    diffInto(s, snapDir, obs, ctx);
+    addChangeRequest(s, { description: 'Home spacing', justification: 'Claude Design canvas changed after handoff' }, ctx);
+    approveChangeRequest(s, s.changeRequests.at(-1).id, 'Yes', ctx);
+    acceptDesign(s, '002', s.changeRequests.at(-1).id, ctx);
+    const g = fidelity(s);
+    assert.equal(g.status, 'BLOCKED');
+    assert.ok(g.reasons.some(r => /re-review/.test(r) && r.includes(s.tasks[0].id)), g.reasons.join(' | '));
+    review(s, ctx, [s.tasks[0].id]);
+    assert.equal(fidelity(s).status, 'PASS');
+  } finally { done(); cleanup(obs); }
+});
