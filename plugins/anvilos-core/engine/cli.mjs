@@ -8,7 +8,7 @@ import { EngineError } from './lib/errors.mjs';
 import { loadConfig } from './lib/store.mjs';
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client', 'all', 'write', 'help', 'version']);
+const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client', 'all', 'write', 'help', 'version', 'unverified']);
 
 /** Group name → lazily imported handler module (default export: run(args, ctx) → exit code). */
 export const COMMANDS = {
@@ -36,6 +36,7 @@ export const COMMANDS = {
   canvas: () => import('./commands/canvas.mjs'),
   guard: () => import('./commands/guard.mjs'),
   debt: () => import('./commands/debt.mjs'),
+  design: () => import('./commands/design.mjs'),
 };
 
 export function parseArgs(argv) {

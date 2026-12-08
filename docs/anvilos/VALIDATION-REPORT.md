@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2 and 0.2.3)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3 and 0.3.0)
 
 ## Inventory
 
@@ -85,6 +85,18 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - `evals/orchestration/scenario-15-anvilos-entry.test.mjs` covers the engine calls the router relies on.
 - Live script 15 has not been run, so model triggering is unverified.
 - Suite: 269 tests pass; evals: 15 scenarios, 17 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
+
+## 0.3.0 additions (Claude Design handoff)
+
+- **New tests:** `anvilos-tests/engine/design.test.mjs` (parser, fingerprints, diff, tokens, snapshots, checklist), `design-state.test.mjs` (state, staleness, blocked tasks, the `design-fidelity` gate), `cli-design.test.mjs` and `design-handoff-skill.test.mjs`. All run on a synthetic fixture.
+- **Eval scenario 16** runs end to end. Live script 16 has not been run.
+- **Real-canvas check** (local, read-only, nothing committed): a 12-screen Claude Design canvas.
+  - sha256 values matched `list_files`, and import was verified;
+  - inventory: 9 component types, 539 instances, 111 links between screens, 18 raw colours, **0 parse errors**;
+  - tokens converted to CSS (242 lines);
+  - re-checking the same snapshot reported 0 changes.
+- **Whole-branch review fixes:** 1 Critical and 9 Important findings, plus 1 Minor raised to Important. Each fix has a regression test in `anvilos-tests/engine/design-review-fixes.test.mjs` that failed first.
+- **Suite:** 336 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 

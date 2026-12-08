@@ -11,7 +11,7 @@ import { isTaskVerified } from './verification.mjs';
 import { autoAdvance, closePhases } from './phases.mjs';
 
 export const QUALITY_GATES = Object.keys(loadData('quality-gates').gates);
-const REVIEW_GATES = ['code-review', 'security'];
+const REVIEW_GATES = ['code-review', 'security', 'design-fidelity'];
 const TAGGED_GATES = ['accessibility', 'docs', 'operational'];
 const NEGATIVE_REVIEW = ['changes-requested', 'rejected'];
 
@@ -24,6 +24,7 @@ export function requiredQualityGates(state, knowledge, config) {
   if (c.layers.includes('frontend') && config?.quality?.requireAccessibilityReviewForUiChanges !== false) req.push('accessibility');
   if (c.size === 'large') req.push('docs');
   if (state.path === 'release-preparation' || c.size === 'large') req.push('operational');
+  if (state.design?.screens?.some(s => !s.retired)) req.push('design-fidelity');
   return req;
 }
 
@@ -99,7 +100,27 @@ function evaluateRaw(state, gate, ctx) {
     if (!independent.length) return { status: 'BLOCKED', reasons: [...reasons, 'independent review required'], basis };
     basis.push(...independent.map(e => e.id));
     const covered = new Set(independent.flatMap(e => e.relatesTo || []));
-    const uncovered = live.filter(t => t.kind === 'implementation' && !covered.has(t.id)).map(t => t.id);
+    // design-fidelity covers the tasks that build handed-off screens; the other review gates cover implementation tasks
+    const screenTasks = new Set((state.design?.screens || []).filter(s => !s.retired).flatMap(s => s.tasks || []));
+    const mustCover = gate === 'design-fidelity' ? live.filter(t => screenTasks.has(t.id)) : live.filter(t => t.kind === 'implementation');
+    let unlinked = 0;
+    if (gate === 'design-fidelity') {
+      // every handed-off screen must be built by a linked task, or nothing would prove its fidelity
+      for (const s of (state.design.screens || []).filter(x => !x.retired)) {
+        if (!(s.tasks || []).some(id => live.some(t => t.id === id))) { unlinked++; reasons.push(`${s.path} has no linked task (\`design link ${s.path.replace(/\.dc\.html$/i, '')} --tasks T-…\`)`); }
+      }
+      // a review made before the screen's design last changed (an accepted canvas change) no longer covers it
+      for (const t of mustCover) {
+        const changedAt = (state.design.screens || []).filter(s => (s.tasks || []).includes(t.id))
+          .flatMap(s => state.design.changes.filter(c => c.screen === s.path && c.status === 'accepted').map(c => c.acceptedAt || ''))
+          .sort().at(-1);
+        if (changedAt && covered.has(t.id) && !independent.some(e => (e.relatesTo || []).includes(t.id) && e.at >= changedAt)) {
+          covered.delete(t.id);
+          reasons.push(`${t.id}: canvas changed since its fidelity review (accepted ${changedAt}); re-review required`);
+        }
+      }
+    }
+    const uncovered = mustCover.filter(t => !covered.has(t.id)).map(t => t.id);
     const verdict = new Map();
     for (const e of independent) for (const key of (e.relatesTo?.length ? e.relatesTo : ['*'])) verdict.set(key, e);
     const negative = [...verdict.values()].filter(e => NEGATIVE_REVIEW.includes(e.result));
@@ -107,6 +128,7 @@ function evaluateRaw(state, gate, ctx) {
     const fv = findingsVerdict(state, gate);
     if (fv.status === 'FAILED') return { status: 'FAILED', reasons: [...reasons, ...fv.reasons], basis };
     if (uncovered.length) return { status: 'BLOCKED', reasons: [...reasons, `review does not cover: ${uncovered.join(', ')}`], basis };
+    if (unlinked) return { status: 'BLOCKED', reasons, basis };
     return { status: fv.status, reasons: [...reasons, ...fv.reasons], basis };
   }
   if (TAGGED_GATES.includes(gate)) {

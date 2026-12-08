@@ -38,6 +38,7 @@ export function addChangeRequest(state, input, ctx) {
     impact: input.impact ?? '', effort: input.effort ?? '', risk: input.risk ?? '',
     dependencies: input.dependencies ?? [], requirements: input.requirements ?? [], removes: input.removes ?? [],
     acceptanceUpdates: input.acceptanceUpdates ?? [],
+    designSnapshot: typeof input.designSnapshot === 'string' && /^\d{3}$/.test(input.designSnapshot) ? input.designSnapshot : null,
     status: 'proposed', approval: null, createdAt: ctx.now(),
   });
   return state;

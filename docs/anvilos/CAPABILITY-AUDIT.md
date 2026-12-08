@@ -28,8 +28,8 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 97 |
-| Commands | 20 |
+| Skills | 98 |
+| Commands | 21 |
 | Native workflows | 13 |
 | Playbooks | 23 |
 | Hooks | 3 |
@@ -137,6 +137,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-engineering:application-audit | Inventories screens, flows, data, APIs, permissions, implementation gaps, and risks. Use when auditing an exis | plugins/anvilos-engineering/skills/application-audit/SKILL.md |
 | anvilos-engineering:architecture-planning | Designs system boundaries, component responsibilities, trade-offs, and architecture decision records. Use when | plugins/anvilos-engineering/skills/architecture-planning/SKILL.md |
 | anvilos-engineering:backend-engineering | Implements backend routes, services, domain logic, persistence, and operational safeguards. Use for backend fe | plugins/anvilos-engineering/skills/backend-engineering/SKILL.md |
+| anvilos-engineering:claude-design-handoff | Hands off a Claude Design canvas (a claude.ai/artifact link to a design canvas with screens and a design syste | plugins/anvilos-engineering/skills/claude-design-handoff/SKILL.md |
 | anvilos-engineering:data-contract-engineering | Maintains typed contracts and validation at boundaries between services and clients. Use when schemas or paylo | plugins/anvilos-engineering/skills/data-contract-engineering/SKILL.md |
 | anvilos-engineering:database-engineering | Designs relational/document models, constraints, indexes, transactions, and data access patterns. Use for data | plugins/anvilos-engineering/skills/database-engineering/SKILL.md |
 | anvilos-engineering:design-system-engineering | Builds and governs tokens, primitives, components, themes, and usage conventions. Use when establishing, exten | plugins/anvilos-engineering/skills/design-system-engineering/SKILL.md |
@@ -214,6 +215,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-core:status | Show where the active Anvilos delivery stands and what capabilities are available. | plugins/anvilos-core/commands/status.md |
 | anvilos-domain-packs:domain | Route a product-domain engineering task. | plugins/anvilos-domain-packs/commands/domain.md |
 | anvilos-engineering:canvas | Plan a visual feature with an annotatable canvas. | plugins/anvilos-engineering/commands/canvas.md |
+| anvilos-engineering:design-handoff | Hand off a Claude Design canvas to code through a governed delivery, or check a handed-off canvas for changes. | plugins/anvilos-engineering/commands/design-handoff.md |
 | anvilos-engineering:requirements | Create or refine requirements and acceptance criteria. | plugins/anvilos-engineering/commands/requirements.md |
 | anvilos-engineering:wire | Connect screens, forms, APIs, and workflows end to end. | plugins/anvilos-engineering/commands/wire.md |
 | anvilos-integrations:integrate | Plan or implement an integration. | plugins/anvilos-integrations/commands/integrate.md |

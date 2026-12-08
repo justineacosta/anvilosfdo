@@ -65,6 +65,15 @@ export function validateDelivery(s) {
   for (const k of ['requirements', 'approvals', 'risks', 'evidence', 'artifacts', 'changeRequests', 'decisions']) {
     if (Array.isArray(s[k])) s[k].forEach((r, i) => { if (!isObj(r) || typeof r.id !== 'string') e.push(`${k}[${i}].id: must be a string`); });
   }
+  if (s.design !== undefined && s.design !== null) {
+    const d = s.design;
+    if (!isObj(d)) e.push('design: must be an object');
+    else {
+      if (!isObj(d.source) || typeof d.source.url !== 'string') e.push('design.source.url: must be a string');
+      if (!isObj(d.current) || typeof d.current.fingerprint !== 'string') e.push('design.current.fingerprint: must be a string');
+      for (const k of ['screens', 'checks', 'changes', 'snapshots', 'declined']) if (!Array.isArray(d[k])) e.push(`design.${k}: must be an array`);
+    }
+  }
   return e;
 }
 

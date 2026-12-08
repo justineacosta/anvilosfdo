@@ -24,7 +24,8 @@ description: >-
    - Decide with the user whether unowned changes belong to the delivery. Never discard them.
 5. **Never repeat** deployments, migrations, payments, external writes or destructive actions because their status is uncertain. Check the real system state first, and ask.
 6. Trust the repository over a record that contradicts it, and record the correction (task fail/block, change request, or a new evidence run).
-7. Continue with `delivery-orchestrator` from the reconciled phase. Run `checkpoint <label>` after re-establishing a verified state.
+7. **Claude Design canvas:** if `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" design status` shows a linked canvas, run the `anvilos-engineering:claude-design-handoff` skill's change check (fresh snapshot, then `design diff`) after reconciling. If the artifacts tools are unavailable, say the canvas check could not run.
+8. Continue with `delivery-orchestrator` from the reconciled phase. Run `checkpoint <label>` after re-establishing a verified state.
 
 ## Legacy (v0.1.0) workflows
 If only `.anvilos/state/workflows/<id>.json` exists, offer `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" delivery import-workflow <id> --type … --size …`. The original is never modified, and v1 approval markers are not imported: re-confirm those with the user.
