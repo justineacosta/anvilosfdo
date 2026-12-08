@@ -842,12 +842,12 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `data-contract-engineering` | Maintains typed, validated contracts for data crossing boundaries (API payloads, events, files, shared types between services and… |
 | `database-engineering` | Designs and changes data models and queries: entities, keys and constraints, indexes, transactions and isolation, and query performance,… |
 | `design-system-engineering` | Builds and governs the design system: semantic design tokens, theming (including dark mode), reusable components with clear APIs and… |
-| `documentation-handoff` | Produces useful architecture, operations, API, user, and delivery documentation. Use for substantial work requiring documentation or… |
+| `documentation-handoff` | Writes documentation for a named audience (users, developers, operators, the next maintainer) that matches what the code actually does:… |
 | `form-and-workflow-engineering` | Builds forms and multi-step workflows: field validation on client and server, error messaging, saving and resuming progress, permissions… |
 | `frontend-engineering` | Builds user interfaces: component structure, state and data loading, forms, loading/empty/error states, accessibility, responsiveness and… |
 | `fullstack-wiring` | Connects screens, forms, APIs, persistence and permissions end to end: traces each user action to its data and back, removes mocks and… |
 | `plan-canvas` | Plan Canvas: the visual planning and delivery-coordination layer. (A) shows or publishes the read-only delivery board rendered from the… |
-| `product-discovery` | Frames user problems, target segments, value hypotheses, scope, and outcome metrics. Use before committing to a new product or major… |
+| `product-discovery` | Frames a product problem before building: who has it, how they solve it today, what outcome would show success, the riskiest assumptions… |
 | `requirements-engineering` | Turns a request into testable requirements: actors, flows, rules, acceptance criteria, non-functional needs and explicit scope boundaries,… |
 
 **Agents (10)**
@@ -904,11 +904,11 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `cloud-devops` | Designs cloud environments, CI/CD, infrastructure configuration, containers, and deployment automation. Use for deployment and cloud… |
+| `cloud-devops` | Builds CI/CD pipelines, containers and infrastructure-as-code that are reproducible, least-privilege and reversible: validated locally… |
 | `database-migrations` | Plans and runs schema and data migrations safely: backward-compatible expand/contract steps, backfills, locking and duration risks,… |
 | `deployment-release` | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with… |
-| `environment-configuration` | Manages environment separation, configuration validation, and secret-handling practices. Use when changing runtime or deployment… |
-| `incident-response` | Coordinates incident triage, containment, recovery, communication, and post-incident learning. Use when production or critical services… |
+| `environment-configuration` | Keeps runtime configuration correct per environment: a documented, typed config schema validated at start-up, secrets referenced from a… |
+| `incident-response` | Runs an incident from detection to postmortem: set severity from user impact, keep a timestamped timeline, propose containment and… |
 | `maintenance-operations` | Keeps a running system healthy over time: dependency and runtime upgrades, certificate and secret expiry, data retention and cleanup,… |
 | `observability-operations` | Makes systems observable and operable: structured logs, metrics, traces, health checks, dashboards, service-level objectives and… |
 | `release-management` | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring, backups, runbook),… |
