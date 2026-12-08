@@ -25,7 +25,7 @@ Related commands:
 - `/anvilos-core:impact`
 - `/anvilos-core:improve`
 
-See [docs/anvilos/ORCHESTRATOR.md](docs/anvilos/ORCHESTRATOR.md).
+**New here? Start with the [usage guide](docs/anvilos/USAGE-GUIDE.md)**: setup, a verified walkthrough, and an example for every command, workflow and plugin. Architecture: [docs/anvilos/ORCHESTRATOR.md](docs/anvilos/ORCHESTRATOR.md).
 
 ## Included architecture
 
