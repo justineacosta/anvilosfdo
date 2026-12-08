@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.4.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.4.2.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.1.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.2.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -642,12 +642,12 @@ python plugins/anvilos-seo/scripts/jsonld_audit.py page.html      # JSON-LD extr
 python plugins/anvilos-seo/scripts/robots_audit.py robots.txt     # user-agent groups and directives
 python plugins/anvilos-seo/scripts/sitemap_audit.py sitemap.xml   # sitemap validation
 python plugins/anvilos-seo/scripts/hreflang_audit.py page.html    # hreflang omissions/duplicates
-python plugins/anvilos-seo/scripts/link_extract.py page.html      # links and anchors
-python plugins/anvilos-seo/scripts/gsc_csv_summary.py export.csv  # Search Console CSV summary
+python plugins/anvilos-seo/scripts/link_extract.py page.html --base https://example.com   # links and anchors (--base is required)
+python plugins/anvilos-seo/scripts/gsc_csv_summary.py export.csv --dimension query   # Search Console CSV summary (query or page)
 python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP preflight only, no fetch
 ```
 
-**Agents:** `seo-lead` (coordinator) and 11 category specialists.
+**Agents:** `seo-lead` (coordinator) and 11 category specialists. Since 0.4.2 each one names the exact scripts it runs and has Bash only for those local, read-only scripts.
 
 ### 8.7 anvilos-domain-packs: optional domain expertise
 

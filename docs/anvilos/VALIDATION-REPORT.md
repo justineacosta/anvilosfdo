@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0 and 0.4.1)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1 and 0.4.2)
 
 ## Inventory
 
@@ -117,6 +117,12 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - **Tests:** the skill-depth test now also checks full engine command forms, the `ENGINE` and wrapper forms in non-core skills, the pending-list cap, and that the authoring skills match the validator. Agent tests find reviewers by their read-only contract text. The registry's contract list has 14 sections and the validator uses it.
 - **Whole-branch review (independent reviewer, Opus):** no Critical findings. 5 Important findings and 5 Minors raised to Important were fixed, each with a regression test that failed first (`anvilos-tests/review-fixes-0.4.1.test.mjs`, 8 tests, plus changes to the depth and agent tests): `registry route` examples now use real intents; the fallbacks submit a task before completing it (the test also caught the same gap in systematic-debugging and testing-qa wording); the multi-tenant example sets the tenant per transaction and rules out table-owner and `BYPASSRLS` roles; the depth checks now cover every skill except 8 frozen hand-written ones; hosted Vercel and Supabase changes need `external-write` or `credential-change` approval; parallel and worktree skills describe the engine accurately; executing-plans uses the full sensitive-operation list; consent follows law or project policy; plugin-authoring names the core dependency; reviewer agents are found by name or text, and their Bash must be read-only. The other 8 Minors are deferred.
 - **Suite:** 380 Node tests and 10 Python tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
+
+## 0.4.2 additions
+
+- **Skills and agents:** the last 21 SEO skills rewritten; `PENDING` is empty and `PENDING_CAP` is 0. The 12 SEO agents deepened to match, all with Bash limited to the local, read-only SEO scripts.
+- **Tests:** SEO script usage checked against the scripts; full engine command forms checked in every skill, agent and command, including fenced code blocks; SEO agents' scripts and tools must agree (`anvilos-tests/review-fixes-0.4.2.test.mjs`).
+- **Suite:** 388 Node tests and 10 Python tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 

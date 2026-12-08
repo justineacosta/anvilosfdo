@@ -8,17 +8,17 @@ import { START, END } from '../plugins/anvilos-core/engine/lib/markers.mjs';
 
 const read = (rel) => readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 
-test('all plugin manifests and marketplace at 0.4.1 with author Justine Acosta', () => {
+test('all plugin manifests and marketplace at 0.4.2 with author Justine Acosta', () => {
   for (const p of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
     const m = JSON.parse(read(`plugins/${p}/.claude-plugin/plugin.json`));
-    assert.equal(m.version, '0.4.1', p);
+    assert.equal(m.version, '0.4.2', p);
     assert.equal(m.author.name, 'Justine Acosta', p);
   }
   const market = JSON.parse(read('.claude-plugin/marketplace.json'));
-  assert.equal(market.metadata.version, '0.4.1');
+  assert.equal(market.metadata.version, '0.4.2');
   assert.equal(market.owner.name, 'Justine Acosta');
-  assert.equal(JSON.parse(read('package.json')).version, '0.4.1');
-  assert.equal(JSON.parse(read('ANVILOS-PACKAGE-REFERENCE.json')).version, '0.4.1');
+  assert.equal(JSON.parse(read('package.json')).version, '0.4.2');
+  assert.equal(JSON.parse(read('ANVILOS-PACKAGE-REFERENCE.json')).version, '0.4.2');
 });
 
 test('CAPABILITY-AUDIT generated block matches current registry render', () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — Deeper SEO skills and agents; the deepening project is complete
+- **21 SEO skills rewritten** to the 9-section standard in four groups: technical (technical, sitemap, images, international, schema, page), content (content, content-brief, keyword-research, topic-clusters, sxo, programmatic), market and data (analytics, drift, backlinks, competitor, local, ecommerce), and audit and AI answers (audit, geo, agentic-readiness). Each names the local scripts it can use with their real arguments, and keeps the no-crawling, no-invented-metrics rules. No skill uses the template skeleton any more; `PENDING` is empty.
+- **12 SEO agents deepened:** each Method names the exact script commands; all have Bash limited to the local, read-only SEO scripts (5 agents gained it), and report script runs in `checksRun`.
+- **Stricter tests:** SEO script usages must match the scripts (`link_extract.py` needs `--base`; `--dimension` is `query` or `page`); full engine command forms are checked in every skill, agent and command, including fenced code blocks; the `anvilos <group>` wrapper check covers every engine group; SEO agents' scripts and tools must agree.
+- **Fixes:** full command forms in the release-manager agent, the release command, the delivery-orchestrator, anvilos and claude-design-handoff skills; workflow-authoring (WORKFLOW-CATALOG is edited by hand; resumability comes from the delivery record), ai-automation (calibrate the confidence threshold), skill-authoring (repo form of `registry audit`), incident-response (approval class per action), tool-discovery (the user asked for the PR); the usage guide's `link_extract.py` example now passes `--base`.
+
 ## 0.4.1 — Deeper skills, batch 2
 - **37 more skills rewritten** from the shared template:
   - quality (4): performance-engineering, privacy-data-governance, reliability-review, test-automation-engineering;

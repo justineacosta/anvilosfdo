@@ -1,7 +1,7 @@
 {
   "name": "anvilos-core",
   "displayName": "Anvilos Core",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Core orchestration, disciplined development methodology, resumable workflow state, skill authoring, and plugin governance.",
   "author": {
     "name": "Justine Acosta"
