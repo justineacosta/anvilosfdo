@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.1 — Deeper skills, batch 2
+- **37 more skills rewritten** from the shared template:
+  - quality (4): performance-engineering, privacy-data-governance, reliability-review, test-automation-engineering;
+  - operations (3) and engineering (2): cloud-devops, environment-configuration, incident-response, documentation-handoff, product-discovery;
+  - integrations (7): browser-automation, github-integration, integration-testing, supabase-integration, tool-discovery, vercel-integration, webhook-engineering;
+  - core (7): agent-authoring, minimal-complete-change, parallel-agent-work, plugin-authoring, skill-authoring, using-anvilos, workflow-authoring, plus 4 concise fallbacks (executing-plans, subagent-driven-development, finishing-a-development-branch, worktree-management);
+  - domain packs (10): all of them, consistent with the matching domain-pack agents.
+  Only the 21 SEO specialist skills remain, scheduled for 0.4.2.
+- **Engine commands written in full** in the batch-1 skills: `approve --op … --statement`, `cr approve <CR-id>`, and `contract answer q09 --status answered --report reports/q09-recovery.md`.
+- **Stricter tests:**
+  - `PENDING_CAP` stops the pending-skill list from growing back;
+  - non-core skills can't use the `ENGINE` placeholder or the `anvilos <group>` wrapper form either;
+  - rewritten skills must write engine commands in full;
+  - the authoring skills must name what the validator requires (the 14 agent sections, the 9 skill sections, the plugin manifest files, `export const meta`);
+  - reviewers are found by their read-only contract text, and any Bash they have must be limited to read-only checks;
+  - one 14-section agent contract list in the registry, used by the validator and the capability audit; the validator's empty pending list is gone.
+- **Fixed after the independent review:** `registry route` examples use real intents; fallbacks and testing-qa say to `task submit` before `task complete`; the multi-tenant guidance sets the tenant per transaction (`SET LOCAL`) and rules out table-owner and `BYPASSRLS` roles; hosted Vercel and Supabase changes need explicit `external-write` or `credential-change` approval; the depth checks cover every skill except 8 frozen hand-written ones, so new skills are checked by default; consent follows law or project policy; plugin-authoring names `"dependencies": ["anvilos-core"]`.
+
 ## 0.4.0 — Deeper skills and full agent contracts
 - **32 routed skills rewritten** from the shared template to a working method. Each non-fallback skill has Purpose, When to use, Method, Decision rules, Checklist, Anti-patterns, Verification and evidence, a worked Example and Handoffs:
   - quality (8): security-engineering, testing-qa, accessibility-audit, regression-analysis, threat-modeling, dependency-supply-chain, release-quality-gates, code-review;

@@ -18,7 +18,7 @@ Move a release into an environment without surprises: verified before, watched d
 - Not for deciding whether a release is ready: use `anvilos-quality:release-quality-gates` and `anvilos-operations:release-management`.
 
 ## Method
-1. **Confirm the gates:** readiness computed and release approved; for production, a separate operation approval for this exact target (`approve --op deploy --target production`). Without it, stop and ask.
+1. **Confirm the gates:** readiness computed and release approved; for production, a separate operation approval for this exact target (`approve --op deploy --target production --statement "<user's words>"`). Without it, stop and ask.
 2. **Pre-deploy checks:** the artifact being deployed is the one that was tested (same commit or build); configuration and secrets exist in the target; migrations are planned and compatible with both old and new code.
 3. **Deploy to a lower environment first** (staging) and run smoke tests there.
 4. **Roll out progressively** where the platform supports it (canary, percentage rollout or blue/green); otherwise deploy at a low-traffic time with someone watching.

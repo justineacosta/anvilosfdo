@@ -1,7 +1,7 @@
 {
   "name": "anvilos-operations",
   "displayName": "Anvilos Operations",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Release engineering, deployment, cloud operations, observability, incident response, migrations, and maintenance.",
   "author": {
     "name": "Justine Acosta"

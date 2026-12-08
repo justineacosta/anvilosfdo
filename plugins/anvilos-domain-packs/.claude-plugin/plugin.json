@@ -1,7 +1,7 @@
 {
   "name": "anvilos-domain-packs",
   "displayName": "Anvilos Domain Packs",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Optional product-domain engineering for e-commerce, CRM/CMS, AI agents, mobile, data, growth, and game development.",
   "author": {
     "name": "Justine Acosta"

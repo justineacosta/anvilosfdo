@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.4.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.4.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.0.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.1.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -795,26 +795,26 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `agent-authoring` | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or revising a subagent. |
+| `agent-authoring` | Writes or revises an Anvilos specialist agent: a bounded role, the 14-section contract the validator enforces, least-privilege tools that… |
 | `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
 | `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
 | `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
 | `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |
 | `delivery-orchestrator` | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question Delivery… |
 | `delivery-retrospective` | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use, scope… |
-| `executing-plans` | Executes approved plans in bounded, verifiable increments. Use to carry out an approved implementation plan. |
-| `finishing-a-development-branch` | Verifies, summarizes, and prepares completed work for integration or handoff. Use when implementation is complete and the branch needs a… |
-| `minimal-complete-change` | Chooses the smallest complete, maintainable change and records justified shortcuts explicitly. Use throughout implementation to prevent… |
-| `parallel-agent-work` | Coordinates concurrent agents safely using dependency graphs and file ownership. Use when multiple independent tasks can proceed… |
-| `plugin-authoring` | Builds valid, modular Claude Code plugins and marketplace entries. Use when creating or revising a plugin or marketplace. |
-| `skill-authoring` | Creates, tests, documents, and maintains reliable Claude Code skills. Use when creating or revising a skill. |
-| `subagent-driven-development` | Delegates independent, well-scoped implementation tasks with explicit review and integration. Use for larger plans with independent work… |
+| `executing-plans` | Carries out an approved implementation plan task by task in this session: read each task in full, work test-first, run every verification… |
+| `finishing-a-development-branch` | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the user the choices (merge… |
+| `minimal-complete-change` | Chooses the smallest change that fully solves the problem (tested, documented and safe) without speculative abstractions, and records any… |
+| `parallel-agent-work` | Runs several agents at once without collisions: tasks with explicit dependencies and non-overlapping owned paths, batches taken from the… |
+| `plugin-authoring` | Builds or changes an Anvilos plugin and its marketplace entry: the .claude-plugin/plugin.json manifest, folder layout for skills, agents,… |
+| `skill-authoring` | Writes or revises an Anvilos skill: frontmatter whose description says what it does and when to use it, the 9-section standard (or the… |
+| `subagent-driven-development` | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an independent reviewer check… |
 | `systematic-debugging` | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause with a… |
 | `test-driven-development` | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason, write the minimal… |
-| `using-anvilos` | Explains how Anvilos components are discovered, selected, combined, and handed off. Use at session start when the repository is configured… |
-| `workflow-authoring` | Designs resumable playbooks and native dynamic workflow modules with safe fallbacks. Use when creating or modifying a Anvilos workflow. |
+| `using-anvilos` | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate phases, the core engine… |
+| `workflow-authoring` | Designs Anvilos workflows in both forms: portable Markdown playbooks (docs/anvilos/workflows) any session can follow, and native dynamic… |
 | `workflow-resume` | Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual repository, then continuing… |
-| `worktree-management` | Creates and manages isolated Git worktrees for parallel or risky development. Use when isolation materially reduces collisions or protects… |
+| `worktree-management` | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored location, one branch per worktree,… |
 | `writing-plans` | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, exact tests and verification… |
 
 **Agents (6)**
@@ -842,12 +842,12 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `data-contract-engineering` | Maintains typed, validated contracts for data crossing boundaries (API payloads, events, files, shared types between services and… |
 | `database-engineering` | Designs and changes data models and queries: entities, keys and constraints, indexes, transactions and isolation, and query performance,… |
 | `design-system-engineering` | Builds and governs the design system: semantic design tokens, theming (including dark mode), reusable components with clear APIs and… |
-| `documentation-handoff` | Produces useful architecture, operations, API, user, and delivery documentation. Use for substantial work requiring documentation or… |
+| `documentation-handoff` | Writes documentation for a named audience (users, developers, operators, the next maintainer) that matches what the code actually does:… |
 | `form-and-workflow-engineering` | Builds forms and multi-step workflows: field validation on client and server, error messaging, saving and resuming progress, permissions… |
 | `frontend-engineering` | Builds user interfaces: component structure, state and data loading, forms, loading/empty/error states, accessibility, responsiveness and… |
 | `fullstack-wiring` | Connects screens, forms, APIs, persistence and permissions end to end: traces each user action to its data and back, removes mocks and… |
 | `plan-canvas` | Plan Canvas: the visual planning and delivery-coordination layer. (A) shows or publishes the read-only delivery board rendered from the… |
-| `product-discovery` | Frames user problems, target segments, value hypotheses, scope, and outcome metrics. Use before committing to a new product or major… |
+| `product-discovery` | Frames a product problem before building: who has it, how they solve it today, what outcome would show success, the riskiest assumptions… |
 | `requirements-engineering` | Turns a request into testable requirements: actors, flows, rules, acceptance criteria, non-functional needs and explicit scope boundaries,… |
 
 **Agents (10)**
@@ -874,13 +874,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `accessibility-audit` | Audits and fixes accessibility against WCAG 2.2 AA: semantics, keyboard and focus, contrast, forms, motion and responsive use, combining… |
 | `code-review` | Independent review of a change against its task and requirements: correctness, regressions, security, data integrity and maintainability,… |
 | `dependency-supply-chain` | Reviews third-party dependencies and build inputs: known vulnerabilities, licences, pinning and lockfiles, provenance and update risk. Use… |
-| `performance-engineering` | Profiles and improves rendering, APIs, data access, resource use, and Core Web Vitals. Use when performance is a requirement or evidence… |
-| `privacy-data-governance` | Reviews personal-data flows, minimization, retention, access, consent, and deletion obligations. Use when handling personal, customer,… |
+| `performance-engineering` | Measures before it optimises: sets a budget, takes a reproducible baseline, profiles to find the real bottleneck (rendering, API latency,… |
+| `privacy-data-governance` | Maps the personal data a change collects, stores, logs or shares, then checks purpose, minimisation, consent where required, access,… |
 | `regression-analysis` | Works out what a change could break beyond its own task (callers, shared modules, data, contracts, configuration) and which tests prove it… |
 | `release-quality-gates` | Decides whether a delivery is ready to release using the Anvilos quality gates and computed readiness: what each gate needs, what blocks… |
-| `reliability-review` | Examines failure modes, timeouts, retries, idempotency, resilience, and recovery. Use for systems with important availability or data… |
+| `reliability-review` | Reviews how a system behaves when things fail: dependencies, timeouts, retries, idempotency, overload, partial failure, data integrity and… |
 | `security-engineering` | Reviews and hardens application security: authentication, authorization, input handling, secrets, session and data exposure, with findings… |
-| `test-automation-engineering` | Creates stable, maintainable automation suites and reliable test environments. Use when building or repairing automated test infrastructure. |
+| `test-automation-engineering` | Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data and environments, end-to-end… |
 | `testing-qa` | Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and records real test runs as… |
 | `threat-modeling` | Models how a system or feature could be attacked before or during design: assets, trust boundaries, data flows, STRIDE threats and abuse… |
 
@@ -904,11 +904,11 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `cloud-devops` | Designs cloud environments, CI/CD, infrastructure configuration, containers, and deployment automation. Use for deployment and cloud… |
+| `cloud-devops` | Builds CI/CD pipelines, containers and infrastructure-as-code that are reproducible, least-privilege and reversible: validated locally… |
 | `database-migrations` | Plans and runs schema and data migrations safely: backward-compatible expand/contract steps, backfills, locking and duration risks,… |
 | `deployment-release` | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with… |
-| `environment-configuration` | Manages environment separation, configuration validation, and secret-handling practices. Use when changing runtime or deployment… |
-| `incident-response` | Coordinates incident triage, containment, recovery, communication, and post-incident learning. Use when production or critical services… |
+| `environment-configuration` | Keeps runtime configuration correct per environment: a documented, typed config schema validated at start-up, secrets referenced from a… |
+| `incident-response` | Runs an incident from detection to postmortem: set severity from user impact, keep a timestamped timeline, propose containment and… |
 | `maintenance-operations` | Keeps a running system healthy over time: dependency and runtime upgrades, certificate and secret expiry, data retention and cleanup,… |
 | `observability-operations` | Makes systems observable and operable: structured logs, metrics, traces, health checks, dashboards, service-level objectives and… |
 | `release-management` | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring, backups, runbook),… |
@@ -930,16 +930,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `browser-automation` | Uses browser automation for deterministic user journeys, screenshots, and UI validation. Use when browser-based verification or automation… |
+| `browser-automation` | Automates a real browser against the user's own app on a local or approved test environment: stable end-to-end journeys with role-based… |
 | `external-service-integration` | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development, official SDKs,… |
-| `github-integration` | Connects GitHub repositories, branches, pull requests, checks, and issue workflows. Use for GitHub automation and repository integration. |
+| `github-integration` | Builds GitHub automation safely: Actions workflows with least-privilege permissions and SHA-pinned actions, GitHub Apps or tokens with… |
 | `integration-engineering` | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with idempotency,… |
-| `integration-testing` | Validates provider contracts, sandbox behavior, failure cases, and integration boundaries. Use to test external and internal integrations. |
+| `integration-testing` | Tests the boundaries between the app and its databases, queues and providers: real local dependencies where cheap, recorded or… |
 | `mcp-integration` | Integrates Model Context Protocol (MCP) servers safely: discovering what is configured, choosing servers and scopes, least-privilege… |
-| `supabase-integration` | Integrates Supabase database, Auth, Storage, Edge Functions, and security policies. Use for Supabase-backed applications. |
-| `tool-discovery` | Discovers available CLI, MCP, connector, and plugin capabilities before selecting a tool. Use when an integration capability is needed or… |
-| `vercel-integration` | Integrates Vercel deployments, projects, environments, and deployment verification. Use for Vercel-based delivery and operations. |
-| `webhook-engineering` | Designs authenticated, replay-safe, idempotent webhook producers and consumers. Use when implementing webhook workflows. |
+| `supabase-integration` | Builds Supabase-backed apps safely: schema changes as migrations, row-level security enabled with tested policies on every exposed table,… |
+| `tool-discovery` | Finds out which CLIs, MCP servers, connectors, plugins and credentials are actually available in this session before choosing how to do a… |
+| `vercel-integration` | Sets up Vercel projects safely: environment variables scoped to development, preview and production, no secrets in client-exposed… |
+| `webhook-engineering` | Designs webhook producers and consumers that are authenticated, replay-safe and idempotent: signature verification over the raw body,… |
 
 **Agents (6)**
 
@@ -1004,16 +1004,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `ai-agent-engineering` | Designs tool-using agents with bounded autonomy, state, permissions, evaluations, and human oversight. Use when building AI agents or… |
-| `ai-automation-engineering` | Builds reliable AI-powered workflow automation with triggers, approvals, retries, observability, and fallbacks. Use for business workflow… |
-| `crm-cms-engineering` | Builds CRM and CMS modules including customer records, pipelines, content lifecycle, permissions, and auditability. Use for CRM, CMS,… |
-| `data-engineering-analytics` | Designs ingestion, transformation, analytics models, data quality checks, and reporting pipelines. Use for analytics, ETL/ELT, and data… |
-| `ecommerce-engineering` | Designs and implements e-commerce catalog, cart, checkout, orders, payments, fulfillment, and seller workflows. Use for e-commerce product… |
-| `game-development` | Plans and implements game systems, gameplay loops, input, state, assets, performance, and build pipelines. Use for game development tasks. |
-| `growth-marketing-engineering` | Builds measurable acquisition, conversion, lifecycle, attribution, and experimentation systems. Use for marketing technology and growth… |
-| `mobile-engineering` | Implements mobile application architecture, navigation, state, offline behavior, notifications, and platform integration. Use for… |
-| `multi-tenant-saas-engineering` | Designs tenant isolation, organization management, subscriptions, entitlements, and SaaS administration. Use for multi-tenant SaaS… |
-| `product-management` | Connects strategy, roadmap, prioritization, user feedback, outcomes, and delivery decisions. Use for product planning and product… |
+| `ai-agent-engineering` | Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action class, human approval for side… |
+| `ai-automation-engineering` | Builds business workflow automations that include an AI step: explicit triggers, structured and validated model output, confidence… |
+| `crm-cms-engineering` | Builds CRM and CMS features: customer records and pipelines, content models with draft, review and publish states, role-based permissions,… |
+| `data-engineering-analytics` | Builds data pipelines and analytics: ingestion with clear contracts, idempotent and re-runnable loads, layered transformations, tested… |
+| `ecommerce-engineering` | Builds commerce flows correctly: catalogue and pricing, cart, checkout, payments through hosted provider fields, server-side money, tax… |
+| `game-development` | Builds original games and game systems: a core loop worth playing, deterministic simulation separate from rendering, input handling, state… |
+| `growth-marketing-engineering` | Builds measurable growth systems: a documented tracking plan with typed events, consent-aware analytics, experiments with stable… |
+| `mobile-engineering` | Builds native or cross-platform mobile apps that work in real conditions: offline and slow networks, background and resume, just-in-time… |
+| `multi-tenant-saas-engineering` | Builds multi-tenant SaaS: an isolation model chosen deliberately, tenant scoping enforced by construction and proven by cross-tenant… |
+| `product-management` | Connects strategy to delivery: outcome-based goals, a roadmap of problems rather than features, prioritisation with stated criteria,… |
 
 **Agents (8)**
 

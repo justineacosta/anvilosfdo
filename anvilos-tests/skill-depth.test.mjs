@@ -102,43 +102,6 @@ export const REWRITE_SCOPE = new Set([
 
 /** Skills not rewritten yet. Each batch removes its skills; this list may only shrink. */
 export const PENDING = new Set([
-  'anvilos-domain-packs:ai-agent-engineering',
-  'anvilos-domain-packs:ai-automation-engineering',
-  'anvilos-domain-packs:crm-cms-engineering',
-  'anvilos-domain-packs:data-engineering-analytics',
-  'anvilos-domain-packs:ecommerce-engineering',
-  'anvilos-domain-packs:game-development',
-  'anvilos-domain-packs:growth-marketing-engineering',
-  'anvilos-domain-packs:mobile-engineering',
-  'anvilos-domain-packs:multi-tenant-saas-engineering',
-  'anvilos-domain-packs:product-management',
-  'anvilos-core:agent-authoring',
-  'anvilos-core:executing-plans',
-  'anvilos-core:finishing-a-development-branch',
-  'anvilos-core:minimal-complete-change',
-  'anvilos-core:parallel-agent-work',
-  'anvilos-core:plugin-authoring',
-  'anvilos-core:skill-authoring',
-  'anvilos-core:subagent-driven-development',
-  'anvilos-core:using-anvilos',
-  'anvilos-core:workflow-authoring',
-  'anvilos-core:worktree-management',
-  'anvilos-engineering:documentation-handoff',
-  'anvilos-engineering:product-discovery',
-  'anvilos-integrations:browser-automation',
-  'anvilos-integrations:github-integration',
-  'anvilos-integrations:integration-testing',
-  'anvilos-integrations:supabase-integration',
-  'anvilos-integrations:tool-discovery',
-  'anvilos-integrations:vercel-integration',
-  'anvilos-integrations:webhook-engineering',
-  'anvilos-operations:cloud-devops',
-  'anvilos-operations:environment-configuration',
-  'anvilos-operations:incident-response',
-  'anvilos-quality:performance-engineering',
-  'anvilos-quality:privacy-data-governance',
-  'anvilos-quality:reliability-review',
-  'anvilos-quality:test-automation-engineering',
   'anvilos-seo:seo-agentic-readiness',
   'anvilos-seo:seo-analytics',
   'anvilos-seo:seo-audit',
@@ -161,6 +124,9 @@ export const PENDING = new Set([
   'anvilos-seo:seo-technical',
   'anvilos-seo:seo-topic-clusters',
 ]);
+
+/** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites. Raising it is a visible change that review must catch. */
+export const PENDING_CAP = 21;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
@@ -196,7 +162,17 @@ function capabilities() {
   return names;
 }
 const SKILLS = allSkills();
-const rewritten = SKILLS.filter(s => REWRITE_SCOPE.has(s.id) && !PENDING.has(s.id));
+// Every skill is held to the standard except these hand-written ones, which keep their own structure. New skills are covered by default.
+export const EXEMPT = new Set([
+  'anvilos-core:anvilos', 'anvilos-core:anvilos-status', 'anvilos-core:change-impact-analysis', 'anvilos-core:delivery-orchestrator',
+  'anvilos-core:delivery-retrospective', 'anvilos-core:workflow-resume', 'anvilos-engineering:claude-design-handoff', 'anvilos-engineering:plan-canvas',
+]);
+const rewritten = SKILLS.filter(s => !EXEMPT.has(s.id) && !PENDING.has(s.id));
+
+test('EXEMPT is frozen at the 8 hand-written skills and holds no rewrite-scope skill', () => {
+  assert.equal(EXEMPT.size, 8);
+  for (const id of EXEMPT) assert.ok(!REWRITE_SCOPE.has(id), id);
+});
 const inOrder = (text, sections) => {
   let last = -1;
   for (const s of sections) {
@@ -234,8 +210,26 @@ test('rewritten fallback skills have the fallback sections in order', () => {
   }
 });
 
-test('no non-core skill references engine/cli.mjs', () => {
-  for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) assert.ok(!s.text.includes('engine/cli.mjs'), s.id);
+test('PENDING never exceeds PENDING_CAP', () => {
+  assert.ok(PENDING.size <= PENDING_CAP, `PENDING has ${PENDING.size} skills; the cap is ${PENDING_CAP}`);
+});
+
+const ENGINE_GROUPS = 'task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project';
+test('no non-core skill calls the engine directly (cli path, ENGINE placeholder or anvilos wrapper)', () => {
+  const wrapper = new RegExp('`anvilos (' + ENGINE_GROUPS + ') ');
+  for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) {
+    assert.ok(!s.text.includes('engine/cli.mjs'), `${s.id}: engine/cli.mjs`);
+    assert.ok(!/\bENGINE /.test(s.text), `${s.id}: ENGINE placeholder`);
+    assert.ok(!wrapper.test(s.text), `${s.id}: anvilos wrapper form`);
+  }
+});
+
+test('engine commands are written in full in rewritten skills', () => {
+  for (const s of rewritten) {
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bapprove --op [^`\n]*`/g)) assert.match(span, /--statement/, `${s.id}: ${span}`);
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bcr approve[^`\n]*`/g)) assert.match(span, /cr approve <?CR-/, `${s.id}: ${span}`);
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bcontract answer [^`\n]*`/g)) assert.match(span, /--status/, `${s.id}: ${span}`);
+  }
 });
 
 test('references links resolve', () => {
@@ -249,4 +243,17 @@ test('handoffs name real capabilities', () => {
   for (const s of rewritten) {
     for (const [, ref] of s.text.matchAll(/`(anvilos-[a-z-]+:[a-z0-9-]+)`/g)) assert.ok(caps.has(ref), `${s.id} names ${ref}, which doesn't exist`);
   }
+});
+
+test('authoring skills match what the validator requires', async () => {
+  const { AGENT_CONTRACT_SECTIONS } = await import('../plugins/anvilos-core/engine/lib/registry.mjs');
+  const text = (name) => SKILLS.find(s => s.id === `anvilos-core:${name}`).text;
+  const agent = text('agent-authoring');
+  for (const s of AGENT_CONTRACT_SECTIONS) assert.ok(agent.includes(`\`## ${s}\``), `agent-authoring must name \`## ${s}\``);
+  const skill = text('skill-authoring');
+  for (const s of SECTIONS) assert.ok(skill.includes(`\`## ${s}\``), `skill-authoring must name \`## ${s}\``);
+  for (const f of ['`name`', '`description`']) assert.ok(skill.includes(f), `skill-authoring must name frontmatter ${f}`);
+  const plugin = text('plugin-authoring');
+  for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'claude plugin validate']) assert.ok(plugin.includes(f), `plugin-authoring must name ${f}`);
+  assert.ok(text('workflow-authoring').includes('export const meta'), 'workflow-authoring must name export const meta');
 });

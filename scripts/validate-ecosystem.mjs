@@ -2,11 +2,9 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AGENT_CONTRACT_SECTIONS } from '../plugins/anvilos-core/engine/lib/registry.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
-const CONTRACT_SECTIONS=['Role','Responsibilities','Scope boundaries','Inputs','Outputs','Skills','Tools','Permissions','Dependencies','Quality expectations','Handoff','Completion criteria','Method','Required report'];
-// Agents whose full contract is still being written (deepen-skills project). This list may only shrink.
-const AGENTS_PENDING=new Set([]);
 const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
 const marketPath=path.join(root,'.claude-plugin','marketplace.json');
 const market=readJson(marketPath);
@@ -37,10 +35,8 @@ for (const entry of market?.plugins||[]) {
 }
 function* walk(dir){ for(const entry of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);if(entry.isDirectory())yield*walk(p);else yield p;} }
 function checkAgentContract(file, plugin){
-  const name=path.basename(file,'.md');
-  if(AGENTS_PENDING.has(`${plugin}:${name}`)) return;
   const text=readFileSync(file,'utf8');
-  const missing=CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}[ \\t]*$`,'m').test(text));
+  const missing=AGENT_CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}[ \\t]*$`,'m').test(text));
   if(missing.length) errors.push(`${path.relative(root,file)}: agent is missing contract sections: ${missing.join(', ')}`);
 }
 function checkEngineRefs(file, plugin){

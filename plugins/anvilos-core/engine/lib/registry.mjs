@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { EngineError } from './errors.mjs';
 import { loadData } from './data.mjs';
 
-export const AGENT_CONTRACT_SECTIONS = ['Role', 'Responsibilities', 'Scope boundaries', 'Inputs', 'Outputs', 'Skills', 'Tools', 'Permissions', 'Dependencies', 'Quality expectations', 'Handoff', 'Completion criteria'];
+export const AGENT_CONTRACT_SECTIONS = ['Role', 'Responsibilities', 'Scope boundaries', 'Inputs', 'Outputs', 'Skills', 'Tools', 'Permissions', 'Dependencies', 'Quality expectations', 'Handoff', 'Completion criteria', 'Method', 'Required report'];
 const ENGINE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_DIRS = 20000;
 
@@ -214,7 +214,7 @@ export function renderAudit(registry) {
     lines.push('', `## ${KIND_TITLES[k]}`, '');
     if (k === 'agent') {
       lines.push('| Agent | Tools | Model | Contract | Location |', '|---|---|---|---|---|');
-      for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell(e.tools.join(', '))} | ${cell(e.model)} | ${e.contractComplete ? 'complete' : `missing ${e.missingSections.length}/12`} | ${cell(e.location)} |`);
+      for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell(e.tools.join(', '))} | ${cell(e.model)} | ${e.contractComplete ? 'complete' : `missing ${e.missingSections.length}/${AGENT_CONTRACT_SECTIONS.length}`} | ${cell(e.location)} |`);
     } else {
       lines.push('| Name | Description | Location |', '|---|---|---|');
       for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell((e.description || '').slice(0, 110))} | ${cell(e.location)} |`);
