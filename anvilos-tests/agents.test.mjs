@@ -48,3 +48,28 @@ test('routed agents state the hard rules and reference only existing skills', ()
   }
   assert.equal(AGENT_CONTRACT_SECTIONS.length, 12);
 });
+
+function allAgents() {
+  const reg = scanCapabilities({ marketplaceRoot: REPO_ROOT, pluginsHome: home, projectDir: null });
+  return { reg, agents: reg.entries.filter((e) => e.kind === 'agent' && e.source === 'bundled' && e.plugin.startsWith('anvilos-')) };
+}
+
+test('agent skills exist: every skill an agent lists resolves in the registry', () => {
+  const { reg, agents } = allAgents();
+  assert.ok(agents.length >= 57, `found ${agents.length} agents`);
+  for (const e of agents) {
+    const [plugin, name] = e.qualifiedName.split(':');
+    const body = parseFrontmatter(readFileSync(path.join(REPO_ROOT, 'plugins', plugin, 'agents', `${name}.md`), 'utf8')).body;
+    const skills = (body.split('## Skills')[1] || '').split('\n## ')[0];
+    const refs = [...skills.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)].map((m) => m[1]);
+    assert.ok(refs.length > 0, `${e.qualifiedName} lists no skills`);
+    for (const r of refs) assert.ok(findCapability(reg, r, 'skill'), `${e.qualifiedName} references missing skill ${r}`);
+  }
+});
+
+test('reviewers are read-only: reviewer, auditor and threat-modeler agents have no Write or Edit', () => {
+  const { agents } = allAgents();
+  const reviewers = agents.filter((e) => /(-reviewer|-auditor|threat-modeler)$/.test(e.qualifiedName));
+  assert.ok(reviewers.length >= 12, `found ${reviewers.length} reviewers`);
+  for (const e of reviewers) assert.ok(!e.tools.includes('Write') && !e.tools.includes('Edit'), `${e.qualifiedName} must be read-only: ${e.tools}`);
+});

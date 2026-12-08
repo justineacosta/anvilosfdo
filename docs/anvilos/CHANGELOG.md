@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — Deeper skills and full agent contracts
+- **32 routed skills rewritten** from the shared template to a working method. Each non-fallback skill has Purpose, When to use, Method, Decision rules, Checklist, Anti-patterns, Verification and evidence, a worked Example and Handoffs:
+  - quality (8): security-engineering, testing-qa, accessibility-audit, regression-analysis, threat-modeling, dependency-supply-chain, release-quality-gates, code-review;
+  - engineering (11): requirements-engineering, architecture-planning, api-contract-design, database-engineering, backend-engineering, frontend-engineering, design-system-engineering, fullstack-wiring, form-and-workflow-engineering, data-contract-engineering, application-audit;
+  - operations (5), integrations (3) and the `seo` hub;
+  - core (4) as concise fallbacks: brainstorming, writing-plans, systematic-debugging, test-driven-development. An installed equivalent (for example superpowers) is still preferred.
+- **All 57 agents have full contracts.** The 41 agents that still had the v0.1.0 boilerplate now have Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Their existing tool lists were kept: reviewers and auditors are read-only.
+- **Enforced by tests:**
+  - the validator now requires the contract on every agent (no pending list);
+  - `anvilos-tests/skill-depth.test.mjs` checks the section order, the plugin boundary (non-core skills never call the engine directly), `references/` links and handoff names. Its `PENDING` list holds the 58 skills scheduled for 0.4.1 and 0.4.2, and can only shrink;
+  - new agent tests: every skill an agent lists exists, and reviewers, auditors and the threat modeller have no Write or Edit.
 - **CI on every pull request and push to main** (`.github/workflows/ci.yml`):
   - `npm run validate`, `npm test` (with Python) and `npm run evals` on Linux with Node 20 and 24;
   - native `claude plugin validate` for all 7 plugins;

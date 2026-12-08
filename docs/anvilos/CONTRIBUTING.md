@@ -4,7 +4,7 @@
 2. Open a focused issue or describe the intended outcome and compatibility impact.
 3. Keep changes modular. Preserve backwards-compatible IDs unless you provide a versioned migration.
 4. Add tests for scripts, schemas, manifests and workflow state behaviour.
-5. Run `npm run validate`, `npm test` (Node and Python) and `npm run evals`. Also run native `claude plugin validate plugins/<name>` where the Claude CLI is available. CI ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs all of these on Linux with Node 20 and 24 for every pull request (Windows is covered by local runs); a red CI run blocks the merge.
+5. Run `npm run validate`, `npm test` (Node and Python) and `npm run evals`. Also run native `claude plugin validate plugins/<name>` where the Claude CLI is available. CI ([.github/workflows/ci.yml](../../.github/workflows/ci.yml)) runs all of these on Linux with Node 20 and 24 for every pull request (Windows is covered by local runs); GitHub branch protection on `main` requires a pull request and the three CI checks to pass before merging.
 6. **Update the documentation in the same branch.** Follow the change → documents matrix in [DOCS-MAINTENANCE.md](DOCS-MAINTENANCE.md), which covers:
    - the front-page docs;
    - the usage guide and its web page;

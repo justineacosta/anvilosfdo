@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0 and 0.3.1)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1 and 0.4.0)
 
 ## Inventory
 
@@ -103,17 +103,19 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - The seven deferred minor findings from the 0.3.0 review are fixed, each with a regression test that failed first (`anvilos-tests/engine/design-minors.test.mjs`, 9 tests). The symlink test uses a real directory junction on Windows.
 - Suite: 345 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
-## CI (Unreleased)
+## 0.4.0 additions
 
-- `.github/workflows/ci.yml` runs validate, tests and evals on Linux (ubuntu) runners with Node 20 and 24, plus native `claude plugin validate` for all 7 plugins. Windows is covered by local runs; macOS is untested.
-- The results of the first run on the CI pull request are recorded in that PR.
-- `anvilos-tests/ci.test.mjs` guards the workflow's triggers, matrix and steps.
+- **CI:** `.github/workflows/ci.yml` runs validate, tests and evals on Linux (ubuntu) runners with Node 20 and 24, plus native `claude plugin validate` for all 7 plugins. Windows is covered by local runs; macOS is untested. `anvilos-tests/ci.test.mjs` guards the workflow's triggers, matrix and steps.
+- **Branch protection:** GitHub now enforces the three CI checks and a pull request before anything merges to `main`; force-push and deletion are blocked.
+- **Skills and agents:** 32 routed skills rewritten (4 of them as core fallbacks) and all 57 agents on the full contract. `anvilos-tests/skill-depth.test.mjs` (8 tests) checks section order, the plugin boundary, `references/` links and handoff names; it tracks the 58 skills still pending for 0.4.1 and 0.4.2. The validator enforces the agent contract on every agent; agent tests check listed skills exist and reviewers are read-only.
+- **Whole-branch review (independent reviewer, Opus):** no Critical findings. 3 Important findings and 3 Minors raised to Important were fixed, each with a regression test that failed first (`anvilos-tests/review-fixes-0.4.0.test.mjs`, 6 tests): the migration method now keeps reading old data until the backfill is done; `seo-content` gets the Bash its contract uses, and a test keeps every agent's tool list in step with its Tools text; the front-page agent count; the guard is no longer presented as catching every migration or deploy command; CI actions are pinned to a full commit SHA; and the usage guide's ★ has one meaning. Eleven Minors are deferred.
+- **Suite:** 367 tests pass (Node and Python); evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.
 - **Interactive confirmation of the PreToolUse "ask" prompt:** not observed. Only non-interactive `claude -p` runs were possible here; there, an "ask" becomes a denial carrying our reason.
-- **macOS and Linux runs.** The code uses `node:path`, has no shell, and enforces LF line endings, but tests ran only on Windows.
+- **macOS runs.** The code uses `node:path`, has no shell, and enforces LF line endings. Tests run on Windows (locally) and Linux (CI), never on macOS.
 - **Provider, MCP and production integrations:** none were connected. No deployment, migration, publication or remote write was performed.
 
 ## Interpretation
