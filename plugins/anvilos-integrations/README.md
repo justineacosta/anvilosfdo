@@ -4,7 +4,7 @@ Safe integration engineering for MCP, GitHub, Vercel, Supabase, browser automati
 
 ## Install
 
-Install this plugin from the local Anvilos marketplace with the Anvilos installer. See the repository root `README.md` and `docs/INSTALLATION.md`.
+Install this plugin from the local Anvilos marketplace with the Anvilos installer. See the repository root `README.md` and `docs/anvilos/INSTALLATION.md`.
 
 ## Contents
 

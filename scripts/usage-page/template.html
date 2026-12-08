@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anvilos Usage Guide</title>
+<meta name="claude:search" content="A complete usage guide for Anvilos, a set of Claude Code plugins with a delivery orchestrator. It covers installation, core concepts, a verified end-to-end walkthrough, an example for every command and workflow, per-plugin skills and agents, recipes, troubleshooting and a full catalog. Laid out like a printed technical plate with a drawn delivery route, section links and copyable command blocks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap">
+<style>
+/* VOICE work: a reference document, calm and exact, scannable
+   IDEA a printed scientific plate: one large labelled figure, then numbered sections of fine-ruled tables
+   PICTURE the delivery route drawn across the page: stations, the three gates as carmine diamonds, evidence checks
+   COLOUR white ground, ink #10131a, prussian #0b4f8a for the route, carmine #c1121f for gates; night #0f1217
+   TYPE Literata display 600 + Literata text; monospace only inside code
+   LAYOUT laptop: title across the top, the route full width beneath, section links row, text column with wide tables; phone: title, route drawn vertically, links wrap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--soft:light-dark(#4a5160,#a7aebb);--rule:light-dark(#d9dce2,#2a303a);--panel:light-dark(#f4f6f9,#161b22);--blue:light-dark(#0b4f8a,#6fa8e0);--red:light-dark(#c1121f,#ff6b74);--code:light-dark(#f2f4f7,#151a21)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Literata,Georgia,"Times New Roman",serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px;font-weight:700;text-wrap:balance}
+.lede{font-size:19px;max-width:62ch;margin:0 0 6px}
+.meta{color:var(--soft);font-size:14px;margin:0}
+.fig{position:relative;min-height:280px;margin-top:20px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font-family:Literata,Georgia,serif;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+nav.toc{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:14.5px}
+nav.toc a{color:var(--blue);text-decoration:none;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{text-decoration:underline}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+main{max-width:1240px;margin:0 auto}
+main>h2,main>h3,main>h4,main>p,main>ul,main>ol,main>blockquote,main>.code{max-width:860px}
+h2{font-size:clamp(26px,3.2vw,34px);line-height:1.1;letter-spacing:-.015em;margin:48px 0 12px;padding-top:18px;border-top:2px solid var(--ink)}
+h3{font-size:21px;line-height:1.2;margin:30px 0 8px}
+h4{font-size:17px;margin:22px 0 6px}
+p,li{max-width:70ch}
+a{color:var(--blue)}
+code{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.86em;background:var(--code);padding:.08em .32em;border-radius:3px;overflow-wrap:anywhere}
+.code{margin:14px 0 18px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--code)}
+.codebar{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 12px;border-bottom:1px solid var(--rule);font-size:13px;color:var(--soft)}
+.copy{font:600 13px Literata,Georgia,serif;color:var(--blue);background:transparent;border:1px solid var(--rule);border-radius:4px;min-height:32px;min-width:64px;cursor:pointer}
+.copy:hover{border-color:var(--blue)}
+.copy:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+pre code{background:none;padding:0;font-size:inherit;overflow-wrap:normal;white-space:pre}
+.scroll{overflow-x:auto;margin:12px 0 20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+table.wide{min-width:760px}
+td code{white-space:nowrap}
+blockquote{margin:16px 0;padding:10px 16px;border-left:3px solid var(--red);background:var(--panel)}
+hr{border:0;margin:0}
+ul,ol{padding-left:1.3em}
+li{margin:4px 0}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:600px){body{font-size:16px}table{font-size:13.5px}th,td{padding:6px 6px}.lede{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Anvilos usage guide</h1>
+<p class="lede">Install the plugins, start a delivery with one command, and approve each gate in your own words. Anvilos plans, delegates, proves the work with evidence, and never deploys on its own.</p>
+<p class="meta">Version {{VERSION}} · Claude Code plugins · walkthrough verified on {{WALKTHROUGH_DATE}}</p>
+<div class="fig" id="route" role="img" aria-label="The delivery route: intake, scope gate, plan, implementation gate, build, evidence, release gate, handoff"><svg id="routesvg" aria-hidden="true"></svg></div>
+</div></header>
+<nav class="toc" aria-label="Sections"><!--NAV--></nav>
+<main class="band">
+<!--CONTENT-->
+</main>
+<footer class="band"><div class="wrap">Generated from <a href="https://github.com/justineacosta/anvilosfdo/blob/main/docs/anvilos/USAGE-GUIDE.md" rel="noopener">docs/anvilos/USAGE-GUIDE.md</a> in the Anvilos repository. MIT licensed.</div></footer>
+<script>
+{
+  const stations = [
+    { t: 'Intake', s: 'classify · init · discover' },
+    { t: 'Scope', s: 'gate: your words recorded', gate: true },
+    { t: 'Plan', s: 'tasks · owners · risks' },
+    { t: 'Implementation', s: 'gate: standard and large', gate: true },
+    { t: 'Build', s: 'agents in owned paths' },
+    { t: 'Evidence', s: 'tests run · reviews independent', ev: true },
+    { t: 'Release', s: 'gate: readiness computed', gate: true },
+    { t: 'Handoff', s: 'reports · board · retro' }
+  ];
+  const fig = document.getElementById('route');
+  const s = document.getElementById('routesvg');
+  const cs = () => getComputedStyle(fig);
+  const draw = () => {
+    const W = s.clientWidth;
+    const vertical = W < 640;
+    const n = stations.length;
+    let H, parts = [];
+    if (!vertical) {
+      H = 280; fig.style.minHeight = H + 'px';
+      const m = 70, y = 140, step = (W - 2 * m) / (n - 1);
+      parts.push(`<line x1="${m}" y1="${y}" x2="${W - m}" y2="${y}" stroke="var(--blue)" stroke-width="7" stroke-linecap="round"/>`);
+      stations.forEach((st, k) => {
+        const x = m + k * step, up = k % 2 === 0;
+        const ty = up ? y - 46 : y + 58, sy = up ? y - 26 : y + 78;
+        parts.push(st.gate
+          ? `<rect x="${x - 15}" y="${y - 15}" width="30" height="30" transform="rotate(45 ${x} ${y})" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`
+          : `<circle cx="${x}" cy="${y}" r="${st.ev ? 13 : 11}" fill="var(--bg)" stroke="var(--blue)" stroke-width="5"/>${st.ev ? `<path d="M${x - 6} ${y} l4 5 l8 -10" fill="none" stroke="var(--blue)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}`);
+        parts.push(`<line x1="${x}" y1="${up ? y - 20 : y + 20}" x2="${x}" y2="${up ? y - 34 : y + 38}" stroke="var(--rule)" stroke-width="1.5"/>`);
+        parts.push(`<text x="${x}" y="${ty}" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ink)">${st.t}</text>`);
+        if (step > 105) parts.push(`<text x="${x}" y="${sy}" text-anchor="middle" font-size="13" fill="var(--soft)">${st.s}</text>`);
+      });
+      parts.push(`<text x="${W - m}" y="${H - 12}" text-anchor="end" font-size="13" fill="var(--red)">◆ gate: Anvilos stops and asks you</text>`);
+    } else {
+      const row = 56, top = 34; H = top + row * (n - 1) + 40; fig.style.minHeight = H + 'px';
+      const x = 30;
+      parts.push(`<line x1="${x}" y1="${top}" x2="${x}" y2="${top + row * (n - 1)}" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>`);
+      stations.forEach((st, k) => {
+        const y = top + k * row;
+        parts.push(st.gate
+          ? `<rect x="${x - 12}" y="${y - 12}" width="24" height="24" transform="rotate(45 ${x} ${y})" fill="var(--red)" stroke="var(--bg)" stroke-width="3"/>`
+          : `<circle cx="${x}" cy="${y}" r="10" fill="var(--bg)" stroke="var(--blue)" stroke-width="4"/>`);
+        parts.push(`<text x="${x + 26}" y="${y - 2}" font-size="15" font-weight="600" fill="var(--ink)">${st.t}</text><text x="${x + 26}" y="${y + 16}" font-size="13" fill="var(--soft)">${st.s}</text>`);
+      });
+    }
+    s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    s.innerHTML = parts.join('');
+  };
+  const ro = new ResizeObserver(draw);
+  ro.observe(fig);
+  draw();
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.copy');
+    if (!b) return;
+    const code = b.closest('.code').querySelector('code').textContent;
+    const done = (msg) => { b.textContent = msg; setTimeout(() => { b.textContent = 'Copy'; }, 1500); };
+    try { navigator.clipboard.writeText(code).then(() => done('Copied'), () => done('Select & copy')); } catch { done('Select & copy'); }
+  });
+}
+</script>
+</body>
+</html>

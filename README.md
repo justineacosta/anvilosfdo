@@ -125,6 +125,7 @@ claude plugin validate plugins/<name>    # native Claude Code validation, per pl
 ```
 
 - **Repository rules:** [CLAUDE.md](CLAUDE.md) and [docs/anvilos/CONTRIBUTING.md](docs/anvilos/CONTRIBUTING.md).
+- **Documentation upkeep:** update the docs in the same branch as the change, using [docs/anvilos/DOCS-MAINTENANCE.md](docs/anvilos/DOCS-MAINTENANCE.md). `npm run docs:catalog` and `npm run docs:page` regenerate the usage guide's catalog and its web page.
 - **History:** [docs/anvilos/CHANGELOG.md](docs/anvilos/CHANGELOG.md).
 - **Latest verification results:** [docs/anvilos/VALIDATION-REPORT.md](docs/anvilos/VALIDATION-REPORT.md).
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased: documentation upkeep
+- **Rule.** Updating the documentation is now part of finishing any change.
+  - `ANVILOS-CLAUDE-ADDENDUM.md` gains a "Documentation upkeep" section, which Claude Code loads through `CLAUDE.md`.
+  - The new `docs/anvilos/DOCS-MAINTENANCE.md` maps each kind of change to the documents to update.
+  - `CONTRIBUTING.md` and a new `.github/pull_request_template.md` carry the same checklist.
+- **Generators in the repo.**
+  - `npm run docs:catalog` regenerates the usage guide's skill and agent appendix, which now sits between markers.
+  - `npm run docs:page` builds the shareable web page into the git-ignored `build/usage-page/`.
+
+  The page builder now renders code blocks inside list items correctly.
+- **Drift tests** now cover:
+  - the catalog;
+  - `COMPONENT-INVENTORY.json` against the plugins on disk;
+  - the web page build;
+  - the upkeep rule's wiring;
+  - the links in `ANVILOS.md`, `CONTRIBUTING.md` and `DOCS-MAINTENANCE.md`.
+- **Fixed documentation drift:**
+  - `COMPONENT-INVENTORY.json` listed 26 engine modules; there are 29.
+  - Plugin READMEs, `ANVILOS.md` and `CONTRIBUTING.md` pointed at `docs/*.md` instead of `docs/anvilos/*.md`.
+  - The `ANVILOS.md` layout listed `tests/` instead of `anvilos-tests/` and `evals/`.
+  - The `CLI.md` summary now names lifecycle phases and debt markers.
+
 ## 0.2.2 — Usage guide, phase tracking, plugin-local debt scan
 - **Usage guide** (`docs/anvilos/USAGE-GUIDE.md`):
   - set-up steps;

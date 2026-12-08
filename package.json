@@ -12,6 +12,8 @@
     "validate": "node scripts/anvilos.mjs validate",
     "test": "node scripts/run-tests.mjs anvilos-tests && python -m unittest discover -s anvilos-tests -p \"test_*.py\"",
     "test:node": "node scripts/run-tests.mjs anvilos-tests",
-    "evals": "node scripts/run-tests.mjs evals/orchestration"
+    "evals": "node scripts/run-tests.mjs evals/orchestration",
+    "docs:page": "node scripts/build-usage-page.mjs --force",
+    "docs:catalog": "node scripts/build-usage-catalog.mjs"
   }
 }

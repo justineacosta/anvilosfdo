@@ -14,3 +14,6 @@ Thumbs.db
 # Local-only Claude Code settings and superpowers scratch
 .claude/settings.local.json
 .superpowers/
+
+# Generated documentation output (npm run docs:page)
+/build/
