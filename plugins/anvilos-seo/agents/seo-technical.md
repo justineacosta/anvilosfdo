@@ -32,7 +32,7 @@ Technical SEO specialist: crawlability, indexability, canonicals, redirects, sit
 - `anvilos-seo:seo-page`
 
 ## Tools
-Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files. No file edits.
+Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.
 
 ## Permissions
 - Never record approvals, edit `.anvilos/`, or run engine commands that change delivery state. The orchestrator does that.

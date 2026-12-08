@@ -50,7 +50,7 @@ Make images understandable to search engines and screen readers, and light enoug
 - **Product images only as CSS backgrounds.**
 
 ## Verification and evidence
-- Use `link_extract.py <page.html> --base <site URL>` and the saved HTML to inventory images and their attributes; record via `anvilos-core:delivery-orchestrator` as `evidence run --task <id> --kind scan -- …`.
+- Inventory images by reading or searching the saved HTML for each `<img>` and its `alt`, `src`, `srcset`, `sizes`, `width`, `height`, `loading` and `fetchpriority` attributes (`link_extract.py` reads only `<a>` links, so it can't do this); record the inventory in the report.
 - Report measured file-size changes with before and after numbers from the build or a lab test, with its date.
 
 ## Example

@@ -19,7 +19,7 @@ Help nearby customers find the right location with accurate details, and give se
 
 ## Method
 1. **List real locations and service areas** from the user: name, address, phone, hours and services for each.
-2. **Check consistency:** run `meta_audit.py` and read the saved pages to confirm name, address and phone match exactly across location pages, the footer and contact page; list external listings the user should check.
+2. **Check consistency:** search the saved pages for the business name, address and phone (`meta_audit.py` doesn't extract name, address or phone) and confirm they match exactly across location pages, the footer and contact page; list external listings the user should check.
 3. **Build one page per location** with unique, useful details: address and map, hours (including holidays), parking or access, local services, staff, photos of the actual location and directions.
 4. **Add structured data:** `LocalBusiness` (or a more specific subtype) with address, geo coordinates, hours and phone matching the page; check with `jsonld_audit.py <page.html>`.
 5. **Link the pages:** a location finder or index page linking to every location page, and each location page linking to relevant service pages.
@@ -53,7 +53,7 @@ Help nearby customers find the right location with accurate details, and give se
 - Record a consistency table (location × page × name, address, phone) in the report.
 
 ## Example
-A dental group has four clinics, but the site has 30 "dentist in <town>" pages with the same text. Plan: keep four clinic pages with each clinic's hours, parking, team and photos, `Dentist` markup with matching address and coordinates, and a clinic finder page; redirect the 26 town pages to the nearest clinic page or the finder. `jsonld_audit.py` confirms valid markup and the footer's phone number now matches each page.
+A dental group has four clinics, but the site has 30 "dentist in <town>" pages with the same text. Plan: keep four clinic pages with each clinic's hours, parking, team and photos, `Dentist` markup with matching address and coordinates, and a clinic finder page; redirect the 26 town pages to the nearest clinic page or the finder. `jsonld_audit.py` reports the markup syntax-valid (required properties are checked against the search engine's documentation) and the footer's phone number now matches each page.
 
 ## Handoffs
 - Structured data details → `anvilos-seo:seo-schema`.

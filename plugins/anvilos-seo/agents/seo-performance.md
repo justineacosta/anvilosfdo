@@ -32,7 +32,7 @@ Page-performance analyst for search: separates field data, lab data and source-l
 - `anvilos-quality:performance-engineering`
 
 ## Tools
-Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files. No file edits.
+Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.
 
 ## Permissions
 - Never record approvals, edit `.anvilos/`, or run engine commands that change delivery state. The orchestrator does that.
@@ -55,8 +55,8 @@ Hand back to the orchestrator with the required report. Name any follow-up capab
 
 ## Method
 1. Collect supplied field and lab data and note their sources and dates.
-2. Inventory images and their attributes with `python <plugin>/scripts/link_extract.py <page.html> --base <site URL>` and the saved HTML.
-3. Check head metadata and render-critical tags with `python <plugin>/scripts/meta_audit.py <page.html>`.
+2. Inventory images by searching the saved HTML for each `<img>` and its `srcset`, `width`, `height`, `loading` and `fetchpriority` attributes (`link_extract.py` reads only links).
+3. Check head metadata with `python <plugin>/scripts/meta_audit.py <page.html>`, and search the saved HTML for render-blocking `<script>` and `<link rel="stylesheet">` tags and preloads.
 4. Rank fixes, labelling each impact as measured or hypothesised.
 5. Return findings and the result JSON.
 

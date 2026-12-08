@@ -637,17 +637,17 @@ The `seo` router skill picks among 21 specialists, such as `seo-technical`, `seo
 **Local helper scripts** need Python 3.10+. They read local files and never fetch URLs:
 
 ```bash
-python plugins/anvilos-seo/scripts/meta_audit.py page.html        # title, description, canonical, H1, lang, viewport
+python plugins/anvilos-seo/scripts/meta_audit.py page.html        # title, description, canonical, H1, lang, viewport, meta robots
 python plugins/anvilos-seo/scripts/jsonld_audit.py page.html      # JSON-LD extraction and syntax check
 python plugins/anvilos-seo/scripts/robots_audit.py robots.txt     # user-agent groups and directives
 python plugins/anvilos-seo/scripts/sitemap_audit.py sitemap.xml   # sitemap validation
-python plugins/anvilos-seo/scripts/hreflang_audit.py page.html    # hreflang omissions/duplicates
+python plugins/anvilos-seo/scripts/hreflang_audit.py page.html    # hreflang codes, duplicates, x-default, self-reference
 python plugins/anvilos-seo/scripts/link_extract.py page.html --base https://example.com   # links and anchors (--base is required)
 python plugins/anvilos-seo/scripts/gsc_csv_summary.py export.csv --dimension query   # Search Console CSV summary (query or page)
 python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP preflight only, no fetch
 ```
 
-**Agents:** `seo-lead` (coordinator) and 11 category specialists. Since 0.4.2 each one names the exact scripts it runs and has Bash only for those local, read-only scripts.
+**Agents:** `seo-lead` (coordinator) and 11 category specialists. Since 0.4.2 each one names the exact scripts it runs and is instructed to use Bash only for those local, read-only scripts.
 
 ### 8.7 anvilos-domain-packs: optional domain expertise
 

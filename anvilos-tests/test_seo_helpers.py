@@ -52,4 +52,27 @@ class SeoHelpersTest(unittest.TestCase):
             result=gsc.summarize(p,'query')
             self.assertEqual(result['totals']['clicks'],5)
             self.assertAlmostEqual(result['totals']['weightedCtr'],0.125)
+    def test_meta_audit_reports_meta_robots_and_noindex(self):
+        head='<html lang="en"><head><title>T</title><meta name="description" content="D"><meta name="viewport" content="width=device-width">'
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'a.html';p.write_text(head+'<meta name="robots" content="noindex, follow"><meta name="googlebot" content="nosnippet"></head><body><h1>H</h1></body></html>')
+            r=meta.audit(p)
+            self.assertEqual(r['metaRobots'],{'robots':'noindex, follow','googlebot':'nosnippet'})
+            self.assertTrue(any('noindex' in x for x in r['issues']))
+            q=Path(d)/'b.html';q.write_text(head+'</head><body><h1>H</h1></body></html>')
+            r2=meta.audit(q)
+            self.assertEqual(r2['metaRobots'],{})
+            self.assertFalse(any('noindex' in x for x in r2['issues']))
+    def test_hreflang_flags_missing_self_reference(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'de.html';p.write_text('<link rel="canonical" href="https://example.test/de/"><link rel="alternate" hreflang="en" href="https://example.test/en/"><link rel="alternate" hreflang="x-default" href="https://example.test/en/">')
+            r=hreflang.audit(p)
+            self.assertTrue(any('self-reference' in x for x in r['issues']),r['issues'])
+            q=Path(d)/'de2.html';q.write_text('<link rel="canonical" href="https://example.test/de/"><link rel="alternate" hreflang="de" href="https://example.test/de/"><link rel="alternate" hreflang="en" href="https://example.test/en/"><link rel="alternate" hreflang="x-default" href="https://example.test/en/">')
+            self.assertFalse(any('self-reference' in x for x in hreflang.audit(q)['issues']))
+    def test_hreflang_flags_invalid_codes(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'p.html';p.write_text('<link rel="alternate" hreflang="en-uk" href="/uk"><link rel="alternate" hreflang="es-la" href="/la"><link rel="alternate" hreflang="english" href="/e"><link rel="alternate" hreflang="en-GB" href="/gb"><link rel="alternate" hreflang="x-default" href="/">')
+            bad=[x for x in hreflang.audit(p)['issues'] if 'Invalid hreflang' in x]
+            self.assertEqual(sorted(bad),sorted(['Invalid hreflang code: en-uk','Invalid hreflang code: english']))
 if __name__=='__main__':unittest.main()

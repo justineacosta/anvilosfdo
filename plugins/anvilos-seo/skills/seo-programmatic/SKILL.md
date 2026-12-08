@@ -12,7 +12,7 @@ description: >-
 Create many useful pages from structured data without producing thin or near-duplicate pages that waste crawl budget and risk spam penalties.
 
 ## When to use
-- The business has structured data that answers many specific searches (for example "<tool> integration with <tool>", "<service> in <city>" with real local details).
+- The business has structured data that answers many specific searches (for example "<tool> integration with <tool>", "<service> in <city>" only where the business actually serves that place, with real local details).
 - An existing programmatic page set performs poorly or isn't indexed.
 - Not for pages that only swap a keyword into the same text: that's a doorway scheme, and this skill doesn't build it.
 
@@ -20,9 +20,9 @@ Create many useful pages from structured data without producing thin or near-dup
 1. **Start from the data:** what distinct, useful information exists for each page (prices, availability, specifications, reviews, local details, setup steps). No data, no page.
 2. **Check demand evidence** for the pattern from supplied keyword or Search Console data, with sources.
 3. **Design the template** so most of each page's content comes from its own data, with the shared text kept short and genuinely general.
-4. **Set a quality threshold:** the minimum unique data a page needs to be published and indexable (for example at least five fields filled and one unique paragraph); pages below it are not created or are `noindex`.
+4. **Set a quality threshold:** the minimum number of distinct data values useful to the reader that a page needs to be published and indexable (for example at least four documented actions and a price for that pair, not generated text); pages below it are not created or are `noindex`.
 5. **Plan URLs, internal links and sitemaps:** clean URLs, hub pages that link to the set, and sitemaps listing only pages above the threshold.
-6. **Roll out in stages:** publish a sample (for example 50 pages), check indexing and engagement over several weeks, then expand.
+6. **Roll out in stages:** before each stage a person reviews a sample of pages for usefulness; publish a sample (for example 50 pages), check indexing and engagement over several weeks, then expand.
 7. **Monitor:** index coverage, impressions per page and duplicate warnings; prune pages that stay empty or unused.
 
 ## Decision rules

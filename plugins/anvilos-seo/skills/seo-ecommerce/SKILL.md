@@ -20,7 +20,7 @@ Help shoppers find the right category and product pages in search, while keeping
 ## Method
 1. **Map page types and URL patterns:** categories, subcategories, products, variants, filter and sort parameters, search results, pagination.
 2. **Decide which filter combinations deserve indexable pages:** only those matching real search demand (for example "women's running shoes" yes, "size 7 blue under $80 sorted by price" no); give those clean URLs and unique content.
-3. **Control the rest:** non-indexable filter and sort URLs canonicalise to the parent or carry `noindex`; avoid crawl traps from infinite combinations, and keep them out of sitemaps.
+3. **Control the rest:** filter and sort combinations that never need indexing are kept from being crawled at all (robots.txt rules for their parameters, or no crawlable links to them), because canonical or `noindex` still lets crawlers fetch every combination; URLs you block this way must never rely on `noindex`, which a blocked crawler can't see. Lower-volume duplicates that must stay crawlable canonicalise to the parent. Keep all of them out of sitemaps.
 4. **Handle variants:** one canonical product page with variant selection, unless variants are searched for separately and have distinct content.
 5. **Handle stock changes:** temporarily out-of-stock pages stay live with availability marked and alternatives linked; permanently discontinued products redirect to the closest replacement or category, or return 410 if nothing fits.
 6. **Improve category pages:** a short useful intro, filters, product grid and buying guidance, not a wall of keyword text.
@@ -52,10 +52,10 @@ Help shoppers find the right category and product pages in search, while keeping
 
 ## Verification and evidence
 - Check templates via `anvilos-core:delivery-orchestrator`: `evidence run --task <id> --kind scan -- python <plugin>/scripts/meta_audit.py category.html` and `jsonld_audit.py product.html`.
-- Check sitemaps exclude filter URLs with `sitemap_audit.py sitemap.xml`.
+- Check sitemap validity with `sitemap_audit.py sitemap.xml` (`sitemap_audit.py` doesn't list URLs), and search the sitemap file for `?` or facet parameters to confirm filter URLs are excluded.
 
 ## Example
-A shoe shop's category pages generate 1.2 million filter URLs. Demand evidence supports 40 combinations (gender × type × brand), which get clean URLs, short intros and sitemap entries; every other combination canonicalises to its parent category and is excluded from sitemaps. Discontinued shoes redirect to the same model's newer version. `jsonld_audit.py` shows product pages had `"availability": "InStock"` hard-coded; it now comes from the stock system.
+A shoe shop's category pages generate 1.2 million filter URLs. Demand evidence supports 40 combinations (gender × type × brand), which get clean URLs, short intros and sitemap entries; the other combinations' filter parameters are disallowed in robots.txt and their links are rendered without crawlable `href`s, so crawlers stop fetching them, and they are excluded from sitemaps. Discontinued shoes redirect to the same model's newer version. `jsonld_audit.py` shows product pages had `"availability": "InStock"` hard-coded; it now comes from the stock system.
 
 ## Handoffs
 - Product data and checkout → `anvilos-domain-packs:ecommerce-engineering`.

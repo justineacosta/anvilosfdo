@@ -22,7 +22,7 @@ Give AI search and answer engines clear, well-sourced, consistent content they c
 2. **Answer clearly:** a direct answer in the first paragraph, then detail; one topic per section with descriptive headings; definitions, steps, tables and specific numbers where useful.
 3. **Source the facts:** cite primary sources, show dates and update content when facts change.
 4. **Show who's behind it:** named authors with relevant expertise, an about page, contact details and editorial standards.
-5. **Keep entity information consistent:** company name, products, prices and key facts match across the site, structured data and the profiles the user controls; mark up the organisation and products with `jsonld_audit.py`-validated JSON-LD.
+5. **Keep entity information consistent:** company name, products, prices and key facts match across the site, structured data and the profiles the user controls; mark up the organisation and products with JSON-LD that `jsonld_audit.py` reports syntax-valid, with required properties checked against the search engine's documentation.
 6. **Decide AI crawler access with the user:** robots.txt rules for AI crawlers (which ones to allow or block for training or for answer retrieval) are a business decision; check the current rules with `robots_audit.py robots.txt`.
 7. **Make content readable without scripts:** key text in the HTML, not only rendered client-side.
 8. **Monitor honestly:** spot-check a fixed set of questions in AI tools the user uses, record date and wording of answers, and treat changes as observations, not proof.
@@ -56,7 +56,7 @@ Give AI search and answer engines clear, well-sourced, consistent content they c
 - Record AI-answer spot checks as written evidence with date, tool and exact question.
 
 ## Example
-A payroll software company finds AI answers quoting an old price. Actions: the pricing page states current prices in the first paragraph with an "updated" date; `Organization` and `Product` JSON-LD carry the same prices (`jsonld_audit.py` valid); three outdated blog posts are updated or redirected; the user decides to allow AI retrieval crawlers but block training crawlers, and `robots_audit.py` confirms the rules. Monthly dated spot checks of five questions are recorded, with no promise about when answers update.
+A payroll software company finds AI answers quoting an old price. Actions: the pricing page states current prices in the first paragraph with an "updated" date; `Organization` and `Product` JSON-LD carry the same prices (syntax-valid in `jsonld_audit.py`); three outdated blog posts are updated or redirected; the user decides to allow AI retrieval crawlers but block training crawlers, and `robots_audit.py` confirms the rules. Monthly dated spot checks of five questions are recorded, with no promise about when answers update.
 
 ## Handoffs
 - Agent-operable interfaces → `anvilos-seo:seo-agentic-readiness`.

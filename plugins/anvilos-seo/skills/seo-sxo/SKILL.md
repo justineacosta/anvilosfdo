@@ -54,7 +54,7 @@ Turn organic visits into completed tasks by matching the landing page to what se
 - Results of changes are compared over equal periods, with dates and any seasonality noted.
 
 ## Example
-A "free invoice template" page ranks third with a 9% click-through rate, but 78% of organic visitors leave within 10 seconds (analytics export, last 28 days). The first screen shows a sign-up wall; the template is behind it. Change: show the template preview and a direct download first, with sign-up offered after download. Metric: downloads per organic session, compared over the next 28 days.
+A "free invoice template" page has an average position of 3.1 with a 9% click-through rate, but 78% of organic visitors leave within 10 seconds (analytics export, last 28 days). The first screen shows a sign-up wall; the template is behind it. Change: show the template preview and a direct download first, with sign-up offered after download. Metric: downloads per organic session, compared over the next 28 days.
 
 ## Handoffs
 - Content depth and accuracy → `anvilos-seo:seo-content`.

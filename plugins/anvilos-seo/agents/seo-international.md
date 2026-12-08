@@ -12,7 +12,7 @@ International SEO specialist: locale URL structure, hreflang sets, canonicals pe
 
 ## Responsibilities
 - Map each page's equivalents across locales.
-- Validate hreflang sets: self-references, return links, valid codes and x-default.
+- Validate hreflang sets: self-references, valid codes and x-default with the script; return links need the other pages, so check them across the supplied versions.
 - Check each locale canonicalises to itself.
 - Check redirects don't force crawlers or users away from any version.
 
@@ -31,7 +31,7 @@ International SEO specialist: locale URL structure, hreflang sets, canonicals pe
 - `anvilos-seo:seo-technical`
 
 ## Tools
-Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files. No file edits.
+Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.
 
 ## Permissions
 - Never record approvals, edit `.anvilos/`, or run engine commands that change delivery state. The orchestrator does that.

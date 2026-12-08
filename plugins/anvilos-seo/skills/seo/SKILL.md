@@ -52,6 +52,7 @@ Turn a search-visibility question into the right specialist analysis and a short
 - Run local audit scripts on supplied files via `anvilos-core:delivery-orchestrator`: `evidence run --task <id> --kind scan -- python <plugin>/scripts/<script>.py <file>` (from the installed plugin's `scripts/` folder).
 - Record the synthesis as a report and register it via `artifact add` (type `other` or `discovery-report`).
 - For recommendations implemented in code, the usual test and review evidence applies.
+- The audit scripts exit with code 1 whenever they report an issue, including advisory items (for example more than one H1 or no `x-default`), so record their runs as `--kind scan` evidence for review, not as a task's verification command.
 
 ## Example
 "Organic traffic dropped 30% last month." Inputs: a Search Console CSV export and the site's robots.txt and sitemap files. `gsc_csv_summary.py` shows the drop is concentrated on `/blog/` pages. `robots_audit.py` finds `Disallow: /blog/` added in a recent deploy. Routing: `seo-technical` for the robots fix and `seo-drift` for monitoring. Top recommendation: remove the disallow, resubmit the sitemap, and verify blog URLs return as indexable in the next Search Console export.

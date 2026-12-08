@@ -29,7 +29,7 @@ Show each language and region its own version of a page in search, without the v
 ## Decision rules
 - **Return links or nothing:** hreflang only works when every page in the set points back.
 - **Canonical to self per locale;** a cross-language canonical removes the other version from results.
-- **Codes must be valid:** `en-uk` and `es-la` are not valid codes.
+- **Codes must be valid and mean what you intend:** `en-uk` is not a valid code (use `en-gb`), and `es-la` is valid but means Spanish for Laos, not Latin America; `hreflang_audit.py` flags invalid codes and a missing self-reference, but can't tell a valid code is the wrong one.
 - **Same-language duplicates across regions need real differences** (prices, shipping, spelling) to be worth separate pages.
 - **No forced geo-redirects** that crawlers can't get past.
 

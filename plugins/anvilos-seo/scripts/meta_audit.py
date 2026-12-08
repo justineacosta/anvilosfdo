@@ -30,7 +30,10 @@ def audit(file):
     if not p.viewport:issues.append('Viewport meta missing.')
     if len(p.canonical)>1:issues.append('Multiple canonical link elements detected.')
     if p.canonical and not p.canonical[0]:issues.append('Canonical href is empty.')
-    return {'file':str(file),'title':title,'titleCharacters':len(title),'description':desc,'descriptionCharacters':len(desc),'h1Count':p.h1,'htmlLang':p.lang,'canonical':p.canonical,'openGraphTitle':og.get('og:title'),'issues':issues,'note':'This is a source-level local HTML check, not a ranking assessment or rendered-page audit.'}
+    robots={k:meta[k] for k in ('robots','googlebot','googlebot-news','bingbot') if k in meta}
+    for k,v in robots.items():
+        if 'noindex' in v.lower().replace(' ',''):issues.append(f'Meta {k} contains noindex: this page asks search engines not to index it.')
+    return {'file':str(file),'title':title,'titleCharacters':len(title),'description':desc,'descriptionCharacters':len(desc),'h1Count':p.h1,'htmlLang':p.lang,'canonical':p.canonical,'metaRobots':robots,'openGraphTitle':og.get('og:title'),'issues':issues,'note':'This is a source-level local HTML check, not a ranking assessment or rendered-page audit. An X-Robots-Tag HTTP header can also set noindex; check supplied response headers for it.'}
 def main():
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('file');x=a.parse_args();r=audit(x.file);print(json.dumps(r,indent=2));sys.exit(0 if not r['issues'] else 1)
 if __name__=='__main__':main()

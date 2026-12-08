@@ -54,7 +54,7 @@ Find the searches the site's audience actually makes that the business can serve
 - Register the keyword map as an artifact (`artifact add`, type `other`), with sources and dates.
 
 ## Example
-A bookkeeping SaaS supplies a 90-day Search Console export and a keyword-tool export dated this month. `gsc_csv_summary.py` shows "bookkeeping for freelancers" at position 14 with 3,100 impressions, split between two blog posts. Support tickets repeatedly say "invoice reminders". Groups: "freelancer bookkeeping" (merge the two posts into one guide), "invoice reminder automation" (new feature page; tool estimate 880 per month, labelled as an estimate), and "VAT return deadlines" (low relevance to the product, skipped).
+A bookkeeping SaaS supplies a 90-day Search Console export and a keyword-tool export dated this month. `gsc_csv_summary.py` shows "bookkeeping for freelancers" at an average position of 14 with 3,100 impressions, and a page-dimension export shows those impressions split between two blog posts. Support tickets repeatedly say "invoice reminders". Groups: "freelancer bookkeeping" (merge the two posts into one guide), "invoice reminder automation" (new feature page; tool estimate 880 per month, labelled as an estimate), and "VAT return deadlines" (low relevance to the product, skipped).
 
 ## Handoffs
 - Topic architecture → `anvilos-seo:seo-topic-clusters`.

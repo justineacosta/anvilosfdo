@@ -19,7 +19,7 @@ Make the site's information and key tasks understandable and operable by automat
 
 ## Method
 1. **List the tasks** an agent might do for a user: find a fact (price, hours, availability), compare options, book, buy, contact support.
-2. **Check that facts are machine-readable:** key information in server-rendered HTML and in valid structured data (`jsonld_audit.py <page.html>`), not only in images or client-side scripts.
+2. **Check that facts are machine-readable:** key information in server-rendered HTML and in structured data that `jsonld_audit.py <page.html>` reports syntax-valid and that matches the page, not only in images or client-side scripts.
 3. **Check semantics and labels:** headings, landmarks, buttons and form fields with accessible names; this is what agents (and screen readers) rely on. Use `meta_audit.py` and `link_extract.py <page.html> --base <site URL>` on saved pages for structure and links.
 4. **Check predictability:** stable URLs, standard form controls, clear errors and confirmation steps, no essential actions behind hover-only menus.
 5. **Offer structured access where it helps:** a documented API, product or availability feed, or sitemaps, with authentication and rate limits.
@@ -53,7 +53,7 @@ Make the site's information and key tasks understandable and operable by automat
 - Record blockers per task with page, element and fix; accessibility findings can go to the accessibility gate.
 
 ## Example
-A restaurant group wants AI assistants to answer "is there a table for four at 7pm?". Findings: opening hours appear only in an image; the booking widget is an unlabelled iframe; the menu is a PDF. Fixes: hours in HTML and `Restaurant` JSON-LD with `openingHoursSpecification` (valid in `jsonld_audit.py`), a labelled booking form with standard controls, an HTML menu, and the booking provider's documented availability API linked for partners. Booking still requires the guest to confirm with their own details.
+A restaurant group wants AI assistants to answer "is there a table for four at 7pm?". Findings: opening hours appear only in an image; the booking widget is an unlabelled iframe; the menu is a PDF. Fixes: hours in HTML and `Restaurant` JSON-LD with `openingHoursSpecification` (syntax-valid in `jsonld_audit.py`), a labelled booking form with standard controls, an HTML menu, and the booking provider's documented availability API linked for partners. Booking still requires the guest to confirm with their own details.
 
 ## Handoffs
 - AI-answer visibility → `anvilos-seo:seo-geo`.

@@ -32,7 +32,7 @@ E-commerce SEO specialist: category and product pages, faceted navigation, varia
 - `anvilos-seo:seo-sitemap`
 
 ## Tools
-Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files. No file edits.
+Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.
 
 ## Permissions
 - Never record approvals, edit `.anvilos/`, or run engine commands that change delivery state. The orchestrator does that.
@@ -56,7 +56,7 @@ Hand back to the orchestrator with the required report. Name any follow-up capab
 ## Method
 1. Map page types and URL patterns from supplied files.
 2. Check category and product templates with `python <plugin>/scripts/meta_audit.py category.html` and `python <plugin>/scripts/jsonld_audit.py product.html`.
-3. Check sitemaps exclude filter URLs with `python <plugin>/scripts/sitemap_audit.py sitemap.xml`.
+3. Check sitemap validity with `python <plugin>/scripts/sitemap_audit.py sitemap.xml` (`sitemap_audit.py` doesn't list URLs), and search the sitemap for `?` or facet parameters.
 4. Write facet, variant and stock handling rules.
 5. Return findings and the result JSON.
 

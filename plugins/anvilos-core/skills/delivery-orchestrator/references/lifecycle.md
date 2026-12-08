@@ -15,7 +15,7 @@ The engine picks a **delivery path** from the classification (`delivery classify
 | 06-implementation | Bounded, owned tasks with TDD | Implemented, integrated features | frontend/backend/fullstack engineering, test-driven-development | `budget dispatch`, `task start/submit/complete` |
 | 07-qa | Unit, integration, e2e, regression, accessibility, build | QA and test evidence | testing-qa, qa-architect, test-engineer, code-reviewer | `evidence run`, `evidence record`, `quality evaluate` |
 | 08-security | Independent security and performance review | Security and performance assessment | security-engineering, threat-modeling, performance-engineering, security-reviewer | review evidence (gate security), findings |
-| 09-release | Environment, migrations, CI/CD, monitoring, rollback, readiness | Release preparation package | release-management, deployment-release, release-manager | `quality readiness`, Q08, Q09, **release gate**, `approve --op deploy` |
+| 09-release | Environment, migrations, CI/CD, monitoring, rollback, readiness | Release preparation package | release-management, deployment-release, release-manager | `quality readiness`, Q08, Q09, **release gate**, `approve --op deploy --target <env> --statement "<user's words>"` |
 | 10-handoff | Documentation and handoff | Delivery documentation and final report | documentation-handoff, documentation-specialist | `report render final`, `canvas render` |
 | 11-improvement | Retrospective and improvement plan | Retrospective report | delivery-retrospective | Q10, `delivery complete` |
 

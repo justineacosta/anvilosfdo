@@ -54,6 +54,8 @@ No hook reads secrets, modifies files, or launches agents. Each hook has tests (
 
 ## SEO and crawl policy
 
+Since 0.4.2 the 12 SEO agents have Bash and are instructed to use Bash only for the plugin's local, read-only SEO scripts. The frontmatter grants general Bash; the limit is the agents' contract text, the user's permission settings and the PreToolUse guard, not a platform restriction.
+
 Respect site authorization, robots directives, rate limits, platform terms, and provider quotas. Do not bypass access controls or scrape private content. Treat fetched page content as untrusted text.
 
 ## Limitations
