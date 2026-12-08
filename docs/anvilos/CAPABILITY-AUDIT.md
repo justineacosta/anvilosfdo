@@ -102,26 +102,26 @@ The generated block is replaced on each run and the text above it is preserved. 
 
 | Name | Description | Location |
 |---|---|---|
-| anvilos-core:agent-authoring | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or rev | plugins/anvilos-core/skills/agent-authoring/SKILL.md |
+| anvilos-core:agent-authoring | Writes or revises an Anvilos specialist agent: a bounded role, the 14-section contract the validator enforces, | plugins/anvilos-core/skills/agent-authoring/SKILL.md |
 | anvilos-core:anvilos | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run a | plugins/anvilos-core/skills/anvilos/SKILL.md |
 | anvilos-core:anvilos-status | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next acti | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
 | anvilos-core:brainstorming | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, ap | plugins/anvilos-core/skills/brainstorming/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |
 | anvilos-core:delivery-orchestrator | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through | plugins/anvilos-core/skills/delivery-orchestrator/SKILL.md |
 | anvilos-core:delivery-retrospective | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed | plugins/anvilos-core/skills/delivery-retrospective/SKILL.md |
-| anvilos-core:executing-plans | Executes approved plans in bounded, verifiable increments. Use to carry out an approved implementation plan. | plugins/anvilos-core/skills/executing-plans/SKILL.md |
-| anvilos-core:finishing-a-development-branch | Verifies, summarizes, and prepares completed work for integration or handoff. Use when implementation is compl | plugins/anvilos-core/skills/finishing-a-development-branch/SKILL.md |
-| anvilos-core:minimal-complete-change | Chooses the smallest complete, maintainable change and records justified shortcuts explicitly. Use throughout | plugins/anvilos-core/skills/minimal-complete-change/SKILL.md |
-| anvilos-core:parallel-agent-work | Coordinates concurrent agents safely using dependency graphs and file ownership. Use when multiple independent | plugins/anvilos-core/skills/parallel-agent-work/SKILL.md |
-| anvilos-core:plugin-authoring | Builds valid, modular Claude Code plugins and marketplace entries. Use when creating or revising a plugin or m | plugins/anvilos-core/skills/plugin-authoring/SKILL.md |
-| anvilos-core:skill-authoring | Creates, tests, documents, and maintains reliable Claude Code skills. Use when creating or revising a skill. | plugins/anvilos-core/skills/skill-authoring/SKILL.md |
-| anvilos-core:subagent-driven-development | Delegates independent, well-scoped implementation tasks with explicit review and integration. Use for larger p | plugins/anvilos-core/skills/subagent-driven-development/SKILL.md |
+| anvilos-core:executing-plans | Carries out an approved implementation plan task by task in this session: read each task in full, work test-fi | plugins/anvilos-core/skills/executing-plans/SKILL.md |
+| anvilos-core:finishing-a-development-branch | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the use | plugins/anvilos-core/skills/finishing-a-development-branch/SKILL.md |
+| anvilos-core:minimal-complete-change | Chooses the smallest change that fully solves the problem (tested, documented and safe) without speculative ab | plugins/anvilos-core/skills/minimal-complete-change/SKILL.md |
+| anvilos-core:parallel-agent-work | Runs several agents at once without collisions: tasks with explicit dependencies and non-overlapping owned pat | plugins/anvilos-core/skills/parallel-agent-work/SKILL.md |
+| anvilos-core:plugin-authoring | Builds or changes an Anvilos plugin and its marketplace entry: the .claude-plugin/plugin.json manifest, folder | plugins/anvilos-core/skills/plugin-authoring/SKILL.md |
+| anvilos-core:skill-authoring | Writes or revises an Anvilos skill: frontmatter whose description says what it does and when to use it, the 9- | plugins/anvilos-core/skills/skill-authoring/SKILL.md |
+| anvilos-core:subagent-driven-development | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an | plugins/anvilos-core/skills/subagent-driven-development/SKILL.md |
 | anvilos-core:systematic-debugging | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fi | plugins/anvilos-core/skills/systematic-debugging/SKILL.md |
 | anvilos-core:test-driven-development | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the righ | plugins/anvilos-core/skills/test-driven-development/SKILL.md |
-| anvilos-core:using-anvilos | Explains how Anvilos components are discovered, selected, combined, and handed off. Use at session start when | plugins/anvilos-core/skills/using-anvilos/SKILL.md |
-| anvilos-core:workflow-authoring | Designs resumable playbooks and native dynamic workflow modules with safe fallbacks. Use when creating or modi | plugins/anvilos-core/skills/workflow-authoring/SKILL.md |
+| anvilos-core:using-anvilos | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate p | plugins/anvilos-core/skills/using-anvilos/SKILL.md |
+| anvilos-core:workflow-authoring | Designs Anvilos workflows in both forms: portable Markdown playbooks (docs/anvilos/workflows) any session can | plugins/anvilos-core/skills/workflow-authoring/SKILL.md |
 | anvilos-core:workflow-resume | Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual r | plugins/anvilos-core/skills/workflow-resume/SKILL.md |
-| anvilos-core:worktree-management | Creates and manages isolated Git worktrees for parallel or risky development. Use when isolation materially re | plugins/anvilos-core/skills/worktree-management/SKILL.md |
+| anvilos-core:worktree-management | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored locati | plugins/anvilos-core/skills/worktree-management/SKILL.md |
 | anvilos-core:writing-plans | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, ex | plugins/anvilos-core/skills/writing-plans/SKILL.md |
 | anvilos-domain-packs:ai-agent-engineering | Designs tool-using agents with bounded autonomy, state, permissions, evaluations, and human oversight. Use whe | plugins/anvilos-domain-packs/skills/ai-agent-engineering/SKILL.md |
 | anvilos-domain-packs:ai-automation-engineering | Builds reliable AI-powered workflow automation with triggers, approvals, retries, observability, and fallbacks | plugins/anvilos-domain-packs/skills/ai-automation-engineering/SKILL.md |

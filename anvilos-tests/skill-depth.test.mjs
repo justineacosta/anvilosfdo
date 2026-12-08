@@ -112,17 +112,6 @@ export const PENDING = new Set([
   'anvilos-domain-packs:mobile-engineering',
   'anvilos-domain-packs:multi-tenant-saas-engineering',
   'anvilos-domain-packs:product-management',
-  'anvilos-core:agent-authoring',
-  'anvilos-core:executing-plans',
-  'anvilos-core:finishing-a-development-branch',
-  'anvilos-core:minimal-complete-change',
-  'anvilos-core:parallel-agent-work',
-  'anvilos-core:plugin-authoring',
-  'anvilos-core:skill-authoring',
-  'anvilos-core:subagent-driven-development',
-  'anvilos-core:using-anvilos',
-  'anvilos-core:workflow-authoring',
-  'anvilos-core:worktree-management',
   'anvilos-seo:seo-agentic-readiness',
   'anvilos-seo:seo-analytics',
   'anvilos-seo:seo-audit',
@@ -147,7 +136,7 @@ export const PENDING = new Set([
 ]);
 
 /** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites, so the list can't grow back. */
-export const PENDING_CAP = 42;
+export const PENDING_CAP = 31;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
@@ -254,4 +243,17 @@ test('handoffs name real capabilities', () => {
   for (const s of rewritten) {
     for (const [, ref] of s.text.matchAll(/`(anvilos-[a-z-]+:[a-z0-9-]+)`/g)) assert.ok(caps.has(ref), `${s.id} names ${ref}, which doesn't exist`);
   }
+});
+
+test('authoring skills match what the validator requires', async () => {
+  const { AGENT_CONTRACT_SECTIONS } = await import('../plugins/anvilos-core/engine/lib/registry.mjs');
+  const text = (name) => SKILLS.find(s => s.id === `anvilos-core:${name}`).text;
+  const agent = text('agent-authoring');
+  for (const s of AGENT_CONTRACT_SECTIONS) assert.ok(agent.includes(`\`## ${s}\``), `agent-authoring must name \`## ${s}\``);
+  const skill = text('skill-authoring');
+  for (const s of SECTIONS) assert.ok(skill.includes(`\`## ${s}\``), `skill-authoring must name \`## ${s}\``);
+  for (const f of ['`name`', '`description`']) assert.ok(skill.includes(f), `skill-authoring must name frontmatter ${f}`);
+  const plugin = text('plugin-authoring');
+  for (const f of ['.claude-plugin/plugin.json', '.claude-plugin/marketplace.json', 'claude plugin validate']) assert.ok(plugin.includes(f), `plugin-authoring must name ${f}`);
+  assert.ok(text('workflow-authoring').includes('export const meta'), 'workflow-authoring must name export const meta');
 });

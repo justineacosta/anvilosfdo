@@ -795,26 +795,26 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `agent-authoring` | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or revising a subagent. |
+| `agent-authoring` | Writes or revises an Anvilos specialist agent: a bounded role, the 14-section contract the validator enforces, least-privilege tools that… |
 | `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
 | `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
 | `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
 | `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |
 | `delivery-orchestrator` | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question Delivery… |
 | `delivery-retrospective` | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use, scope… |
-| `executing-plans` | Executes approved plans in bounded, verifiable increments. Use to carry out an approved implementation plan. |
-| `finishing-a-development-branch` | Verifies, summarizes, and prepares completed work for integration or handoff. Use when implementation is complete and the branch needs a… |
-| `minimal-complete-change` | Chooses the smallest complete, maintainable change and records justified shortcuts explicitly. Use throughout implementation to prevent… |
-| `parallel-agent-work` | Coordinates concurrent agents safely using dependency graphs and file ownership. Use when multiple independent tasks can proceed… |
-| `plugin-authoring` | Builds valid, modular Claude Code plugins and marketplace entries. Use when creating or revising a plugin or marketplace. |
-| `skill-authoring` | Creates, tests, documents, and maintains reliable Claude Code skills. Use when creating or revising a skill. |
-| `subagent-driven-development` | Delegates independent, well-scoped implementation tasks with explicit review and integration. Use for larger plans with independent work… |
+| `executing-plans` | Carries out an approved implementation plan task by task in this session: read each task in full, work test-first, run every verification… |
+| `finishing-a-development-branch` | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the user the choices (merge… |
+| `minimal-complete-change` | Chooses the smallest change that fully solves the problem (tested, documented and safe) without speculative abstractions, and records any… |
+| `parallel-agent-work` | Runs several agents at once without collisions: tasks with explicit dependencies and non-overlapping owned paths, batches taken from the… |
+| `plugin-authoring` | Builds or changes an Anvilos plugin and its marketplace entry: the .claude-plugin/plugin.json manifest, folder layout for skills, agents,… |
+| `skill-authoring` | Writes or revises an Anvilos skill: frontmatter whose description says what it does and when to use it, the 9-section standard (or the… |
+| `subagent-driven-development` | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an independent reviewer check… |
 | `systematic-debugging` | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause with a… |
 | `test-driven-development` | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason, write the minimal… |
-| `using-anvilos` | Explains how Anvilos components are discovered, selected, combined, and handed off. Use at session start when the repository is configured… |
-| `workflow-authoring` | Designs resumable playbooks and native dynamic workflow modules with safe fallbacks. Use when creating or modifying a Anvilos workflow. |
+| `using-anvilos` | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate phases, the core engine… |
+| `workflow-authoring` | Designs Anvilos workflows in both forms: portable Markdown playbooks (docs/anvilos/workflows) any session can follow, and native dynamic… |
 | `workflow-resume` | Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual repository, then continuing… |
-| `worktree-management` | Creates and manages isolated Git worktrees for parallel or risky development. Use when isolation materially reduces collisions or protects… |
+| `worktree-management` | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored location, one branch per worktree,… |
 | `writing-plans` | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, exact tests and verification… |
 
 **Agents (6)**
