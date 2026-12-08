@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3 and 0.3.0)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0 and 0.3.1)
 
 ## Inventory
 
@@ -97,6 +97,11 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
   - re-checking the same snapshot reported 0 changes.
 - **Whole-branch review fixes:** 1 Critical and 9 Important findings, plus 1 Minor raised to Important. Each fix has a regression test in `anvilos-tests/engine/design-review-fixes.test.mjs` that failed first.
 - **Suite:** 336 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
+
+## 0.3.1 additions
+
+- The seven deferred minor findings from the 0.3.0 review are fixed, each with a regression test that failed first (`anvilos-tests/engine/design-minors.test.mjs`, 9 tests). The symlink test uses a real directory junction on Windows.
+- Suite: 345 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 

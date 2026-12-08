@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.1 — Claude Design handoff: deferred review fixes
+- **Import:**
+  - an unknown `--screens` name is refused before anything is stored;
+  - `canvas.json` with a byte-order mark loads, and a malformed one is a clear refusal instead of a stack trace;
+  - an unreadable `tokens.json` imports with a "tokens unreadable" warning (inventory and status), and `design tokens` refuses with that reason;
+  - the manifest's canvas link must be `https://`.
+- **Parser:** markup-looking text inside a screen's `<script>` or `<style>` is no longer parsed as markup, and empty elements such as `<br>` and `<img>` are no longer listed as checklist regions.
+- **Snapshot safety:** the 25 MB limit is checked from file sizes before any content is read, and symbolic links and junctions in a snapshot folder are refused.
+- **Change tracking:**
+  - a change to a screen's size, page/fixed setting or interactive flag on the canvas is a layout change (and a declined one isn't raised again);
+  - screen order and title changes are reported for information only;
+  - a screen removed and later re-added is followed again, with its artifact restored.
+
 ## 0.3.0 — Claude Design → Claude Code handoff
 - **`/anvilos-engineering:design-handoff <canvas link> | check`** with the new `claude-design-handoff` skill: snapshot a Claude Design canvas, inventory its screens, convert its tokens, review a component map, record each screen's data needs, create one task per screen, gate on the design, and prove fidelity. `check` detects canvas changes. A manual route covers sessions without the artifacts tools.
 - **Engine `design` group** (`lib/design.mjs`): `import`, `inventory`, `tokens --format css|json|tailwind`, `checklist`, `diff`, `accept`, `decline`, `link` and `status`.
