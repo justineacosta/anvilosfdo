@@ -38,27 +38,35 @@ function summary(s) {
   return { deliveryId: s.deliveryId, title: s.title, status: s.status, path: s.path, phase: s.phase, classification: s.classification, gates: s.gates, autonomy: s.autonomy, updatedAt: s.updatedAt };
 }
 
-function init(args, ctx) {
-  const id = requireArg(args, 0, 'delivery-id');
+/** Create, save and activate a new delivery. `configure(state)` may add type-specific fields (and throw to refuse) before the first save. */
+export function createDelivery(ctx, { id, title, request, classification, configure }) {
   if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
-  const classification = classificationFromFlags(ctx);
   const plan = classify(classification, ctx.config);
   const b = ctx.config.budgets;
   const state = store.newDelivery({
     id,
-    title: optFlag(ctx, 'title', id),
-    request: optFlag(ctx, 'request', optFlag(ctx, 'title', id)),
+    title,
+    request,
     projectId: projectIdFor(ctx),
     classification,
     ...plan,
     autonomy: autonomyFrom(ctx),
     budgetLimits: { agentDispatches: 40, ...(b[classification.size] || {}), retriesPerTask: b.retriesPerTask, parallelWriters: b.parallelWriters },
   }, ctx);
+  if (configure) configure(state);
   store.withLock(ctx.projectDir, id, () => {
     if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
     store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx);
   });
   store.setActive(ctx.projectDir, id);
+  return state;
+}
+
+function init(args, ctx) {
+  const id = requireArg(args, 0, 'delivery-id');
+  if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
+  const classification = classificationFromFlags(ctx);
+  const state = createDelivery(ctx, { id, title: optFlag(ctx, 'title', id), request: optFlag(ctx, 'request', optFlag(ctx, 'title', id)), classification });
   print(ctx, summary(state), s => `Delivery ${s.deliveryId} created (${s.path}, ${s.classification.size}); gates: ${s.gates.join(', ')}; active.`);
   return 0;
 }

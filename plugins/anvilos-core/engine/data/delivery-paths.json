@@ -92,6 +92,10 @@
     "infrastructure": {
       "greenfield": "maintenance",
       "brownfield": "maintenance"
+    },
+    "challenge": {
+      "greenfield": "challenge",
+      "brownfield": "challenge"
     }
   },
   "paths": {
@@ -272,6 +276,22 @@
       ],
       "playbook": null,
       "nativeWorkflow": null
+    },
+    "challenge": {
+      "phases": [
+        "00-intake",
+        "06-implementation",
+        "07-qa",
+        "10-handoff"
+      ],
+      "playbook": null,
+      "nativeWorkflow": null,
+      "gates": [
+        "scope"
+      ],
+      "contractRequired": [
+        "q01"
+      ]
     }
   },
   "contractDepth": {

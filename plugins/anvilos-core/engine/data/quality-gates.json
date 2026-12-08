@@ -36,6 +36,10 @@
     "design-fidelity": {
       "title": "Design fidelity",
       "rule": "Independent review (gate design-fidelity) of every handed-off screen's tasks against the canvas checklist; required when the delivery has a Claude Design handoff. Open critical/high findings FAIL, medium warns; stale when reviewed files change."
+    },
+    "challenge-integrity": {
+      "title": "Challenge integrity",
+      "rule": "Replaces every other quality gate for challenge deliveries. BLOCKED until the honesty guard has recorded a scan, and while it has an unwaived blocking finding or the latest submission fails its check."
     }
   }
 }

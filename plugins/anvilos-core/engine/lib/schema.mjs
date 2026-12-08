@@ -74,6 +74,17 @@ export function validateDelivery(s) {
       for (const k of ['screens', 'checks', 'changes', 'snapshots', 'declined']) if (!Array.isArray(d[k])) e.push(`design.${k}: must be an array`);
     }
   }
+  if (s.challenge !== undefined && s.challenge !== null) {
+    const c = s.challenge;
+    if (!isObj(c)) e.push('challenge: must be an object');
+    else {
+      if (!['prediction', 'algorithmic', 'system'].includes(c.kind)) e.push('challenge.kind: must be prediction, algorithmic or system');
+      for (const k of ['startedAt', 'deadline']) if (typeof c[k] !== 'string' || Number.isNaN(Date.parse(c[k]))) e.push(`challenge.${k}: must be an ISO time string`);
+      if (!['max', 'min'].includes(c.direction)) e.push('challenge.direction: must be max or min');
+      if (c.target !== null && c.target !== undefined && typeof c.target !== 'number') e.push('challenge.target: must be a number or null');
+      for (const k of ['deadlineHistory', 'hidden', 'expected', 'testData', 'waivers', 'submissions']) if (!Array.isArray(c[k])) e.push(`challenge.${k}: must be an array`);
+    }
+  }
   return e;
 }
 

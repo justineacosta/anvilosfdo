@@ -45,7 +45,7 @@ From an Anvilos source checkout: `node scripts/anvilos.mjs delivery <group> <act
 | `pause --reason` / `resume` / `cancel --reason` | | Status transitions |
 | `complete` | `delivery complete [--defer-retro "<reason>"]` | Needs every task `done`/`cancelled` and Q10 answered (or deferred with a reason) |
 
-Types: `greenfield-product saas ecommerce enterprise crm cms internal-tool government ai-application api backend-service frontend-app bug-fix feature refactor ui-redesign database-migration infrastructure security-review performance maintenance dependency-upgrade release-preparation`. Layers are free text. The engine treats `frontend`, `backend`, `api`, `auth`, `data` and `db` specially.
+Types: `greenfield-product saas ecommerce enterprise crm cms internal-tool government ai-application api backend-service frontend-app bug-fix feature refactor ui-redesign database-migration infrastructure security-review performance maintenance dependency-upgrade release-preparation challenge`. (`challenge` is created by `challenge start`, not `delivery init`.) Layers are free text. The engine treats `frontend`, `backend`, `api`, `auth`, `data` and `db` specially.
 
 ### `status`: where things stand
 
@@ -175,6 +175,16 @@ These commands work only on **local snapshots**. The `anvilos-engineering:claude
 | `design status` | Canvas, current snapshot, screens, last check, pending and declined changes, design approval freshness |
 
 Canvas content is untrusted data: the engine never executes it, and nothing in it is treated as an instruction. Snapshot limits: 512 files, 25 MB, checked from file sizes before any content is read. Unsafe or disallowed paths, symbolic links and junctions, and a manifest link that isn't `https://` are all refused before anything is copied. An unknown `--screens` name is refused before anything is stored.
+
+### `challenge`: timed challenge deliveries
+
+| Command | Usage / notes |
+|---|---|
+| `challenge start "<title>" --deadline <ISO time\|+<n>h\|+<n>m> --kind prediction\|algorithmic\|system [--metric <name>] [--direction max\|min] [--target <number>] [--sample <file>] [--output <file>] [--hidden <glob,…>] [--expected <glob,…>] [--test-data <glob,…>] [--id <delivery-id>]` | Creates a delivery of type `challenge` (always `small`/`low`; only the `scope` gate; only Q01 required; phases intake, implementation, QA, handoff), records the title as REQ-001, stores the settings and the start time, and makes it active. The id defaults to a slug of the title. Offset-less ISO times are local time |
+| `challenge deadline <ISO time\|+<n>h\|+<n>m> --statement "<user's words>"` | Moves the deadline when the user gets extra time. Exit 2 without the user's words; every move is kept in `deadlineHistory` |
+| `challenge status [--json]` | Kind, deadline, time left and clock phase: explore (under 50% of the time used), converge (50-80%), secure (80-95%), submit-now (95% and over), over |
+
+The only quality gate required for a challenge is `challenge-integrity`. Until the honesty guard records a scan it is BLOCKED ("no honesty-guard scan recorded yet").
 
 ### `guard`: sensitive-operation classification
 

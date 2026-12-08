@@ -16,6 +16,7 @@ const TAGGED_GATES = ['accessibility', 'docs', 'operational'];
 const NEGATIVE_REVIEW = ['changes-requested', 'rejected'];
 
 export function requiredQualityGates(state, knowledge, config) {
+  if (state.path === 'challenge') return ['challenge-integrity'];
   const c = state.classification;
   const req = ['requirements', 'tests'];
   if (knowledge?.scripts?.build || knowledge?.scripts?.typecheck) req.push('build');
@@ -58,6 +59,10 @@ function evaluateRaw(state, gate, ctx) {
     return fpCache.get(key) === e.fingerprint;
   };
   const live = state.tasks.filter(t => t.status !== 'cancelled');
+  if (gate === 'challenge-integrity') {
+    // Placeholder until the honesty guard (challenge guard) records its scans.
+    return { status: 'BLOCKED', reasons: ['no honesty-guard scan recorded yet'], basis };
+  }
   if (gate === 'requirements') {
     const approved = state.requirements.filter(r => r.status === 'approved');
     if (!approved.length) return { status: 'BLOCKED', reasons: ['no approved requirements'], basis };
