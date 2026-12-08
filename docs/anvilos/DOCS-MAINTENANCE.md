@@ -71,6 +71,6 @@ npm test          # includes the docs drift tests: versions, counts, links, cata
 npm run evals
 ```
 
-CI runs the same checks on every pull request (Linux, Windows and macOS; Node 20 and 24), including the docs drift tests.
+CI runs the same checks on every pull request (Linux; Node 20 and 24), including the docs drift tests.
 
 Then write the docs report in the PR template's checklist and in the final message.

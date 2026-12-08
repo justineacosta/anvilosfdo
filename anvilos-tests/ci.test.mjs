@@ -15,9 +15,10 @@ test('CI workflow exists and runs on pull requests and pushes to main', () => {
   assert.match(y, /^\s{2}push:\s*\n\s{4}branches:\s*\[\s*main\s*\]/m);
 });
 
-test('CI tests every supported OS and Node line with Python, and runs validate, tests and evals', () => {
+test('CI runs on Linux for every supported Node line with Python, and runs validate, tests and evals', () => {
   const y = read();
-  for (const os of ['ubuntu-latest', 'windows-latest', 'macos-latest']) assert.ok(y.includes(os), os);
+  assert.ok(y.includes('runs-on: ubuntu-latest'), 'Linux runner');
+  for (const os of ['windows-latest', 'macos-latest']) assert.ok(!y.includes(os), `${os}: CI is Linux-only by decision`);
   assert.match(y, /node:\s*\[\s*20\s*,\s*24\s*\]/);
   const min = JSON.parse(readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).engines.node.replace(/[^\d]/g, '');
   assert.match(y, new RegExp(`node:\\s*\\[\\s*${min}\\b`), 'the matrix starts at the engines.node minimum');

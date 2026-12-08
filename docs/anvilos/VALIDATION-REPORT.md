@@ -105,7 +105,7 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 
 ## CI (Unreleased)
 
-- `.github/workflows/ci.yml` runs validate, tests and evals on ubuntu, windows and macos runners with Node 20 and 24, plus native `claude plugin validate` for all 7 plugins.
+- `.github/workflows/ci.yml` runs validate, tests and evals on Linux (ubuntu) runners with Node 20 and 24, plus native `claude plugin validate` for all 7 plugins. Windows is covered by local runs; macOS is untested.
 - The results of the first run on the CI pull request are recorded in that PR.
 - `anvilos-tests/ci.test.mjs` guards the workflow's triggers, matrix and steps.
 

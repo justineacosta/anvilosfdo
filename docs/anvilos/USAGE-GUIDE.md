@@ -771,7 +771,7 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
   - reading a canvas needs Claude's artifacts tools and only works for the canvas owner (otherwise use the manual route);
   - fidelity is proven by a checklist plus review, not pixel comparison;
   - the real-canvas check covered import, inventory, tokens and diff; the model-side live script 16 hasn't been run.
-- **Tested on Windows only.** macOS and Linux are untested.
+- **Tested on Windows (locally) and Linux (CI).** macOS is untested.
 - **The GitHub marketplace route** (§2.3) is untested.
 - **Impact analysis uses text matching**, not a call graph.
 - **Budgets count dispatches, retries and writers.** Real token or cost metering is roadmap P4.

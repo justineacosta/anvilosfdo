@@ -143,7 +143,7 @@ claude plugin validate plugins/<name>    # native Claude Code validation, per pl
 ```
 
 The same checks run in **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on every pull request and every push to main:
-- validate, tests and evals on Linux, Windows and macOS with Node 20 and 24 (Python included);
+- validate, tests and evals on Linux with Node 20 and 24 (Python included);
 - native `claude plugin validate` for all 7 plugins.
 
 - **Repository rules:** [CLAUDE.md](CLAUDE.md) and [docs/anvilos/CONTRIBUTING.md](docs/anvilos/CONTRIBUTING.md).
