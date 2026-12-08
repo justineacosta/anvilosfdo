@@ -24,7 +24,7 @@ Make building, testing and deploying the software repeatable and safe, with ever
 4. **Least privilege:** pipeline tokens with only the permissions each job needs (`permissions:` per workflow), short-lived cloud credentials (OIDC) instead of long-lived keys, separate roles per environment.
 5. **Validate locally:** formatter and linter, `terraform validate` and `terraform plan` (or the tool's preview), container build, and a pipeline syntax check. Read the plan: every create, change and destroy must be expected.
 6. **Write the rollback** before applying: the previous image tag or commit, `plan` of the revert, and data that can't be rolled back.
-7. **Hand off for apply:** applying infrastructure or deploying needs `approve --op infra` (or `deploy`) `--target <env> --statement "<user's words>"` via `anvilos-core:delivery-orchestrator`, then the user or release manager runs it.
+7. **Hand off for apply:** applying infrastructure needs `approve --op infra --target <env> --statement "<user's words>"` (and a deploy needs `approve --op deploy --target <env> --statement "<user's words>"`) via `anvilos-core:delivery-orchestrator`, then the user or release manager runs it.
 
 ## Decision rules
 - **Plan output is the review artifact:** a plan with an unexpected destroy or replace stops the change.
