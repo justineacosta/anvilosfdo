@@ -214,7 +214,7 @@ test('PENDING never exceeds PENDING_CAP', () => {
   assert.ok(PENDING.size <= PENDING_CAP, `PENDING has ${PENDING.size} skills; the cap is ${PENDING_CAP}`);
 });
 
-const ENGINE_GROUPS = 'task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project';
+const ENGINE_GROUPS = 'task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project|registry|status|debt|budget|delivery|recover|checkpoint|guard|canvas|approvals|reject|accept';
 test('no non-core skill calls the engine directly (cli path, ENGINE placeholder or anvilos wrapper)', () => {
   const wrapper = new RegExp('`anvilos (' + ENGINE_GROUPS + ') ');
   for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) {
@@ -224,11 +224,31 @@ test('no non-core skill calls the engine directly (cli path, ENGINE placeholder 
   }
 });
 
-test('engine commands are written in full in rewritten skills', () => {
-  for (const s of rewritten) {
-    for (const [span] of s.text.matchAll(/`[^`\n]*\bapprove --op [^`\n]*`/g)) assert.match(span, /--statement/, `${s.id}: ${span}`);
-    for (const [span] of s.text.matchAll(/`[^`\n]*\bcr approve[^`\n]*`/g)) assert.match(span, /cr approve <?CR-/, `${s.id}: ${span}`);
-    for (const [span] of s.text.matchAll(/`[^`\n]*\bcontract answer [^`\n]*`/g)) assert.match(span, /--status/, `${s.id}: ${span}`);
+/** Inline code spans and the lines of fenced code blocks: the places a model copies commands from. */
+function codeSpans(text) {
+  const out = [];
+  const fenced = text.replace(/```[^\n]*\n([\s\S]*?)```/g, (_, body) => { out.push(...body.split('\n')); return ''; });
+  for (const [span] of fenced.matchAll(/`[^`\n]+`/g)) out.push(span);
+  return out;
+}
+function componentFiles() {
+  const out = SKILLS.map(s => ({ id: s.id, text: s.text }));
+  for (const plugin of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
+    for (const kind of ['agents', 'commands']) {
+      const dir = path.join(REPO_ROOT, 'plugins', plugin, kind);
+      if (!existsSync(dir)) continue;
+      for (const f of readdirSync(dir)) if (f.endsWith('.md')) out.push({ id: `${plugin}/${kind}/${f}`, text: readFileSync(path.join(dir, f), 'utf8') });
+    }
+  }
+  return out;
+}
+test('engine commands are written in full in every skill, agent and command (inline and fenced code)', () => {
+  for (const c of componentFiles()) {
+    for (const span of codeSpans(c.text)) {
+      if (/\bapprove --op /.test(span)) assert.match(span, /--statement/, `${c.id}: ${span}`);
+      if (/\bcr approve\b/.test(span)) assert.match(span, /cr approve <?CR/, `${c.id}: ${span}`);
+      if (/\bcontract answer /.test(span)) assert.match(span, /--status/, `${c.id}: ${span}`);
+    }
   }
 });
 

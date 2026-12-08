@@ -52,7 +52,7 @@ Capture procedural knowledge so a model can follow it to a correct, verified res
 
 ## Verification and evidence
 - `npm test` runs `anvilos-tests/skill-depth.test.mjs` (sections, boundary, full command forms, links, handoffs) and `npm run validate` checks frontmatter and engine references; inside a delivery, record them with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" evidence run --task <id> --kind test -- npm test`.
-- Regenerate with `npm run docs:catalog` and `registry audit --out docs/anvilos/CAPABILITY-AUDIT.md`.
+- Regenerate with `npm run docs:catalog` and, in this repository, `node plugins/anvilos-core/engine/cli.mjs registry audit --out docs/anvilos/CAPABILITY-AUDIT.md` (an installed plugin's engine would scan its own copy instead).
 - Run `claude plugin validate plugins/<plugin>` when the Claude CLI is available.
 
 ## Example

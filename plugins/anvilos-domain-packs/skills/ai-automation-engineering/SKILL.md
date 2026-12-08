@@ -21,7 +21,7 @@ Automate a defined business process with an AI step that is accurate enough, che
 1. **Map the workflow:** trigger, inputs, the AI step, downstream actions, who is affected by a wrong result, and today's manual baseline (time and error rate).
 2. **Constrain the output:** a JSON schema or a fixed label set, validated in code; invalid output is retried once and then sent for review.
 3. **Ground the step:** give the model the reference data it needs (policies, product lists) instead of relying on its memory.
-4. **Route by confidence and impact:** high-confidence, low-impact results proceed automatically; low-confidence or high-impact ones go to a human review queue.
+4. **Route by confidence and impact:** high-confidence, low-impact results proceed automatically; low-confidence or high-impact ones go to a human review queue. Model-reported confidence is not a probability: calibrate the threshold on the labelled set (choose the value where automatic results meet the target accuracy) and re-check it after any prompt or model change.
 5. **Make actions idempotent:** a workflow run ID and an idempotency key on every side effect, so retries don't duplicate emails, tickets or payments.
 6. **Plan for failure:** timeouts, retries with backoff, a fallback (rules, a different model or manual handling) when the model provider is down.
 7. **Measure:** a labelled test set from real (anonymised) cases, accuracy per class against a threshold, and production monitoring of review rate, corrections and cost.

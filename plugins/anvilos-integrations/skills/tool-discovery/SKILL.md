@@ -55,7 +55,7 @@ Choose tools from evidence of what's installed and authorised, not from assumpti
 - Missing capabilities go in the result's blockers, with the options offered to the user.
 
 ## Example
-Task: open a pull request. Discovery: `gh --version` works; `gh auth status` shows the user logged in with `repo` scope; no GitHub MCP server is connected. Choice: `gh pr create`. If `gh` had been missing, the report would say so and offer three options: install `gh`, connect a GitHub connector, or open the PR from the compare URL by hand.
+Task: the user asked to open a pull request for their branch. The user asked for the pull request, so the external write is authorised. Discovery: `gh --version` works; `gh auth status` shows the user logged in with `repo` scope; no GitHub MCP server is connected. Choice: `gh pr create`. If `gh` had been missing, the report would say so and offer three options: install `gh`, connect a GitHub connector, or open the PR from the compare URL by hand.
 
 ## Handoffs
 - MCP design and review → `anvilos-integrations:mcp-integration`.

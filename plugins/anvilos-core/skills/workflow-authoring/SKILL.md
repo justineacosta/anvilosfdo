@@ -24,7 +24,7 @@ Turn a repeated multi-phase job into a workflow that can be followed step by ste
    - the body uses only the provided globals: `agent`, `parallel`, `pipeline`, `phase`, `log` and `args`;
    - each `agent(...)` prompt is a bounded task with its scope, its outputs and the line that it may not perform production, destructive or external-write operations.
 4. **Keep fan-out bounded:** a small number of agents per phase, read-only analysis where possible, and a merge step that reconciles their findings.
-5. **Make it resumable:** each phase writes its result so a rerun can skip finished phases; state lives in the delivery record, not in agent memory.
+5. **Make it resumable:** record each phase's outcome in the delivery (tasks, evidence, artifacts) so a resumed session can see which phases are finished; native modules don't persist results themselves, so the playbook says how to resume (`anvilos-core:workflow-resume`).
 6. **Put approvals at phase boundaries:** the workflow stops and asks; it never records approval itself.
 7. **Validate:** the repo validator parses each module's meta and body; add or update an eval scenario when behaviour changes.
 
@@ -52,7 +52,7 @@ Turn a repeated multi-phase job into a workflow that can be followed step by ste
 
 ## Verification and evidence
 - `npm run validate` checks that each module's meta is the first statement and its body parses; `npm run evals` runs the orchestration scenarios; inside a delivery, record them with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" evidence run --task <id> --kind test -- npm run evals`.
-- Regenerate `docs/anvilos/WORKFLOW-CATALOG.md` content and the capability audit when a workflow is added.
+- Update `docs/anvilos/WORKFLOW-CATALOG.md` by hand (it has no generator) and regenerate the capability audit when a workflow is added.
 
 ## Example
 A "dependency-upgrade" workflow: the playbook has three phases (inventory, upgrade in batches, verify) with an approval before merging. The native module's meta lists the same three phases; the inventory phase runs two read-only agents in `parallel` (supply-chain auditor and codebase scout), and the upgrade phase is left to the implementer agent through the orchestrator. The validator first failed because a comment came before `export const meta`; moving it below fixed the parse.

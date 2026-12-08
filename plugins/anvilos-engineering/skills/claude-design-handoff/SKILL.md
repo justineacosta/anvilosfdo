@@ -81,7 +81,7 @@ Run this on `/anvilos-engineering:design-handoff check`, and whenever `/anvilos-
 1. Take a fresh snapshot with the same steps as the handoff, into a new scratch folder.
 2. Run `design diff <snapshot>`. Summarise the changes by kind: added, removed, layout, style, copy, and tokens.
 3. If anything changed (screens or the design system), the design approval is stale and the changed screens' tasks are blocked. Offer the draft: `cr add --input .anvilos/deliveries/<id>/reports/design-cr-draft.json`. It carries `designSnapshot`, and `design accept` only takes the change request created for that snapshot.
-   - If the user approves the change request, run `cr approve` with their words, then `design accept <NNN> --cr <CR-id>`, then re-approve the design gate, then rebuild and re-review the changed screens. Only the latest check can be accepted. Screens you didn't accept keep their accepted version.
+   - If the user approves the change request, run `cr approve <CR-id> --statement "<user's words>"`, then `design accept <NNN> --cr <CR-id>`, then re-approve the design gate, then rebuild and re-review the changed screens. Only the latest check can be accepted. Screens you didn't accept keep their accepted version.
    - If the user keeps the current design, run `design decline <NNN> --statement "<their words>"`.
 4. A check that finds nothing keeps no copy of the canvas. If a screen goes back to its accepted version, its older pending change is resolved as reverted.
 5. If the artifacts tools are unavailable, say the check **could not run**. Never report "no changes" without a fresh snapshot.
