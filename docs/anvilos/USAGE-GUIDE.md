@@ -960,19 +960,19 @@ Generated from the capability registry. Every agent has a full contract and leas
 |---|---|
 | `seo` | Entry point for search visibility work: identifies the SEO question (technical, content, local, international, e-commerce, schema,… |
 | `seo-agentic-readiness` | Evaluates whether site content and interfaces are understandable and accessible to automated agents. Use for agent… |
-| `seo-analytics` | Interprets Search Console and analytics exports with dimensions, caveats, and actionable findings. Use when analytics data is supplied or… |
+| `seo-analytics` | Interprets Search Console and web analytics exports the user supplies: impressions, clicks, CTR and position by query, page, device and… |
 | `seo-audit` | Runs a structured site-wide SEO audit with evidence, severity, and prioritized actions. Use for site-wide audits; use seo-page for a… |
-| `seo-backlinks` | Analyzes supplied link data for authority, relevance, anchors, risks, and opportunities. Use when backlink datasets or provider access are… |
-| `seo-competitor` | Compares competing sites using supplied or accessible evidence without inventing traffic or ranking data. Use for competitor and SERP… |
+| `seo-backlinks` | Analyses backlink data the user supplies (Search Console links report or a link tool's export): referring domains, relevance, anchor text… |
+| `seo-competitor` | Compares the site with named search competitors using evidence the user supplies or that can be legitimately accessed: which page types… |
 | `seo-content` | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, original and written by… |
 | `seo-content-brief` | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle that makes the piece… |
-| `seo-drift` | Compares an established SEO baseline with current observations to identify material changes. Use for periodic monitoring when a baseline… |
-| `seo-ecommerce` | Reviews product/category SEO, product data, faceted navigation, variants, and commerce schema. Use for e-commerce SEO. |
+| `seo-drift` | Monitors SEO signals against a recorded baseline: saved robots.txt, sitemaps and key templates' titles, canonicals, meta robots, hreflang… |
+| `seo-ecommerce` | E-commerce SEO: category and product pages that serve buyers, faceted navigation that doesn't create crawl traps, canonical handling of… |
 | `seo-geo` | Evaluates content structure and source quality for discoverability and citation in AI answer experiences. Use for generative-engine… |
 | `seo-images` | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dimensions, responsive sizes,… |
 | `seo-international` | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid hreflang sets with… |
 | `seo-keyword-research` | Organises keyword opportunities from real data: queries from Search Console, the user's keyword tools, site search, support and sales… |
-| `seo-local` | Reviews local landing pages, business identity consistency, local schema, reviews, and local intent. Use for local business SEO. |
+| `seo-local` | Improves visibility for local searches: one useful page per real location, consistent business name, address and phone across the site and… |
 | `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
 | `seo-programmatic` | Plans template-generated page sets (locations, integrations, comparisons, product combinations) that each give real, unique value: a data… |
 | `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended properties, markup… |

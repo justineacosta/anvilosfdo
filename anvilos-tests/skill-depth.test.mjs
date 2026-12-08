@@ -103,18 +103,12 @@ export const REWRITE_SCOPE = new Set([
 /** Skills not rewritten yet. Each batch removes its skills; this list may only shrink. */
 export const PENDING = new Set([
   'anvilos-seo:seo-agentic-readiness',
-  'anvilos-seo:seo-analytics',
   'anvilos-seo:seo-audit',
-  'anvilos-seo:seo-backlinks',
-  'anvilos-seo:seo-competitor',
-  'anvilos-seo:seo-drift',
-  'anvilos-seo:seo-ecommerce',
   'anvilos-seo:seo-geo',
-  'anvilos-seo:seo-local',
 ]);
 
 /** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites. Raising it is a visible change that review must catch. */
-export const PENDING_CAP = 9;
+export const PENDING_CAP = 3;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
