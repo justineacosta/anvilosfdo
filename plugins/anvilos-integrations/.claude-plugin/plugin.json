@@ -1,7 +1,7 @@
 {
   "name": "anvilos-integrations",
   "displayName": "Anvilos Integrations",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Safe integration engineering for MCP, GitHub, Vercel, Supabase, browser automation, APIs, webhooks, and external services.",
   "author": {
     "name": "Justine Acosta"

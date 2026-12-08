@@ -9,7 +9,7 @@ description: >-
 
 ## Protocol (spec §31)
 1. Find the delivery: `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" delivery list` (the active one is starred). If the user named one, use `delivery use <id>`.
-2. **Reconcile before doing anything else:** `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" recover reconcile --json`. It is read-only and never re-runs commands. It reports:
+2. **Reconcile before doing anything else:** `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" recover reconcile --json`. It changes no work state (it only appends a `recover.reconciled` history entry) and never re-runs commands. It reports:
    - interrupted tasks
    - missing or stale evidence
    - stale approvals and contract answers

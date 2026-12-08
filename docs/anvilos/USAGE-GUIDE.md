@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.2.2.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.2.3.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.2.2.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.2.3.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -219,6 +219,16 @@ You talk to Claude normally. The slash commands are shortcuts into the right ski
 6. Independent reviewers (`anvilos-quality:code-reviewer`, `anvilos-quality:security-reviewer`) review the work, and their findings are recorded.
 7. Claude computes **release readiness**, shows the Q08/Q09 reports, and asks for **release approval**. Deployment is a separate step you run, or explicitly authorize per environment.
 8. Handoff: the final report, the board, and a retrospective (Q10).
+
+**Just say "use anvilos".** You don't have to remember the slash commands.
+- **"use anvilos"** or **"anvilos help"** loads the `anvilos` router skill. It runs `status --brief`:
+  - If a delivery is in progress, it shows where things stand and offers `/anvilos-core:resume`.
+  - If not, it says so and offers the command menu (delivery, plan, status, resume, impact, audit).
+
+  It starts nothing until you name a task.
+- **"use anvilos to add CSV export to the orders page"** names a task, so it goes into the full delivery loop above, exactly like `/anvilos-core:delivery`.
+
+Plain words depend on Claude matching the router skill's description. The slash commands always work.
 
 **Checking in at any time:** type `/anvilos-core:status`. **After a crash or a new session:** type `/anvilos-core:resume`. The session-start hook also shows the active delivery's status.
 
@@ -529,7 +539,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | Skill | Example | Result |
 |---|---|---|
 | `delivery-orchestrator` | "Deliver the CSV export feature with Anvilos" | The full governed loop (§4) |
-| `anvilos` (router) | "What's the right Anvilos path for adding SSO?" | Classifies the work, runs `registry route`, and recommends a path and capabilities |
+| `anvilos` (router) | "use anvilos" · "anvilos help" · "use anvilos to add SSO" | The entry point for plain words. With no task, it checks for an active delivery and offers resume or the command menu. With a task, it classifies the work, runs `registry route`, and hands substantial work to `delivery-orchestrator` |
 | `change-impact-analysis` | "What breaks if I rename `Order.total`?" | Engine impact facts plus compatibility analysis; a change request if scope changes |
 | `delivery-retrospective` | "Run the retrospective for shipping-total" | Evidence-backed Q10; policy changes listed only as proposals |
 | `workflow-resume` | "We crashed mid-delivery; pick it up" | Reconcile-first resume |
@@ -726,7 +736,7 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 
 ## 11. Known limitations
 
-- **Live model-behaviour evaluations haven't been run.** The 14 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
+- **Live model-behaviour evaluations haven't been run.** The 15 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
 - **Approval records are an audit trail, not authentication.**
 - **Tested on Windows only.** macOS and Linux are untested.
 - **The GitHub marketplace route** (§2.3) is untested.
@@ -753,7 +763,7 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | Skill | What it is for |
 |---|---|
 | `agent-authoring` | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or revising a subagent. |
-| `anvilos` | Primary Anvilos entry point and skill router. Classifies a request, discovers which capabilities are actually available, selects the… |
+| `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
 | `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
 | `brainstorming` | Clarifies intent and resolves decisions before creative or materially ambiguous work begins. Use before new features, redesigns, business… |
 | `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |

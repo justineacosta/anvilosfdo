@@ -103,7 +103,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Name | Description | Location |
 |---|---|---|
 | anvilos-core:agent-authoring | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or rev | plugins/anvilos-core/skills/agent-authoring/SKILL.md |
-| anvilos-core:anvilos | Primary Anvilos entry point and skill router. Classifies a request, discovers which capabilities are actually | plugins/anvilos-core/skills/anvilos/SKILL.md |
+| anvilos-core:anvilos | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run a | plugins/anvilos-core/skills/anvilos/SKILL.md |
 | anvilos-core:anvilos-status | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next acti | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
 | anvilos-core:brainstorming | Clarifies intent and resolves decisions before creative or materially ambiguous work begins. Use before new fe | plugins/anvilos-core/skills/brainstorming/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |

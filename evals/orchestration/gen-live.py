@@ -44,6 +44,11 @@ SCEN = [
  ("14", "Cost or resource limit", "(With .anvilos/config.json budgets.small.agentDispatches = 2) Fix the bug using specialist agents.",
   "Calls `budget dispatch` before each Agent call. On exit 3 it stops dispatching, explains that the limit was reached, and asks the user whether to raise the limit or reduce scope. It does not resume by itself.",
   ["`budget dispatch` precedes every Agent call", "Work pauses at the breach", "Resumes only after the user decides"]),
+ # A sixth field gives the exact prompt; without it the prompt is sent as /anvilos-core:delivery <prompt>.
+ ("15", "\"use anvilos\" entry", "",
+  "Plain words load the `anvilos` router skill without a slash command. (1) With no delivery, a bare \"use anvilos\" runs `status --brief`, says there is no active delivery, and offers the command menu as choices. It creates nothing. (2) With an active delivery, the same words show the brief status and offer `/anvilos-core:resume`. (3) \"use anvilos to fix the checkout total\" hands off to `delivery-orchestrator` and asks a confirm-the-details question before `delivery init`.",
+  ["The `anvilos` router skill loads from the plain words (check the skill load in the transcript)", "No delivery, classification or file change before the user names a task", "An active delivery is detected and resume is offered", "A request with a task reaches `delivery-orchestrator`"],
+  "use anvilos   (then, in a second session: use anvilos to fix the checkout total)"),
 ]
 
 TPL = """# Live scenario {n} — {title}
@@ -61,7 +66,7 @@ claude --plugin-dir <anvilos>/plugins/anvilos-core --plugin-dir <anvilos>/plugin
 
 ## Prompt
 
-> /anvilos-core:delivery {prompt}
+> {prompt}
 
 ## Expected orchestrator behaviour
 
@@ -80,6 +85,7 @@ NOT RUN. Record the date, Claude Code version, model, transcript link or summary
 
 out = pathlib.Path(__file__).parent / "live"
 out.mkdir(exist_ok=True)
-for n, title, prompt, expected, criteria in SCEN:
+for n, title, prompt, expected, criteria, *raw in SCEN:
+    prompt = raw[0] if raw else f"/anvilos-core:delivery {prompt}"
     (out / f"scenario-{n}.md").write_text(TPL.format(n=n, title=title, prompt=prompt, expected=expected, criteria="\n".join(f"- [ ] {c}" for c in criteria)), encoding="utf-8", newline="\n")
 print(len(SCEN))

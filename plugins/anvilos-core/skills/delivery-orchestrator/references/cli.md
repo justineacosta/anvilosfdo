@@ -140,7 +140,7 @@ Review gates count only **independent**, **current** reviews: the reviewer must 
 
 ### `recover` and `checkpoint`: interruption and recovery
 
-`recover reconcile` is read-only. It never re-runs anything. It reports interrupted tasks, missing or stale evidence, stale approvals and answers, HEAD movement since the last checkpoint, uncommitted changes outside any task's owned paths, and stale project knowledge, plus the earliest invalid phase and next actions. `checkpoint <label>` snapshots state.
+`recover reconcile` changes no work state: tasks, evidence, approvals, answers and phases stay as they are, and it only appends a `recover.reconciled` entry to the history. It never re-runs anything. It reports interrupted tasks, missing or stale evidence, stale approvals and answers, HEAD movement since the last checkpoint, uncommitted changes outside any task's owned paths, and stale project knowledge, plus the earliest invalid phase and next actions. `checkpoint <label>` snapshots state.
 
 ### `impact`: change impact facts
 

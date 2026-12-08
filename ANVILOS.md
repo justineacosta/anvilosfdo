@@ -4,7 +4,7 @@
 
 The goal is not to make every task use every capability. Anvilos discovers what is available and selects the smallest safe set needed for the current work.
 
-**Inventory (0.2.2):**
+**Inventory (0.2.3):**
 - 7 plugins
 - 97 skills, 57 specialist agents (16 with full orchestrator contracts), 20 slash commands
 - 13 dynamic workflows, 23 playbooks, 9 templates, 11 integration guides
@@ -21,9 +21,11 @@ The goal is not to make every task use every capability. Anvilos discovers what 
 Related commands:
 - `/anvilos-core:plan`: plan only, up to the implementation gate
 - `/anvilos-core:status`
-- `/anvilos-core:resume`: read-only reconciliation, then continue
+- `/anvilos-core:resume`: reconciliation (changes no work state), then continue
 - `/anvilos-core:impact`
 - `/anvilos-core:improve`
+
+Plain words work too. "use anvilos" or "anvilos help" loads the `anvilos` router, which offers to resume an active delivery or shows the command menu. "use anvilos to <task>" starts a governed delivery.
 
 **New here? Start with the [usage guide](docs/anvilos/USAGE-GUIDE.md)**: setup, a verified walkthrough, and an example for every command, workflow and plugin. Architecture: [docs/anvilos/ORCHESTRATOR.md](docs/anvilos/ORCHESTRATOR.md).
 

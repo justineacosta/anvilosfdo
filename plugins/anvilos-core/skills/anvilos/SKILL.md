@@ -1,15 +1,35 @@
 ---
 name: anvilos
 description: >-
-  Primary Anvilos entry point and skill router. Classifies a request, discovers which capabilities are actually available, selects the
-  lightest safe path, and hands multi-step deliveries to the delivery-orchestrator. Use for broad development requests or when the
-  correct Anvilos capability is unclear.
+  Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",
+  "start anvilos", or otherwise asks for Anvilos by name, with or without a task. Also use for broad development requests or when the
+  correct Anvilos capability is unclear. Classifies a request, discovers which capabilities are actually available, selects the lightest
+  safe path, and hands multi-step deliveries to the delivery-orchestrator. With no task it checks for an active delivery and offers
+  resume, status or a short command menu.
 ---
 
 # Anvilos
 
 ## Purpose
 Route each request to the smallest sufficient set of capabilities. Hand substantial work to the `delivery-orchestrator` skill, which drives the anvilos-core engine.
+
+## Bare requests ("use anvilos" with no task)
+When the user asks for Anvilos by name but gives no task (for example "use anvilos", "anvilos help", "start anvilos"):
+1. Run `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" status --brief`.
+   - **A delivery is active** (exit 0): show the brief status. Offer to resume it with `/anvilos-core:resume`, which starts with `recover reconcile` and never re-runs anything. Also offer to see full status with `/anvilos-core:status`, or to start something new.
+   - **No active delivery** (exit 1, "no active delivery"): say so in one line.
+   - **The engine can't run** (Node missing, plugin not loaded): say so, and give the install check from the usage guide.
+2. Ask what the user wants to do, offering this menu as choices, not as a wall of text:
+   - `/anvilos-core:delivery <goal>`: a full governed delivery, from intake to handoff.
+   - `/anvilos-core:plan <goal>`: plan only, stopping at the implementation gate.
+   - `/anvilos-core:status`: where a delivery stands.
+   - `/anvilos-core:resume`: continue after an interruption.
+   - `/anvilos-core:impact <change>`: what a change would affect.
+   - `/anvilos-core:audit`: discover the project and get an evidence-backed discovery report.
+3. Do not create a delivery, classify, or start work until the user names a task.
+
+## Requests with a task ("use anvilos to …")
+"Use anvilos to add CSV export", "fix this with anvilos" and similar requests name a task. Follow the routing procedure below with that task. Substantial work goes to `delivery-orchestrator`, exactly as `/anvilos-core:delivery <task>` would.
 
 ## Routing procedure
 1. Read the request, the project's instructions and the relevant code before asking anything. Ask one confirm-the-details question when the intended behaviour is not settled.
