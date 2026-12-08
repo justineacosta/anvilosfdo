@@ -66,7 +66,7 @@
 
 **Interfaces:** Consumes `clockPhase`. Produces `challengeSummary(state, nowIso) → { phase, msLeft, best: evidence|null, target, submitted: boolean }` exported from `lib/challenge.mjs` (best is `null` until Task 3; Task 3 fills it in).
 
-- [ ] **Step 1: Failing tests:** `status --brief shows time left, phase and submission state for a challenge` (line matches `/^Challenge: .* left · phase explore · best none · target 0\.85 · submission none$/m`); `entering secure without a submission adds a next action` (unit test on a state with `startedAt` 10:00, deadline 20:00, now 18:10: `nextActions[0]` matches `/produce a checked submission from the best attempt/`); `task start of an analysis task in secure warns but succeeds`.
+- [ ] **Step 1: Failing tests:** `status --brief shows time left, phase and submission state for a challenge` (line matches `/^Challenge: .* left · phase explore · best none · target 0\.85 · submission none$/m`); `entering secure without a submission adds a next action` (unit test on a state with `startedAt` 10:00, deadline 20:00, now 18:10: `nextActions[0]` matches `/produce a checked submission from the best attempt/`); `task start of an analysis task in secure warns but succeeds`; `past the deadline, score run and challenge submit still work but print "deadline passed"` (helper `deadlineNote(state, nowIso) → string|null` in `lib/challenge.mjs`, used by Tasks 3 and 6).
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** the file, `npm test` → PASS.
 - [ ] **Step 5: Commit:** `feat(engine): challenge clock in status and the session brief`
 
