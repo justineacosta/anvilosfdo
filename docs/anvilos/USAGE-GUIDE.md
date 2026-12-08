@@ -450,6 +450,7 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 |---|---|---|
 | `/anvilos-engineering:requirements [goal]` | `/anvilos-engineering:requirements Customer self-service refunds` | Actors, flows, constraints, edge cases, out-of-scope items and testable acceptance criteria |
 | `/anvilos-engineering:canvas [feature]` | `/anvilos-engineering:canvas New onboarding checklist` | Plan Canvas: 1–4 distinct mockups in your design system. Each is registered as an artifact, which adds the design gate; approval is recorded only from your words. Can also publish the delivery board |
+| `/anvilos-engineering:design-handoff <canvas link> | check` | `/anvilos-engineering:design-handoff https://claude.ai/artifact/…` | Hands off a Claude Design canvas: snapshot, screen inventory, tokens in your theme format, a reviewed component map, data needs, one task per screen and the design gate. `check` compares a fresh snapshot and turns any change into a change request (see §9, "Hand off a Claude Design canvas") |
 | `/anvilos-engineering:wire [module]` | `/anvilos-engineering:wire customer management screens` | Connects screens, forms, APIs and persistence end to end, removes mocks and dead buttons, and adds workflow tests |
 
 ### anvilos-quality
@@ -797,7 +798,7 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 ### anvilos-engineering
 
-**Skills (14)**
+**Skills (15)**
 
 | Skill | What it is for |
 |---|---|
@@ -805,6 +806,7 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | `application-audit` | Inventories screens, flows, data, APIs, permissions, implementation gaps, and risks. Use when auditing an existing application or… |
 | `architecture-planning` | Designs system boundaries, component responsibilities, trade-offs, and architecture decision records. Use when a change affects system… |
 | `backend-engineering` | Implements backend routes, services, domain logic, persistence, and operational safeguards. Use for backend feature development. |
+| `claude-design-handoff` | Hands off a Claude Design canvas (a claude.ai/artifact link to a design canvas with screens and a design system) to code through a… |
 | `data-contract-engineering` | Maintains typed contracts and validation at boundaries between services and clients. Use when schemas or payloads cross module/service… |
 | `database-engineering` | Designs relational/document models, constraints, indexes, transactions, and data access patterns. Use for database-backed feature work or… |
 | `design-system-engineering` | Builds and governs tokens, primitives, components, themes, and usage conventions. Use when establishing, extending, or auditing a product… |

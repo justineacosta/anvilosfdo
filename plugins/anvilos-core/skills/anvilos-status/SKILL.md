@@ -20,4 +20,5 @@ description: >-
    - the next action
 3. When asked about capabilities, run `registry scan` and report counts and overlaps. Installed status may be "unknown" if the plugins directory can't be read.
 4. For a visual view, run `canvas render` and use the plan-canvas skill to show or publish the board.
-5. Report only what the engine shows. If the record looks stale (for example the HEAD moved), recommend `recover reconcile` rather than guessing.
+5. **Claude Design canvas:** when the brief shows a `Design:` line, run `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" design status` and report pending or declined canvas changes. Offer, or run when asked, the `anvilos-engineering:claude-design-handoff` change check (it needs the artifacts tools; without them, say the check could not run).
+6. Report only what the engine shows. If the record looks stale (for example the HEAD moved), recommend `recover reconcile` rather than guessing.

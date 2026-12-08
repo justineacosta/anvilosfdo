@@ -35,7 +35,7 @@ When the user asks for Anvilos by name but gives no task (for example "use anvil
 1. Read the request, the project's instructions and the relevant code before asking anything. Ask one confirm-the-details question when the intended behaviour is not settled.
 2. **Classify.** Run `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" delivery classify --type <type> --size <small|standard|large> --risk <…> --layers <…>` to preview the delivery path, gates and required contract questions. This writes nothing.
 3. **Discover capabilities.** Run `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" registry route <intent> --json`.
-   - Intents: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, change-impact, retrospective.
+   - Intents: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, design-handoff, change-impact, retrospective.
    - Use only what the registry reports as available. Bare names resolve to installed equivalents first (for example superpowers), then the bundled Anvilos copies.
 4. **Decide the path.**
    - **Standard or large classification, or several specialists involved:** load `delivery-orchestrator` and follow it. It creates the delivery record, works through the ten-question contract, and stops at the gates.

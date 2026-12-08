@@ -73,7 +73,7 @@ Rules:
 
 `registry scan [--json]` · `registry route <intent> [--json]` · `registry audit [--out <file>]`
 
-Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers) over bundled Anvilos copies.
+Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning design-handoff change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers) over bundled Anvilos copies.
 
 ### `req` and `cr`: requirements, traceability, change requests
 

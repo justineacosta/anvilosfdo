@@ -1,5 +1,5 @@
 {
-  "$comment": "Routing table (spec \u00a79, \u00a723 subset), converted from skills/anvilos/references/routing-matrix.md. Bare names resolve by capabilityPreference (installed equivalents such as superpowers win over bundled anvilos-core copies). primary/specialists are skills; agents are agents.",
+  "$comment": "Routing table (spec §9, §23 subset), converted from skills/anvilos/references/routing-matrix.md. Bare names resolve by capabilityPreference (installed equivalents such as superpowers win over bundled anvilos-core copies). primary/specialists are skills; agents are agents.",
   "intents": {
     "new-feature": {
       "primary": [
@@ -167,6 +167,22 @@
       ],
       "agents": [
         "anvilos-engineering:ux-design-reviewer"
+      ]
+    },
+    "design-handoff": {
+      "primary": [
+        "anvilos-engineering:claude-design-handoff"
+      ],
+      "specialists": [
+        "anvilos-engineering:design-system-engineering",
+        "anvilos-engineering:frontend-engineering",
+        "anvilos-engineering:plan-canvas"
+      ],
+      "agents": [
+        "anvilos-engineering:frontend-engineer",
+        "anvilos-engineering:design-system-engineer",
+        "anvilos-engineering:ux-design-reviewer",
+        "anvilos-quality:accessibility-reviewer"
       ]
     },
     "change-impact": {

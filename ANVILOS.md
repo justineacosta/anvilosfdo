@@ -6,7 +6,7 @@ The goal is not to make every task use every capability. Anvilos discovers what 
 
 **Inventory (0.2.3):**
 - 7 plugins
-- 97 skills, 57 specialist agents (16 with full orchestrator contracts), 20 slash commands
+- 98 skills, 57 specialist agents (16 with full orchestrator contracts), 21 slash commands
 - 13 dynamic workflows, 23 playbooks, 9 templates, 11 integration guides
 - the Full Delivery Orchestrator engine
 
