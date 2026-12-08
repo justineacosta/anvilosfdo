@@ -834,21 +834,21 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 
 | Skill | What it is for |
 |---|---|
-| `api-contract-design` | Defines stable API contracts, validation, error semantics, pagination, and versioning. Use when designing or changing APIs consumed by… |
-| `application-audit` | Inventories screens, flows, data, APIs, permissions, implementation gaps, and risks. Use when auditing an existing application or… |
-| `architecture-planning` | Designs system boundaries, component responsibilities, trade-offs, and architecture decision records. Use when a change affects system… |
-| `backend-engineering` | Implements backend routes, services, domain logic, persistence, and operational safeguards. Use for backend feature development. |
+| `api-contract-design` | Designs API contracts before implementation: resources and operations, request and response shapes, error model, authentication,… |
+| `application-audit` | Assesses an existing application before changing it: structure and stack, how it builds, tests and deploys, risk hotspots, test gaps,… |
+| `architecture-planning` | Designs the structure of a system or major feature: components and boundaries, data and integration flows, quality attributes and… |
+| `backend-engineering` | Implements server-side behaviour: request handling, business logic, persistence, background jobs and integrations, with validation at the… |
 | `claude-design-handoff` | Hands off a Claude Design canvas (a claude.ai/artifact link to a design canvas with screens and a design system) to code through a… |
-| `data-contract-engineering` | Maintains typed contracts and validation at boundaries between services and clients. Use when schemas or payloads cross module/service… |
-| `database-engineering` | Designs relational/document models, constraints, indexes, transactions, and data access patterns. Use for database-backed feature work or… |
-| `design-system-engineering` | Builds and governs tokens, primitives, components, themes, and usage conventions. Use when establishing, extending, or auditing a product… |
+| `data-contract-engineering` | Maintains typed, validated contracts for data crossing boundaries (API payloads, events, files, shared types between services and… |
+| `database-engineering` | Designs and changes data models and queries: entities, keys and constraints, indexes, transactions and isolation, and query performance,… |
+| `design-system-engineering` | Builds and governs the design system: semantic design tokens, theming (including dark mode), reusable components with clear APIs and… |
 | `documentation-handoff` | Produces useful architecture, operations, API, user, and delivery documentation. Use for substantial work requiring documentation or… |
-| `form-and-workflow-engineering` | Designs reliable form lifecycles, multi-step journeys, state transitions, and recovery behavior. Use for complex forms, approvals,… |
-| `frontend-engineering` | Implements maintainable, accessible, responsive frontend experiences using project conventions. Use for frontend implementation beyond… |
-| `fullstack-wiring` | Connects screens, forms, navigation, APIs, authentication, authorization, data, and workflows end to end. Use when wiring pages or… |
+| `form-and-workflow-engineering` | Builds forms and multi-step workflows: field validation on client and server, error messaging, saving and resuming progress, permissions… |
+| `frontend-engineering` | Builds user interfaces: component structure, state and data loading, forms, loading/empty/error states, accessibility, responsiveness and… |
+| `fullstack-wiring` | Connects screens, forms, APIs, persistence and permissions end to end: traces each user action to its data and back, removes mocks and… |
 | `plan-canvas` | Plan Canvas: the visual planning and delivery-coordination layer. (A) shows or publishes the read-only delivery board rendered from the… |
 | `product-discovery` | Frames user problems, target segments, value hypotheses, scope, and outcome metrics. Use before committing to a new product or major… |
-| `requirements-engineering` | Turns goals into testable functional, non-functional, and operational requirements. Use for new products, features, integrations, or… |
+| `requirements-engineering` | Turns a request into testable requirements: actors, flows, rules, acceptance criteria, non-functional needs and explicit scope boundaries,… |
 
 **Agents (10)**
 
