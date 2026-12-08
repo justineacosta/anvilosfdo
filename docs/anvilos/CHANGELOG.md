@@ -11,6 +11,16 @@
   - its tasks can't complete until the change is accepted (approved CR, then `design accept`) or declined;
   - declined changes aren't raised again;
   - a fidelity review older than an accepted change no longer counts.
+- **Hardened after the whole-branch review:**
+  - token output can't carry canvas content as code (Tailwind is pure JSON; unsafe CSS values are refused);
+  - a design approval made before the import is stale;
+  - `design accept` needs the change request created for that snapshot, and only the latest check;
+  - every handed-off screen needs a linked task;
+  - declined additions, removals and token values are remembered;
+  - shared tasks stay blocked across screens;
+  - design-system file changes are tracked;
+  - "unverified" is shown wherever it applies;
+  - unchanged checks keep no copy.
 - **New `design-fidelity` quality gate:** an independent review (`ux-design-reviewer`) of every handed-off screen's tasks, required when a delivery has a canvas. It blocks release until satisfied.
 - **Routing intent `design-handoff`.** `/anvilos-core:resume` and `/anvilos-core:status` run or offer the canvas check, and `status --brief` shows a `Design:` line.
 - **Tests:**

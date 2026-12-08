@@ -25,7 +25,7 @@ function setup() {
   const snapDir = makeSnapshot(makeDir());
   return { dir, ctx, s, snapDir, done: () => { cleanup(dir); cleanup(snapDir); } };
 }
-const imp = (s, snapDir, ctx, id = '001') => importDesign(s, { snapshotId: id, snapshot: loadSnapshot(snapDir), manifest: loadSnapshot(snapDir).manifest }, ctx);
+const imp = (s, snapDir, ctx, id = '001', screens = []) => importDesign(s, { snapshotId: id, snapshot: loadSnapshot(snapDir), manifest: loadSnapshot(snapDir).manifest, screens }, ctx);
 const designStatus = (s) => approvalStatus(s).find(a => a.gate === 'design');
 
 function changedSnapshot(edit) {
@@ -94,7 +94,7 @@ test('accept refused before the CR is approved, allowed after; design approval s
     imp(s, snapDir, ctx);
     approve(s, { gate: 'design', decision: 'approved', statement: 'Approved' }, ctx);
     diffInto(s, snapDir, obs, ctx);
-    addChangeRequest(s, { description: 'Canvas copy change on Home', justification: 'Claude Design canvas changed after handoff' }, ctx);
+    addChangeRequest(s, { description: 'Canvas copy change on Home', justification: 'Claude Design canvas changed after handoff', designSnapshot: '002' }, ctx);
     const cr = s.changeRequests.at(-1).id;
     assert.throws(() => acceptDesign(s, '002', cr, ctx), e => e.code === 'RULE_DESIGN' && /not approved/.test(e.message));
     approveChangeRequest(s, cr, 'Yes, take the new copy', ctx);
@@ -145,7 +145,7 @@ import { recordEvidence } from '../../plugins/anvilos-core/engine/lib/evidence.m
 function handedOff() {
   const env = setup();
   const { s, snapDir, ctx } = env;
-  imp(s, snapDir, ctx);
+  imp(s, snapDir, ctx, '001', ['Home', 'Detail']);
   for (const screen of ['Home', 'Detail']) {
     addTask(s, { title: `Build ${screen}`, owner: 'anvilos-engineering:frontend-engineer', kind: 'design', ownedPaths: [`src/${screen.toLowerCase()}/**`], acceptance: [`matches ${screen}`], verification: [] }, ctx);
     linkScreenTasks(s, `${screen}.dc.html`, [s.tasks.at(-1).id]);
@@ -217,7 +217,7 @@ test('fidelity: a review recorded before an accepted canvas change no longer cou
     review(s, ctx, s.tasks.map(t => t.id));
     assert.equal(fidelity(s).status, 'PASS');
     diffInto(s, snapDir, obs, ctx);
-    addChangeRequest(s, { description: 'Home spacing', justification: 'Claude Design canvas changed after handoff' }, ctx);
+    addChangeRequest(s, { description: 'Home spacing', justification: 'Claude Design canvas changed after handoff', designSnapshot: '002' }, ctx);
     approveChangeRequest(s, s.changeRequests.at(-1).id, 'Yes', ctx);
     acceptDesign(s, '002', s.changeRequests.at(-1).id, ctx);
     const g = fidelity(s);

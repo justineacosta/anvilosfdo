@@ -691,11 +691,11 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
    - the **data needs**, which become requirements, with backend tasks routed to the backend agents.
 
    Then approve the design in your own words.
-5. The tasks: tokens, then components, then one screen task each, linked with `design link`. Sample content goes only to `fixtures/design/`.
+5. The tasks: tokens, then components, then one screen task each, linked with `design link`. Every handed-off screen needs a linked task, so hand off only the screens you'll build. Sample content goes only to `fixtures/design/`.
 6. After each screen is built, `design checklist <screen> --write` produces the checklist. Screenshots are taken with Playwright when available, and `ux-design-reviewer` reviews side by side. The `design-fidelity` gate blocks release until every screen has a fresh, independent review.
 7. Later, run `/anvilos-engineering:design-handoff check`; resume and status also offer it. `design diff` sorts changes as added, removed, layout, style, token or copy.
    - A changed screen makes the design approval stale and blocks its tasks.
-   - Approve the change request, then `design accept <NNN> --cr CR-…`, re-approve the design, and re-review the screen.
+   - Add the change request from the draft (`cr add --input …/reports/design-cr-draft.json`; it names the snapshot), approve it, then `design accept <NNN> --cr CR-…`, re-approve the design, and re-review the screen. Only the latest check can be accepted.
    - Or keep the current design with `design decline <NNN> --statement "…"`.
 
 *The manual route* (no artifacts tools, or a canvas you don't own):

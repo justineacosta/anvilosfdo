@@ -161,7 +161,7 @@ test('json: flat map with kinds', () => {
 test('tailwind: theme.extend referencing variables', () => {
   const { output } = convertTokens(TOK, 'tailwind');
   assert.ok(output.startsWith('export default'));
-  for (const s of ["'color-primary': 'var(--color-primary)'", "'space-md': '16px'", 'borderRadius', 'boxShadow', 'fontFamily']) assert.ok(output.includes(s), s);
+  for (const s of ['"color-primary": "var(--color-primary)"', '"space-md": "16px"', 'borderRadius', 'boxShadow', 'fontFamily']) assert.ok(output.includes(s), s);
 });
 
 test('unknown sections are reported', () => {

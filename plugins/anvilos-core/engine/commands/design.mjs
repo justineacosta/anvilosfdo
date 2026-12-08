@@ -2,14 +2,14 @@
 //   import <dir> [--screens A,B] [--unverified] · inventory · tokens --format css|json|tailwind [--out <path>]
 //   checklist <screen> [--write] · diff <dir> [--unverified] · accept <NNN> --cr <CR-id>
 //   decline <NNN> --statement "<user's words>" · link <screen> --tasks T-001,T-002 · status
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { EngineError } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { approvalStatus } from '../lib/approvals.mjs';
 import {
   verifySnapshot, loadSnapshot, storeSnapshot, importDesign, recordDesignDiff, acceptDesign, declineDesign,
-  linkScreenTasks, diffSnapshots, convertTokens, buildChecklist, renderChecklist,
+  linkScreenTasks, diffSnapshots, convertTokens, buildChecklist, renderChecklist, designBaseline, screenSnapshotId,
 } from '../lib/design.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
@@ -25,6 +25,8 @@ function currentSnapshot(ctx, id, state) {
 }
 
 const unverified = (ctx) => ctx.flags.unverified === true;
+const snapshotById = (ctx, id, snapId) => loadSnapshot(path.join(store.paths(ctx.projectDir, id).dir, 'design', 'snapshots', snapId));
+const isUnverified = (state, snapId) => Boolean(state.design.snapshots.find(s => s.id === snapId)?.unverified);
 const stemOf = (screen) => screen.replace(/\.dc\.html$/i, '').replace(/[^A-Za-z0-9_-]/g, '-');
 
 function doImport(args, ctx) {
@@ -49,7 +51,15 @@ function inventory(ctx) {
   const state = loadDelivery(ctx, id);
   const snap = currentSnapshot(ctx, id, state);
   const followed = new Set(state.design.screens.filter(s => !s.retired).map(s => s.path));
-  const screens = [...snap.screens].map(([p, { info }]) => {
+  const cache = new Map([[state.design.current.snapshotId, snap]]);
+  const pinnedInfo = (p) => {
+    const sid = followed.has(p) ? screenSnapshotId(state, p) : state.design.current.snapshotId;
+    if (!cache.has(sid)) cache.set(sid, snapshotById(ctx, id, sid));
+    return cache.get(sid).screens.get(p)?.info;
+  };
+  const unverifiedUsed = [...new Set([state.design.current.snapshotId, ...[...followed].map(p => screenSnapshotId(state, p))])].some(sid => isUnverified(state, sid));
+  const screens = [...snap.screens].map(([p, { info: currentInfo }]) => {
+    const info = pinnedInfo(p) ?? currentInfo;
     const board = snap.canvas.boards.find(b => b.path === p) || {};
     const components = {};
     for (const c of info.components) {
@@ -62,9 +72,9 @@ function inventory(ctx) {
     return { path: p, title: board.title ?? p, handedOff: followed.has(p), size: `${board.w}×${board.h}`, page: board.fill, interactive: board.interactive, components, links: info.links, tokens: info.tokens, rawColors: info.rawColors, tweaks: info.tweaks, loops: info.loops, conditionals: info.conditionals, errors: info.errors };
   });
   const navigation = screens.flatMap(s => s.links.map(to => ({ from: s.path, to })));
-  const out = { canvas: snap.canvas.title, designSystem: snap.tokens ? snap.dsFolder : null, screens, navigation };
+  const out = { canvas: snap.canvas.title, designSystem: snap.tokens ? snap.dsFolder : null, unverified: unverifiedUsed, screens, navigation };
   print(ctx, out, o => [
-    `Canvas "${o.canvas}" · design system: ${o.designSystem ?? 'no design system (no tokens.json)'}`,
+    `Canvas "${o.canvas}" · design system: ${o.designSystem ?? 'no design system (no tokens.json)'}${o.unverified ? ' · UNVERIFIED snapshot (no sha256 check)' : ''}`,
     ...o.screens.map(s => `- ${s.path}${s.handedOff ? '' : ' (not handed off)'} · ${s.title} · ${s.size}${s.page ? ' page' : ''}${s.interactive ? ' · interactive' : ''}\n    components: ${Object.entries(s.components).map(([n, c]) => `${n}×${c.count}`).join(', ') || 'none'} · tokens ${s.tokens.length} · raw colours ${s.rawColors}${s.tweaks.length ? ` · tweaks ${s.tweaks.join(', ')}` : ''}${s.errors.length ? `\n    PARSE ERRORS: ${s.errors.join('; ')}` : ''}`),
     `Navigation: ${o.navigation.map(n => `${n.from} → ${n.to}`).join(', ') || 'none'}`,
   ].join('\n'));
@@ -92,10 +102,14 @@ function tokens(ctx) {
 function checklist(args, ctx) {
   const id = resolveDeliveryId(ctx);
   const state = loadDelivery(ctx, id);
-  const c = buildChecklist(currentSnapshot(ctx, id, state), requireArg(args, 1, 'screen'));
+  needDesign(state);
+  const wanted = requireArg(args, 1, 'screen');
+  const hit = state.design.screens.find(s => s.path === wanted || s.path === `${wanted}.dc.html`);
+  const sid = hit ? screenSnapshotId(state, hit.path) : state.design.current.snapshotId;
+  const c = buildChecklist(snapshotById(ctx, id, sid), wanted);
   const screen = state.design.screens.find(s => s.path === c.screen);
   const url = state.artifacts.find(a => a.id === screen?.artifact)?.url ?? `${state.design.source.url}#artboard-${stemOf(c.screen)}`;
-  const md = renderChecklist(c, { url });
+  const md = renderChecklist(c, { url, snapshot: sid, unverified: isUnverified(state, sid) });
   let written = null;
   if (ctx.flags.write === true) written = store.writeDeliveryFile(ctx.projectDir, id, `reports/design-checklist-${stemOf(c.screen)}.md`, md);
   print(ctx, { ...c, url, path: written }, () => (written ? `Wrote ${written}\n\n` : '') + md);
@@ -106,22 +120,32 @@ function diff(args, ctx) {
   const src = path.resolve(ctx.projectDir, requireArg(args, 1, 'snapshot-dir'));
   const id = resolveDeliveryId(ctx);
   const out = mutate(ctx, (state) => {
-    const current = currentSnapshot(ctx, id, state);
+    const baseline = designBaseline(state, currentSnapshot(ctx, id, state));
     const stored = storeSnapshot(ctx.projectDir, id, src, { unverified: unverified(ctx) });
     const observed = loadSnapshot(stored.dir);
-    const d = diffSnapshots(current, observed, state.design.declined);
-    recordDesignDiff(state, { snapshotId: stored.id, snapshot: observed, diff: d }, ctx);
-    const relevant = state.design.changes.filter(c => c.snapshot === stored.id && c.status === 'pending');
+    const d = diffSnapshots(baseline, observed, state.design.declined);
+    const { kept } = recordDesignDiff(state, { snapshotId: stored.id, snapshot: observed, diff: d, unverified: unverified(ctx) }, ctx);
+    if (!kept) rmSync(stored.dir, { recursive: true, force: true }); // an unchanged check keeps no copy
+    const pending = state.design.changes.filter(c => c.snapshot === stored.id && c.status === 'pending');
+    const screens = pending.filter(c => c.screen).map(c => ({ screen: c.screen, kind: c.kind }));
+    const ds = pending.find(c => c.kind === 'design-system');
     let draft = null;
-    if (relevant.length) {
-      const impact = `${relevant.length} screen(s): ${relevant.map(c => `${c.screen} (${c.kind})`).join(', ')}${d.tokens.length ? `; tokens changed: ${d.tokens.map(t => t.name).join(', ')}` : ''}`;
-      draft = store.writeDeliveryFile(ctx.projectDir, id, 'reports/design-cr-draft.json', JSON.stringify({ description: `Claude Design canvas changed after handoff: ${relevant.map(c => c.screen).join(', ')}`, justification: 'Claude Design canvas changed after handoff', impact, snapshot: stored.id }, null, 2) + '\n');
+    if (pending.length) {
+      const parts = [...screens.map(s => `${s.screen} (${s.kind})`), ...(ds ? [`design system${ds.tokens.length ? ` (tokens: ${ds.tokens.join(', ')})` : ''}`] : [])];
+      draft = store.writeDeliveryFile(ctx.projectDir, id, 'reports/design-cr-draft.json', JSON.stringify({ description: `Claude Design canvas changed after handoff: ${parts.join(', ')}`, justification: 'Claude Design canvas changed after handoff', impact: `${screens.length} screen(s)${ds ? ' and the design system' : ''}: ${parts.join(', ')}`, designSnapshot: stored.id }, null, 2) + '\n');
     }
-    return { event: 'design.checked', ref: stored.id, note: `${relevant.length} change(s)`, result: { snapshot: stored.id, changed: relevant.length, screens: relevant.map(c => ({ screen: c.screen, kind: c.kind })), tokens: d.tokens, draft } };
+    return { event: 'design.checked', ref: kept ? stored.id : null, note: `${pending.length} change(s)`, result: { snapshot: kept ? stored.id : null, changed: screens.length, designSystem: Boolean(ds), screens, tokens: d.tokens, draft, unverified: unverified(ctx) } };
   }, id);
-  print(ctx, out, o => o.changed
-    ? [`Canvas changed: ${o.changed} screen(s) (snapshot ${o.snapshot}):`, ...o.screens.map(s => `  - ${s.screen}: ${s.kind}`), ...(o.tokens.length ? [`  tokens: ${o.tokens.map(t => t.name).join(', ')}`] : []), `The design approval is now stale and tasks for these screens are blocked. Change-request draft: ${o.draft} (\`cr add --input …\`), then \`design accept ${o.snapshot} --cr <CR-id>\` once approved, or \`design decline ${o.snapshot} --statement "…"\`.`].join('\n')
-    : `No changes to the handed-off screens (snapshot ${o.snapshot}).`);
+  print(ctx, out, o => {
+    const lines = [];
+    if (o.changed || o.designSystem) {
+      lines.push(`Canvas changed (snapshot ${o.snapshot}${o.unverified ? ', unverified' : ''}):`, ...o.screens.map(s => `  - ${s.screen}: ${s.kind}`));
+      if (o.designSystem) lines.push('  - design system files changed');
+    } else lines.push('No changes to the handed-off screens or the design system.');
+    if (o.tokens.length) lines.push(`  tokens changed: ${o.tokens.map(t => t.name).join(', ')}`);
+    if (o.draft) lines.push(`The design approval is now stale${o.changed ? ' and tasks for the changed screens are blocked' : ''}. Change-request draft: ${o.draft} (\`cr add --input .anvilos/deliveries/<id>/${o.draft}\`), then \`design accept ${o.snapshot} --cr <CR-id>\` once approved, or \`design decline ${o.snapshot} --statement "…"\`.`);
+    return lines.join('\n');
+  });
   return 0;
 }
 
@@ -131,7 +155,7 @@ function status(ctx) {
   const d = needDesign(state);
   const approval = approvalStatus(state).find(a => a.gate === 'design');
   const out = {
-    canvas: d.source.title, url: d.source.url, snapshot: d.current.snapshotId, unverified: d.unverified,
+    canvas: d.source.title, url: d.source.url, snapshot: d.current.snapshotId, unverified: isUnverified(state, d.current.snapshotId),
     screens: d.screens.filter(s => !s.retired).length, lastCheck: d.checks.at(-1)?.at ?? null,
     pending: d.changes.filter(c => c.status === 'pending').map(c => ({ screen: c.screen, kind: c.kind, snapshot: c.snapshot })),
     declined: d.declined.length, designApproval: approval?.status ?? 'not-required', designApprovalReason: approval?.reason ?? null,

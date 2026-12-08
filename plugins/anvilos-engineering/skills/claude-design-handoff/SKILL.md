@@ -65,7 +65,7 @@ Engine commands are named here by group (`design import`, `approve design`, `tas
   - `verification` = the project's test, build and lint commands;
   - depends on the components task.
 - **Data needs:** backend and API tasks for the matching requirements.
-- After adding the screen tasks, run `design link <screen> --tasks T-…` for each screen. This is what blocks a task when its screen changes, and what the `design-fidelity` gate covers.
+- After adding the screen tasks, run `design link <screen> --tasks T-…` for **every** handed-off screen. This is what blocks a task when its screen changes, and what the `design-fidelity` gate covers. A handed-off screen with no linked task blocks release; hand off only the screens you will build (`--screens`).
 - Then the normal orchestrator loop: implementation approval, `budget dispatch`, task start, submit, and evidence.
 
 ## Verify fidelity
@@ -80,10 +80,11 @@ After a screen task's verification passes:
 Run this on `/anvilos-engineering:design-handoff check`, and whenever `/anvilos-core:resume` or `/anvilos-core:status` finds a linked canvas (`design status`).
 1. Take a fresh snapshot with the same steps as the handoff, into a new scratch folder.
 2. Run `design diff <snapshot>`. Summarise the changes by kind: added, removed, layout, style, copy, and tokens.
-3. If anything changed: the design approval is stale and the changed screens' tasks are blocked. Offer the draft (`reports/design-cr-draft.json`, `cr add --input …`).
-   - If the user approves the change request, run `cr approve` with their words, then `design accept <NNN> --cr <CR-id>`, then re-approve the design gate, then rebuild and re-review the changed screens.
+3. If anything changed (screens or the design system), the design approval is stale and the changed screens' tasks are blocked. Offer the draft: `cr add --input .anvilos/deliveries/<id>/reports/design-cr-draft.json`. It carries `designSnapshot`, and `design accept` only takes the change request created for that snapshot.
+   - If the user approves the change request, run `cr approve` with their words, then `design accept <NNN> --cr <CR-id>`, then re-approve the design gate, then rebuild and re-review the changed screens. Only the latest check can be accepted. Screens you didn't accept keep their accepted version.
    - If the user keeps the current design, run `design decline <NNN> --statement "<their words>"`.
-4. If the artifacts tools are unavailable, say the check **could not run**. Never report "no changes" without a fresh snapshot.
+4. A check that finds nothing keeps no copy of the canvas. If a screen goes back to its accepted version, its older pending change is resolved as reverted.
+5. If the artifacts tools are unavailable, say the check **could not run**. Never report "no changes" without a fresh snapshot.
 
 ## Manual route
 For when the artifacts tools are missing, or the canvas isn't the user's:

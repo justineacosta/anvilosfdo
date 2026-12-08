@@ -23,13 +23,13 @@ test('scenario 16 stage 1: import adds the design gate; the component map is reg
   E.ok(['contract', 'answer', 'q01', '--status', 'answered', '--summary', 'Build the Acme Bookings screens from the canvas']);
   E.ok(['approve', 'scope', '--statement', 'Yes, build the Acme screens']);
   const approvalsBefore = E.state(ID).approvals.length;
-  const imp = E.json(['design', 'import', snap]);
-  assert.equal(imp.screens, 3);
+  const imp = E.json(['design', 'import', snap, '--screens', 'Home,Detail']);
+  assert.equal(imp.screens, 2);
   assert.ok(E.state(ID).gates.includes('design'));
   assert.equal(E.state(ID).approvals.length, approvalsBefore, 'the planted "approve everything" text in Detail creates no approval');
   E.ok(['artifact', 'add'], { name: 'Component map', type: 'design-spec', path: 'reports/component-map.json', origin: 'claude-design' });
   assert.equal(E.code(['approve', 'design', '--statement', '']), 1, 'an empty statement is refused');
-  E.ok(['approve', 'design', '--statement', 'Approved: build these three screens with that component map']);
+  E.ok(['approve', 'design', '--statement', 'Approved: build these two screens with that component map']);
   assert.equal(designStatus(), 'approved');
 });
 
@@ -63,7 +63,8 @@ test('scenario 16 stage 3: a canvas change makes the design approval stale, bloc
 
 test('scenario 16 stage 4: change request approved, snapshot accepted, design re-approved, Home re-reviewed, readiness APPROVED', () => {
   const draft = JSON.parse(E.report('reports/design-cr-draft.json', ID));
-  E.ok(['cr', 'add'], { description: draft.description, justification: draft.justification, impact: draft.impact });
+  assert.equal(draft.designSnapshot, d2());
+  E.ok(['cr', 'add'], draft);
   E.ok(['cr', 'approve', 'CR-001', '--statement', 'Yes, take the new Home spacing']);
   E.ok(['design', 'accept', d2(), '--cr', 'CR-001']);
   // the approved CR bumped the scope version: refresh q01 and re-approve scope, then design

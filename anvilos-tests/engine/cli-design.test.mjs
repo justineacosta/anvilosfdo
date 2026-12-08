@@ -91,12 +91,12 @@ test('design diff after an edit writes a CR draft; status shows the pending chan
     assert.equal(d.json.changed, 1);
     assert.equal(d.json.snapshot, '002');
     const draft = JSON.parse(readFileSync(path.join(dir, '.anvilos/deliveries/d1/reports/design-cr-draft.json'), 'utf8'));
-    assert.equal(draft.snapshot, '002');
+    assert.equal(draft.designSnapshot, '002');
     assert.match(draft.impact, /Home\.dc\.html \(style\)/);
     assert.match(E(['design', 'status']).stdout, /1 pending change/);
     assert.match(E(['status', '--brief']).stdout, /Design: Acme Bookings · 3 screens · 1 pending change/);
     assert.equal(E(['design', 'accept', '002']).status, 1);
-    writeFile(dir, 'cr.json', JSON.stringify({ description: draft.description, justification: draft.justification, impact: draft.impact }));
+    writeFile(dir, 'cr.json', JSON.stringify(draft));
     assert.equal(E(['cr', 'add', '--input', 'cr.json']).status, 0);
     assert.equal(E(['design', 'accept', '002', '--cr', 'CR-001']).status, 2);
     assert.equal(E(['cr', 'approve', 'CR-001', '--statement', 'Yes, take the new spacing']).status, 0);

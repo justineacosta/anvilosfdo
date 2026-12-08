@@ -95,7 +95,8 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
   - inventory: 9 component types, 539 instances, 111 links between screens, 18 raw colours, **0 parse errors**;
   - tokens converted to CSS (242 lines);
   - re-checking the same snapshot reported 0 changes.
-- **Suite:** 323 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
+- **Whole-branch review fixes:** 1 Critical and 9 Important findings, plus 1 Minor raised to Important. Each fix has a regression test in `anvilos-tests/engine/design-review-fixes.test.mjs` that failed first.
+- **Suite:** 336 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 
