@@ -4,8 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
-const ROUTED_AGENTS={'anvilos-core':['delivery-lead','workflow-planner','codebase-scout','plan-reviewer','workflow-state-auditor','context-curator'],'anvilos-engineering':['product-analyst','system-architect','backend-engineer','frontend-engineer','fullstack-wiring-engineer'],'anvilos-quality':['code-reviewer','security-reviewer','qa-architect','test-engineer'],'anvilos-operations':['release-manager']};
-const CONTRACT_SECTIONS=['Role','Responsibilities','Scope boundaries','Inputs','Outputs','Skills','Tools','Permissions','Dependencies','Quality expectations','Handoff','Completion criteria'];
+const CONTRACT_SECTIONS=['Role','Responsibilities','Scope boundaries','Inputs','Outputs','Skills','Tools','Permissions','Dependencies','Quality expectations','Handoff','Completion criteria','Method','Required report'];
+// Agents whose full contract is still being written (deepen-skills project). This list may only shrink.
+const AGENTS_PENDING=new Set(["anvilos-domain-packs:ai-agent-architect","anvilos-domain-packs:crm-cms-specialist","anvilos-domain-packs:data-engineer","anvilos-domain-packs:ecommerce-architect","anvilos-domain-packs:game-systems-engineer","anvilos-domain-packs:growth-engineer","anvilos-domain-packs:mobile-engineer","anvilos-domain-packs:saas-tenant-architect","anvilos-engineering:api-architect","anvilos-engineering:database-architect","anvilos-engineering:design-system-engineer","anvilos-engineering:integration-engineer","anvilos-engineering:ux-design-reviewer","anvilos-integrations:browser-automation-specialist","anvilos-integrations:github-integration-engineer","anvilos-integrations:mcp-architect","anvilos-integrations:provider-contract-reviewer","anvilos-integrations:supabase-integration-specialist","anvilos-integrations:vercel-integration-specialist","anvilos-operations:devops-engineer","anvilos-operations:documentation-specialist","anvilos-operations:incident-commander","anvilos-operations:migration-reviewer","anvilos-operations:sre-reviewer","anvilos-quality:accessibility-reviewer","anvilos-quality:performance-engineer","anvilos-quality:privacy-reviewer","anvilos-quality:supply-chain-auditor","anvilos-quality:threat-modeler","anvilos-seo:seo-analytics","anvilos-seo:seo-competitor","anvilos-seo:seo-content","anvilos-seo:seo-content-strategist","anvilos-seo:seo-ecommerce","anvilos-seo:seo-geo","anvilos-seo:seo-international","anvilos-seo:seo-lead","anvilos-seo:seo-local","anvilos-seo:seo-performance","anvilos-seo:seo-schema","anvilos-seo:seo-technical"]);
 const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
 const marketPath=path.join(root,'.claude-plugin','marketplace.json');
 const market=readJson(marketPath);
@@ -37,10 +38,10 @@ for (const entry of market?.plugins||[]) {
 function* walk(dir){ for(const entry of readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,entry.name);if(entry.isDirectory())yield*walk(p);else yield p;} }
 function checkAgentContract(file, plugin){
   const name=path.basename(file,'.md');
-  if(!(ROUTED_AGENTS[plugin]||[]).includes(name)) return;
+  if(AGENTS_PENDING.has(`${plugin}:${name}`)) return;
   const text=readFileSync(file,'utf8');
   const missing=CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}[ \\t]*$`,'m').test(text));
-  if(missing.length) errors.push(`${path.relative(root,file)}: orchestrator-routed agent is missing contract sections: ${missing.join(', ')}`);
+  if(missing.length) errors.push(`${path.relative(root,file)}: agent is missing contract sections: ${missing.join(', ')}`);
 }
 function checkEngineRefs(file, plugin){
   const text=readFileSync(file,'utf8');
