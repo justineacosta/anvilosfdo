@@ -874,13 +874,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `accessibility-audit` | Audits and fixes accessibility against WCAG 2.2 AA: semantics, keyboard and focus, contrast, forms, motion and responsive use, combining… |
 | `code-review` | Independent review of a change against its task and requirements: correctness, regressions, security, data integrity and maintainability,… |
 | `dependency-supply-chain` | Reviews third-party dependencies and build inputs: known vulnerabilities, licences, pinning and lockfiles, provenance and update risk. Use… |
-| `performance-engineering` | Profiles and improves rendering, APIs, data access, resource use, and Core Web Vitals. Use when performance is a requirement or evidence… |
-| `privacy-data-governance` | Reviews personal-data flows, minimization, retention, access, consent, and deletion obligations. Use when handling personal, customer,… |
+| `performance-engineering` | Measures before it optimises: sets a budget, takes a reproducible baseline, profiles to find the real bottleneck (rendering, API latency,… |
+| `privacy-data-governance` | Maps the personal data a change collects, stores, logs or shares, then checks purpose, minimisation, consent where required, access,… |
 | `regression-analysis` | Works out what a change could break beyond its own task (callers, shared modules, data, contracts, configuration) and which tests prove it… |
 | `release-quality-gates` | Decides whether a delivery is ready to release using the Anvilos quality gates and computed readiness: what each gate needs, what blocks… |
-| `reliability-review` | Examines failure modes, timeouts, retries, idempotency, resilience, and recovery. Use for systems with important availability or data… |
+| `reliability-review` | Reviews how a system behaves when things fail: dependencies, timeouts, retries, idempotency, overload, partial failure, data integrity and… |
 | `security-engineering` | Reviews and hardens application security: authentication, authorization, input handling, secrets, session and data exposure, with findings… |
-| `test-automation-engineering` | Creates stable, maintainable automation suites and reliable test environments. Use when building or repairing automated test infrastructure. |
+| `test-automation-engineering` | Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data and environments, end-to-end… |
 | `testing-qa` | Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and records real test runs as… |
 | `threat-modeling` | Models how a system or feature could be attacked before or during design: assets, trust boundaries, data flows, STRIDE threats and abuse… |
 
