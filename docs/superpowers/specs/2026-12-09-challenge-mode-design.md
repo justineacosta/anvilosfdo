@@ -1,6 +1,6 @@
 # Challenge Mode: Design
 
-**Status:** draft for approval · **Date:** 2026-12-09 · **Target version:** 0.5.0
+**Status:** approved by the user · **Date:** 2026-12-09 · **Target version:** 0.5.0
 
 ## Intent and why
 
