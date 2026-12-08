@@ -126,3 +126,51 @@ test('declined fingerprints suppress a repeated change', () => {
   assert.equal(kindOf(d, 'Home.dc.html'), 'unchanged');
   assert.equal(d.changed, 0);
 });
+
+// ---- Task 3: token conversion ----
+import { convertTokens, flattenTokens } from '../../plugins/anvilos-core/engine/lib/design.mjs';
+const TOK = JSON.parse(F['project/ds/acme/tokens.json']);
+const block = (css, sel) => { const i = css.indexOf(sel + '{'); return i < 0 ? '' : css.slice(i, css.indexOf('}', i) + 1); };
+
+test('css: light in :root, dark in [data-theme="dark"]', () => {
+  const { output } = convertTokens(TOK, 'css');
+  const root = block(output, ':root'), dark = block(output, '[data-theme="dark"]');
+  assert.ok(root.includes('--color-primary: #cc785c;'));
+  assert.ok(dark.includes('--color-primary: #e08a6e;'));
+  assert.ok(root.includes('--color-canvas: #faf9f5;'));
+  assert.ok(!dark.includes('--color-canvas'));
+  assert.ok(root.includes('--shadow-soft: 0 1px 3px rgba(0,0,0,.1);'));
+  assert.ok(dark.includes('--shadow-soft: 0 1px 3px rgba(0,0,0,.5);'));
+  assert.ok(root.includes('--space-md: 16px;'));
+  assert.ok(root.includes('--font-sans: Inter, sans-serif;'));
+  assert.ok(root.includes('--font-body-md: 400 16px/1.5 var(--font-sans);'));
+});
+
+test('json: flat map with kinds', () => {
+  const flat = flattenTokens(TOK);
+  assert.deepEqual(flat['space-md'], { light: '16px', kind: 'spacing' });
+  assert.deepEqual(flat['color-primary'], { light: '#cc785c', dark: '#e08a6e', kind: 'color', usage: 'Brand colour.' });
+  assert.equal(flat['shadow-soft'].kind, 'shadow');
+  assert.equal(flat['font-sans'].kind, 'font');
+  assert.deepEqual(flat['font-body-md'], { light: '400 16px/1.5 var(--font-sans)', kind: 'type' });
+  const json = JSON.parse(convertTokens(TOK, 'json').output);
+  assert.deepEqual(json.tokens['radius-sm'], { light: '4px', kind: 'radius' });
+  assert.deepEqual(json.passthrough, { motion: {} });
+});
+
+test('tailwind: theme.extend referencing variables', () => {
+  const { output } = convertTokens(TOK, 'tailwind');
+  assert.ok(output.startsWith('export default'));
+  for (const s of ["'color-primary': 'var(--color-primary)'", "'space-md': '16px'", 'borderRadius', 'boxShadow', 'fontFamily']) assert.ok(output.includes(s), s);
+});
+
+test('unknown sections are reported', () => {
+  assert.deepEqual(convertTokens(TOK, 'css').notConverted, ['motion']);
+  assert.deepEqual(convertTokens(TOK, 'tailwind').notConverted, ['motion']);
+  assert.deepEqual(convertTokens(TOK, 'json').notConverted, []);
+});
+
+test('no design system and unknown format', () => {
+  assert.throws(() => convertTokens(null, 'css'), e => e.code === 'NO_DESIGN_SYSTEM' && e.exitCode === 1);
+  assert.throws(() => convertTokens(TOK, 'scss'), e => e.code === 'USAGE');
+});
