@@ -44,7 +44,9 @@ export function briefStatus(state, ctx) {
   ];
   for (const i of s.issues.slice(-6)) lines.push(`Issue: ${i}`);
   for (const a of s.nextActions.slice(0, 4)) lines.push(`Next: ${a}`);
-  if (!s.nextActions.length) lines.push('Next: continue the current phase; see `status --json` for details.');
+  if (s.status === 'completed') lines.push('Next: delivery completed. Production release and client acceptance are separate decisions (`approve --op deploy`, `accept --client`).');
+  else if (s.status === 'cancelled') lines.push('Next: delivery cancelled; nothing further to do.');
+  else if (!s.nextActions.length) lines.push('Next: continue the current phase; see `status --json` for details.');
   return lines.slice(0, 25).join('\n');
 }
 
