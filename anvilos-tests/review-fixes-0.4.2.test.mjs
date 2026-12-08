@@ -53,3 +53,16 @@ test('the 0.4.0 validation line counts Node tests only', () => {
   assert.doesNotMatch(t, /361 tests pass \(Node and Python\)/);
   assert.match(t, /367 Node tests and 10 Python tests pass/);
 });
+
+test('SEO agents match their skills and tools', () => {
+  const scripts = new Set(readdirSync(path.join(REPO_ROOT, SEO, 'scripts')).filter(f => f.endsWith('.py')));
+  for (const f of readdirSync(path.join(REPO_ROOT, SEO, 'agents')).filter(x => x.endsWith('.md'))) {
+    const t = read(`${SEO}/agents/${f}`);
+    const tools = (/^tools:\s*(.+)$/m.exec(t)?.[1] || '').split(',').map(s => s.trim());
+    const sec = (h) => (t.split(`## ${h}\n`)[1] || '').split('\n## ')[0];
+    assert.match(sec('Skills'), /`anvilos-seo:[a-z-]+`/, `${f} lists no SEO skill`);
+    const named = [...(sec('Method') + sec('Responsibilities')).matchAll(/\b([a-z_]+\.py)\b/g)].map(m => m[1]);
+    if (named.length) assert.ok(tools.includes('Bash'), `${f} names scripts but has no Bash`);
+    if (tools.includes('Bash')) assert.ok([...sec('Method').matchAll(/\b([a-z_]+\.py)\b/g)].some(m => scripts.has(m[1])), `${f} has Bash but its Method names no real script`);
+  }
+});

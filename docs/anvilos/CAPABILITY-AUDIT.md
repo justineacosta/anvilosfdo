@@ -86,14 +86,14 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-quality:test-engineer | Read, Grep, Glob, Edit, Write, Bash | sonnet | complete | plugins/anvilos-quality/agents/test-engineer.md |
 | anvilos-quality:threat-modeler | Read, Grep, Glob | opus | complete | plugins/anvilos-quality/agents/threat-modeler.md |
 | anvilos-seo:seo-analytics | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-analytics.md |
-| anvilos-seo:seo-competitor | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-competitor.md |
+| anvilos-seo:seo-competitor | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-competitor.md |
 | anvilos-seo:seo-content | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-content.md |
-| anvilos-seo:seo-content-strategist | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-content-strategist.md |
-| anvilos-seo:seo-ecommerce | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-ecommerce.md |
-| anvilos-seo:seo-geo | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-geo.md |
+| anvilos-seo:seo-content-strategist | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-content-strategist.md |
+| anvilos-seo:seo-ecommerce | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-ecommerce.md |
+| anvilos-seo:seo-geo | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-geo.md |
 | anvilos-seo:seo-international | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-international.md |
 | anvilos-seo:seo-lead | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-lead.md |
-| anvilos-seo:seo-local | Read, Grep, Glob | sonnet | complete | plugins/anvilos-seo/agents/seo-local.md |
+| anvilos-seo:seo-local | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-local.md |
 | anvilos-seo:seo-performance | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-performance.md |
 | anvilos-seo:seo-schema | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-schema.md |
 | anvilos-seo:seo-technical | Read, Grep, Glob, Bash | sonnet | complete | plugins/anvilos-seo/agents/seo-technical.md |

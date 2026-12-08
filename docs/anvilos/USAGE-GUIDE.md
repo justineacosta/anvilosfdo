@@ -986,14 +986,14 @@ Generated from the capability registry. Every agent has a full contract and leas
 | Agent | Model | Tools | What it does |
 |---|---|---|---|
 | `seo-analytics` | sonnet | Read, Grep, Glob, Bash | Analyzes supplied Search Console/analytics exports and reports metric definitions/limitations. |
-| `seo-competitor` | sonnet | Read, Grep, Glob | Researches competitor page strategy using available dated, attributable evidence. |
+| `seo-competitor` | sonnet | Read, Grep, Glob, Bash | Researches competitor page strategy using available dated, attributable evidence. |
 | `seo-content` | sonnet | Read, Grep, Glob, Bash | Content quality and intent specialist for usefulness, accuracy, originality, and structure. |
-| `seo-content-strategist` | sonnet | Read, Grep, Glob | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
-| `seo-ecommerce` | sonnet | Read, Grep, Glob | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
-| `seo-geo` | sonnet | Read, Grep, Glob | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
+| `seo-content-strategist` | sonnet | Read, Grep, Glob, Bash | Builds topic clusters, content briefs, prioritization, and internal-link plans. |
+| `seo-ecommerce` | sonnet | Read, Grep, Glob, Bash | E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data. |
+| `seo-geo` | sonnet | Read, Grep, Glob, Bash | AI search/citation readiness analyst; avoids unsupported claims about ranking or citations. |
 | `seo-international` | sonnet | Read, Grep, Glob, Bash | Reviews international URLs, hreflang, language targeting, and locale consistency. |
 | `seo-lead` | sonnet | Read, Grep, Glob, Bash | Coordinates an evidence-based SEO audit and delegates only relevant categories. |
-| `seo-local` | sonnet | Read, Grep, Glob | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
+| `seo-local` | sonnet | Read, Grep, Glob, Bash | Local SEO specialist for business identity, location landing pages, local data, and reviews. |
 | `seo-performance` | sonnet | Read, Grep, Glob, Bash | Performance and Core Web Vitals analyst; separates measured data from source-level hypotheses. |
 | `seo-schema` | sonnet | Read, Grep, Glob, Bash | Structured data specialist; checks truthful properties, JSON-LD syntax, and page parity. |
 | `seo-technical` | sonnet | Read, Grep, Glob, Bash | Technical SEO specialist for crawling, indexing, canonicalization, sitemaps, rendering, and redirects. |
