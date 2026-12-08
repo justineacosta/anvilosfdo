@@ -798,7 +798,7 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | `agent-authoring` | Defines specialist agents with bounded scope, tool permissions, and output contracts. Use when creating or revising a subagent. |
 | `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
 | `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
-| `brainstorming` | Clarifies intent and resolves decisions before creative or materially ambiguous work begins. Use before new features, redesigns, business… |
+| `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
 | `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |
 | `delivery-orchestrator` | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question Delivery… |
 | `delivery-retrospective` | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use, scope… |
@@ -809,13 +809,13 @@ Generated from the capability registry. ★ = full contract and least-privilege 
 | `plugin-authoring` | Builds valid, modular Claude Code plugins and marketplace entries. Use when creating or revising a plugin or marketplace. |
 | `skill-authoring` | Creates, tests, documents, and maintains reliable Claude Code skills. Use when creating or revising a skill. |
 | `subagent-driven-development` | Delegates independent, well-scoped implementation tasks with explicit review and integration. Use for larger plans with independent work… |
-| `systematic-debugging` | Finds root causes through evidence-driven hypothesis testing. Use for bugs, failing tests, unexpected behavior, regressions, and… |
-| `test-driven-development` | Applies a practical Red-Green-Refactor cycle for behavior changes. Use for features, bug fixes, refactors, and behavior changes when tests… |
+| `systematic-debugging` | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause with a… |
+| `test-driven-development` | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason, write the minimal… |
 | `using-anvilos` | Explains how Anvilos components are discovered, selected, combined, and handed off. Use at session start when the repository is configured… |
 | `workflow-authoring` | Designs resumable playbooks and native dynamic workflow modules with safe fallbacks. Use when creating or modifying a Anvilos workflow. |
 | `workflow-resume` | Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual repository, then continuing… |
 | `worktree-management` | Creates and manages isolated Git worktrees for parallel or risky development. Use when isolation materially reduces collisions or protects… |
-| `writing-plans` | Creates small, testable, dependency-aware implementation plans. Use after requirements and design are sufficiently clear and before… |
+| `writing-plans` | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, exact tests and verification… |
 
 **Agents (6)**
 
