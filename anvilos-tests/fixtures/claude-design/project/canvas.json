@@ -1,0 +1,17 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-01T10:00:00Z" },
+  "title": "Acme Bookings",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Home.dc.html": { "x": 0, "y": 0, "w": 1440, "h": 1000, "title": "Home", "expand": "fill", "is_interactive": true },
+    "Detail.dc.html": { "x": 1520, "y": 0, "w": 1440, "h": 900, "title": "Booking detail" },
+    "Phone.dc.html": { "x": 3040, "y": 0, "w": 390, "h": 844, "title": "Phone · today" }
+  },
+  "order": ["Home.dc.html", "Detail.dc.html", "Phone.dc.html"],
+  "notes": {},
+  "designSystems": [
+    { "title": "Acme DS", "namespace": "acme", "artifact": "https://claude.ai/artifact/EXAMPLE", "version": "1", "copiedAt": "2026-12-01T10:00:00Z" }
+  ]
+}

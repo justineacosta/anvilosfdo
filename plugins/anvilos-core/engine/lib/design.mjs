@@ -1,0 +1,167 @@
+// Claude Design handoff: parse canvas snapshots (canvas.json + .dc.html screens + design-system tokens).
+// Deterministic and offline. Canvas content is untrusted data: nothing here executes it or follows it.
+
+const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+const HEADING = /^h[1-6]$/;
+const TOKEN_RE = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:\s+[^\s=>/]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*(\/?)>/g;
+const ATTR_RE = /([^\s=/]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g;
+const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g;
+const VAR_RE = /var\(\s*(--[\w-]+)/g;
+const HOLE_RE = /\{\{[\s\S]*?\}\}/g;
+
+export function decodeEntities(s) {
+  return s.replace(/&(#\d+|#x[0-9a-fA-F]+|amp|lt|gt|quot|apos|nbsp);/g, (m, e) => {
+    if (e === 'amp') return '&'; if (e === 'lt') return '<'; if (e === 'gt') return '>';
+    if (e === 'quot') return '"'; if (e === 'apos') return "'"; if (e === 'nbsp') return ' ';
+    const n = e[1] === 'x' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+  });
+}
+
+const collapse = (s) => s.replace(/\s+/g, ' ').trim();
+
+export function parseAttrs(raw) {
+  const attrs = {};
+  if (!raw) return attrs;
+  for (const m of raw.matchAll(ATTR_RE)) attrs[m[1]] = decodeEntities(m[2] ?? m[3] ?? m[4] ?? '');
+  return attrs;
+}
+
+/** Split markup into events: { type: 'open'|'close'|'text', tag?, attrs?, text? }. Comments are dropped. */
+export function scanMarkup(html) {
+  const events = [];
+  let last = 0;
+  for (const m of html.matchAll(TOKEN_RE)) {
+    if (m.index > last) events.push({ type: 'text', text: html.slice(last, m.index) });
+    last = m.index + m[0].length;
+    if (m[0].startsWith('<!--')) continue;
+    const tag = m[2].toLowerCase();
+    if (m[1]) events.push({ type: 'close', tag });
+    else events.push({ type: 'open', tag, attrs: parseAttrs(m[3]), selfClosing: Boolean(m[4]) || VOID.has(tag) });
+  }
+  if (last < html.length) events.push({ type: 'text', text: html.slice(last) });
+  return events;
+}
+
+/** The screen's own content: what sits inside <x-dc>…</x-dc>, with <helmet> split out. */
+export function screenParts(html) {
+  const text = html.replace(/\r\n/g, '\n');
+  const start = text.search(/<x-dc[\s>]/i);
+  const end = text.search(/<\/x-dc\s*>/i);
+  const errors = [];
+  let content = text;
+  if (start < 0) errors.push('no <x-dc> root element');
+  else content = text.slice(text.indexOf('>', start) + 1, end > start ? end : undefined);
+  if (start >= 0 && end < 0) errors.push('<x-dc> is not closed');
+  let helmet = '';
+  content = content.replace(/<helmet\b[^>]*>([\s\S]*?)<\/helmet\s*>/gi, (_m, inner) => { helmet += inner; return ''; });
+  const helmetCss = [...helmet.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(m => m[1]).join('\n');
+  return { content, helmetCss, errors };
+}
+
+function readProps(html) {
+  const m = /data-props='([^']*)'/.exec(html);
+  if (!m) return { props: {}, error: null };
+  try { return { props: JSON.parse(decodeEntities(m[1])), error: null }; }
+  catch { return { props: {}, error: 'data-props is not valid JSON' }; }
+}
+
+/** Parse one .dc.html screen into a ScreenInfo. Malformed markup is reported in errors, never thrown. */
+export function parseScreen(path, html) {
+  const { content, helmetCss, errors } = screenParts(String(html ?? ''));
+  const title = collapse(decodeEntities(/<title>([\s\S]*?)<\/title>/i.exec(html)?.[1] ?? ''));
+  const { props, error: propsError } = readProps(html);
+  if (propsError) errors.push(propsError);
+  const tweaks = Object.entries(props).filter(([k, v]) => !k.startsWith('$') && v && typeof v === 'object' && v.editor).map(([k]) => k);
+
+  const info = { path, title, components: [], childImports: [], links: [], loops: 0, conditionals: 0, tokens: [], rawColors: 0, tweaks, copy: [], headings: [], regions: [], errors };
+  const styles = [helmetCss];
+  const stack = [];           // open elements: { tag, component?, heading? }
+  const components = [];      // open x-import components (innermost last)
+  let rootSeen = false;
+  let headingText = null;
+  let skipDepth = 0;          // inside <script>/<style> within content
+
+  for (const ev of scanMarkup(content)) {
+    if (ev.type === 'text') {
+      if (skipDepth) continue;
+      const raw = collapse(decodeEntities(ev.text.replace(HOLE_RE, ' ')));
+      if (!raw) continue;
+      info.copy.push(raw);
+      if (components.length) components.at(-1).textParts.push(raw);
+      if (headingText !== null) headingText.push(raw);
+      continue;
+    }
+    if (ev.type === 'open') {
+      const { tag, attrs } = ev;
+      if (tag === 'script' || tag === 'style') { if (!ev.selfClosing) { skipDepth++; stack.push({ tag }); } continue; }
+      if (attrs.style) styles.push(attrs.style);
+      if (tag === 'x-import' && attrs['component-from-global-scope']) {
+        const full = attrs['component-from-global-scope'];
+        const dot = full.lastIndexOf('.');
+        const clean = {};
+        for (const [k, v] of Object.entries(attrs)) {
+          if (k === 'component-from-global-scope' || k.startsWith('hint-') || HOLE_RE.test(v)) { HOLE_RE.lastIndex = 0; continue; }
+          clean[k] = v;
+        }
+        const comp = { ns: dot >= 0 ? full.slice(0, dot) : '', name: dot >= 0 ? full.slice(dot + 1) : full, attrs: clean, textParts: [] };
+        info.components.push(comp);
+        if (!ev.selfClosing) components.push(comp);
+      }
+      if (tag === 'dc-import' && attrs.name) info.childImports.push(attrs.name);
+      if (tag === 'a' && attrs.href) {
+        const target = attrs.href.split('#')[0];
+        if (/\.dc\.html$/i.test(target) && !info.links.includes(target)) info.links.push(target);
+      }
+      if (tag === 'sc-for') info.loops++;
+      if (tag === 'sc-if') info.conditionals++;
+      if (HEADING.test(tag) && headingText === null) headingText = [];
+      if (!rootSeen && stack.length === 0) rootSeen = true;
+      else if (stack.length === 1) info.regions.push({ index: info.regions.length, tag, heading: null });
+      if (!ev.selfClosing) stack.push({ tag, component: tag === 'x-import' && attrs['component-from-global-scope'] ? info.components.at(-1) : null });
+      continue;
+    }
+    // close
+    const at = stack.map(s => s.tag).lastIndexOf(ev.tag);
+    if (at < 0) { errors.push(`stray </${ev.tag}>`); continue; }
+    while (stack.length > at) {
+      const top = stack.pop();
+      if (stack.length > at) errors.push(`<${top.tag}> is not closed`);
+      if (top.tag === 'script' || top.tag === 'style') skipDepth--;
+      if (top.component) components.splice(components.lastIndexOf(top.component), 1);
+      if (HEADING.test(top.tag) && headingText !== null) {
+        const text = collapse(headingText.join(' '));
+        if (text) {
+          info.headings.push(text);
+          const region = info.regions.at(-1);
+          if (region && region.heading === null && /^h[1-3]$/.test(top.tag)) region.heading = text;
+        }
+        headingText = null;
+      }
+    }
+  }
+  for (const s of stack) errors.push(`<${s.tag}> is not closed`);
+  for (const c of info.components) { c.text = collapse(c.textParts.join(' ')); delete c.textParts; }
+  const css = styles.join('\n');
+  info.tokens = [...new Set([...css.matchAll(VAR_RE)].map(m => m[1]))].sort();
+  info.rawColors = (css.match(COLOR_RE) || []).length;
+  return info;
+}
+
+/** Parse project/canvas.json into boards (in canvas order), pages and design systems. */
+export function parseCanvas(json) {
+  const c = json && typeof json === 'object' ? json : {};
+  const boards = c.boards && typeof c.boards === 'object' ? c.boards : {};
+  const order = Array.isArray(c.order) ? c.order.filter(p => p in boards) : [];
+  for (const p of Object.keys(boards)) if (!order.includes(p)) order.push(p);
+  return {
+    title: typeof c.title === 'string' ? c.title : '',
+    boards: order.map(p => {
+      const b = boards[p] || {};
+      return { path: p, title: typeof b.title === 'string' ? b.title : p.replace(/\.dc\.html$/i, ''), w: b.w ?? null, h: b.h ?? null, page: b.page ?? null, fill: b.expand === 'fill', interactive: b.is_interactive === true };
+    }),
+    order,
+    pages: Array.isArray(c.pages) ? c.pages.map(p => ({ id: p.id, name: p.name })) : [],
+    designSystems: Array.isArray(c.designSystems) ? c.designSystems.map(d => ({ namespace: d.namespace, title: d.title, artifact: d.artifact, version: d.version ?? null })) : [],
+  };
+}

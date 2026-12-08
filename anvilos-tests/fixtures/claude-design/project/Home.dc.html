@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Acme Bookings, home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="ds/acme/tokens.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:inherit}
+</style>
+</helmet>
+<div data-theme="{{ theme }}" style="max-width: 1200px; margin: 0 auto; padding: var(--space-md); display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; justify-content: space-between; align-items: center">
+<h1 style="margin: 0; color: var(--color-primary)">Today's bookings</h1>
+<x-import component-from-global-scope="AcmeDS_1.Button" variant="primary" size="sm" hint-size="120px,32px"><span>New booking</span></x-import>
+</header>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0">Up next</h2>
+<sc-for list="{{ bookings }}" as="b" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; align-items: center">
+<span>{{ b.time }}</span>
+<span>{{ b.client }}</span>
+<x-import component-from-global-scope="AcmeDS_1.Tag" tone="neutral" hint-size="64px,22px">Confirmed</x-import>
+</div>
+</sc-for>
+<a href="Detail.dc.html" style="color: var(--color-primary)">Open booking</a>
+<x-import component-from-global-scope="AcmeDS_1.Button" variant="secondary" size="sm" hint-size="120px,32px"><span>See all</span></x-import>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false,"tsType":"boolean","section":"Theme"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { theme: this.props.dark ? 'dark' : 'light', bookings: [{ time: '10:00', client: 'Sam Example' }] };
+  }
+}
+</script>
+</body>
+</html>
