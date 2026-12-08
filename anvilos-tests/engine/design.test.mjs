@@ -174,3 +174,71 @@ test('no design system and unknown format', () => {
   assert.throws(() => convertTokens(null, 'css'), e => e.code === 'NO_DESIGN_SYSTEM' && e.exitCode === 1);
   assert.throws(() => convertTokens(TOK, 'scss'), e => e.code === 'USAGE');
 });
+
+// ---- Task 4: snapshots ----
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { makeDir, cleanup } from '../helpers/fixture.mjs';
+import { makeSnapshot } from '../helpers/design.mjs';
+import { verifySnapshot, storeSnapshot, loadSnapshot, readManifest } from '../../plugins/anvilos-core/engine/lib/design.mjs';
+
+const withDirs = (fn) => { const a = makeDir(), b = makeDir(); try { return fn(a, b); } finally { cleanup(a); cleanup(b); } };
+const snapRoot = (proj) => path.join(proj, '.anvilos', 'deliveries', 'd1', 'design');
+
+test('verifySnapshot accepts the fixture and loadSnapshot returns the shared shape', () => withDirs((src) => {
+  makeSnapshot(src);
+  const v = verifySnapshot(src);
+  assert.equal(v.files.length, 7);
+  const s = loadSnapshot(src);
+  assert.deepEqual([...s.screens.keys()], ['Home.dc.html', 'Detail.dc.html', 'Phone.dc.html']);
+  assert.equal(s.screens.get('Home.dc.html').info.components.length, 3);
+  assert.match(s.screens.get('Home.dc.html').fingerprints.whole, /^[0-9a-f]{64}$/);
+  assert.equal(s.tokens.name, 'Acme DS');
+  assert.equal(s.dsFolder, 'acme');
+  assert.match(s.fingerprint, /^[0-9a-f]{64}$/);
+  assert.equal(readManifest(src).source.slug, 'fixture-slug');
+}));
+
+test('rejects unsafe manifest paths before copying anything', () => {
+  for (const bad of ['../x.dc.html', '/abs.dc.html', 'project\a.dc.html', 'project/ds/../../x.css', 'project//a.dc.html']) {
+    withDirs((src, proj) => {
+      makeSnapshot(src, { manifest: m => m.files.push({ path: bad, sha256: '0'.repeat(64), size: 1 }) });
+      assert.throws(() => storeSnapshot(proj, 'd1', src), e => e.code === 'RULE_DESIGN' && e.exitCode === 2, bad);
+      assert.equal(existsSync(path.join(snapRoot(proj), 'snapshots')), false, bad);
+    });
+  }
+});
+
+test('rejects disallowed files unless they are only listed as excluded', () => withDirs((src) => {
+  makeSnapshot(src, { extra: { 'project/ds/acme/components/bundle.js': 'window.x=1' } });
+  assert.throws(() => verifySnapshot(src), e => e.code === 'RULE_DESIGN' && /not allowed/.test(e.message));
+}));
+
+test('excluded bundle is accepted when listed by hash only', () => withDirs((src) => {
+  makeSnapshot(src, { excluded: [{ path: 'project/ds/acme/components/bundle.js', sha256: 'a'.repeat(64), reason: 'component bundle (not stored)' }] });
+  assert.equal(verifySnapshot(src).files.length, 7);
+}));
+
+test('rejects sha mismatch unless unverified', () => withDirs((src) => {
+  makeSnapshot(src);
+  writeFileSync(path.join(src, 'project', 'Home.dc.html'), 'tampered');
+  assert.throws(() => verifySnapshot(src), e => e.code === 'RULE_DESIGN' && /sha256/.test(e.message));
+  assert.equal(verifySnapshot(src, { unverified: true }).files.length, 7);
+}));
+
+test('enforces the 512-file limit', () => withDirs((src) => {
+  const extra = {};
+  for (let i = 0; i < 510; i++) extra[`project/S${i}.dc.html`] = '<x-dc></x-dc>';
+  makeSnapshot(src, { extra });
+  assert.throws(() => verifySnapshot(src), e => e.code === 'RULE_DESIGN' && /512/.test(e.message));
+}));
+
+test('storeSnapshot numbers snapshots and writes .gitattributes', () => withDirs((src, proj) => {
+  makeSnapshot(src);
+  assert.equal(storeSnapshot(proj, 'd1', src).id, '001');
+  const second = storeSnapshot(proj, 'd1', src);
+  assert.equal(second.id, '002');
+  assert.ok(existsSync(path.join(second.dir, 'project', 'Home.dc.html')));
+  assert.ok(existsSync(path.join(second.dir, 'manifest.json')));
+  assert.equal(readFileSync(path.join(snapRoot(proj), '.gitattributes'), 'utf8'), '* -text\n');
+}));

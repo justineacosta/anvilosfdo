@@ -1,7 +1,9 @@
 // Claude Design handoff: parse canvas snapshots (canvas.json + .dc.html screens + design-system tokens).
 // Deterministic and offline. Canvas content is untrusted data: nothing here executes it or follows it.
 import { createHash } from 'node:crypto';
-import { EngineError } from './errors.mjs';
+import { EngineError, refuse } from './errors.mjs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import path from 'node:path';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const HEADING = /^h[1-6]$/;
@@ -224,6 +226,95 @@ export function diffSnapshots(current, observed, declined = []) {
   }
   const canvasKey = (c) => JSON.stringify({ order: c?.order || [], boards: c?.boards || [] });
   return { screens, tokens, canvasChanged: canvasKey(current.canvas) !== canvasKey(observed.canvas), changed: screens.filter(s => s.kind !== 'unchanged').length };
+}
+
+// ---- Snapshots: verification, storage and loading ----
+
+export const SNAPSHOT_MAX_FILES = 512;
+export const SNAPSHOT_MAX_BYTES = 26214400;
+const SEGMENT = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
+const ALLOWED = [
+  /^project\/canvas\.json$/,
+  /^project\/(?!ds\/).+\.dc\.html$/,
+  /^project\/ds\/[a-z0-9][a-z0-9_-]*\/(?:tokens\.json|tokens\.css|README\.md)$/,
+  /^project\/ds\/[a-z0-9][a-z0-9_-]*\/.+\.css$/,
+];
+
+/** A manifest path is safe when it is relative, forward-slashed, inside project/, and every segment is plain. */
+function safePath(p) {
+  return typeof p === 'string' && !p.includes('\\') && !p.startsWith('/') && !/^[A-Za-z]:/.test(p)
+    && p.startsWith('project/') && p.split('/').every(seg => SEGMENT.test(seg) && seg !== '..' && seg !== '.');
+}
+
+export function readManifest(dir) {
+  const file = path.join(dir, 'manifest.json');
+  if (!existsSync(file)) throw refuse('RULE_DESIGN', `snapshot ${dir} has no manifest.json`);
+  let m;
+  try { m = JSON.parse(readFileSync(file, 'utf8')); } catch { throw refuse('RULE_DESIGN', 'snapshot manifest.json is not valid JSON'); }
+  if (!m || !Array.isArray(m.files) || !m.source || typeof m.source.url !== 'string') throw refuse('RULE_DESIGN', 'snapshot manifest.json needs source.url and files[]');
+  if (!Array.isArray(m.excluded)) m.excluded = [];
+  return m;
+}
+
+/** Check a snapshot folder against its manifest. Refuses (exit 2) before any copying. */
+export function verifySnapshot(dir, { unverified = false } = {}) {
+  const m = readManifest(dir);
+  for (const f of m.files) {
+    if (!safePath(f?.path)) throw refuse('RULE_DESIGN', `unsafe path in snapshot manifest: ${JSON.stringify(f?.path)}`);
+    if (!ALLOWED.some(re => re.test(f.path))) throw refuse('RULE_DESIGN', `${f.path} is not allowed in a snapshot (only canvas.json, screens and design-system tokens, README and stylesheets); list it under excluded`);
+  }
+  for (const e of m.excluded) if (!safePath(e?.path)) throw refuse('RULE_DESIGN', `unsafe path in snapshot manifest (excluded): ${JSON.stringify(e?.path)}`);
+  if (!m.files.some(f => f.path === 'project/canvas.json')) throw refuse('RULE_DESIGN', 'snapshot has no project/canvas.json');
+  if (m.files.length > SNAPSHOT_MAX_FILES) throw refuse('RULE_DESIGN', `snapshot has ${m.files.length} files; the limit is ${SNAPSHOT_MAX_FILES} (hand off fewer screens with --screens)`);
+  let bytes = 0;
+  for (const f of m.files) {
+    const abs = path.join(dir, ...f.path.split('/'));
+    if (!existsSync(abs)) throw refuse('RULE_DESIGN', `snapshot is missing ${f.path}`);
+    const buf = readFileSync(abs);
+    bytes += buf.length;
+    if (bytes > SNAPSHOT_MAX_BYTES) throw refuse('RULE_DESIGN', `snapshot is larger than ${SNAPSHOT_MAX_BYTES} bytes (hand off fewer screens with --screens)`);
+    if (!unverified && createHash('sha256').update(buf).digest('hex') !== f.sha256) throw refuse('RULE_DESIGN', `${f.path} does not match its sha256 in manifest.json; take the snapshot again (or import with --unverified)`);
+  }
+  return { files: m.files.map(f => f.path), bytes };
+}
+
+/** Verify srcDir, then copy it into .anvilos/deliveries/<id>/design/snapshots/<NNN>. */
+export function storeSnapshot(projectDir, deliveryId, srcDir, { unverified = false } = {}) {
+  const { files } = verifySnapshot(srcDir, { unverified });
+  const root = path.join(projectDir, '.anvilos', 'deliveries', deliveryId, 'design');
+  const snaps = path.join(root, 'snapshots');
+  mkdirSync(snaps, { recursive: true });
+  const attrs = path.join(root, '.gitattributes');
+  if (!existsSync(attrs)) writeFileSync(attrs, '* -text\n');
+  const taken = readdirSync(snaps).filter(n => /^\d{3}$/.test(n)).map(Number);
+  const id = String((taken.length ? Math.max(...taken) : 0) + 1).padStart(3, '0');
+  const dir = path.join(snaps, id);
+  for (const rel of [...files, 'manifest.json']) {
+    const to = path.join(dir, ...rel.split('/'));
+    mkdirSync(path.dirname(to), { recursive: true });
+    copyFileSync(path.join(srcDir, ...rel.split('/')), to);
+  }
+  return { id, dir };
+}
+
+/** Load a verified snapshot folder into SnapshotData: { canvas, screens: Map, tokens, dsFolder, manifest, fingerprint }. */
+export function loadSnapshot(dir) {
+  const manifest = readManifest(dir);
+  const read = (rel) => readFileSync(path.join(dir, ...rel.split('/')), 'utf8').replace(/\r\n/g, '\n');
+  const canvas = parseCanvas(JSON.parse(read('project/canvas.json')));
+  const screenFiles = manifest.files.map(f => f.path).filter(p => /^project\/(?!ds\/).+\.dc\.html$/.test(p)).map(p => p.slice('project/'.length));
+  const ordered = [...canvas.order.filter(p => screenFiles.includes(p)), ...screenFiles.filter(p => !canvas.order.includes(p)).sort()];
+  const screens = new Map();
+  for (const p of ordered) {
+    const html = read(`project/${p}`);
+    screens.set(p, { info: parseScreen(p, html), fingerprints: screenFingerprints(html) });
+  }
+  const tokenFile = manifest.files.map(f => f.path).filter(p => /^project\/ds\/[^/]+\/tokens\.json$/.test(p)).sort()[0];
+  let tokens = null, tokensRaw = '';
+  if (tokenFile) { tokensRaw = read(tokenFile); try { tokens = JSON.parse(tokensRaw); } catch { tokens = null; } }
+  const dsFolder = tokenFile ? tokenFile.split('/')[2] : null;
+  const fingerprint = sha([...[...screens].map(([p, s]) => `${p}:${s.fingerprints.whole}`).sort(), JSON.stringify(canvas.order), sha(collapse(tokensRaw))].join('\n'));
+  return { canvas, screens, tokens, dsFolder, manifest, fingerprint };
 }
 
 // ---- Token conversion ----
