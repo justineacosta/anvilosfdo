@@ -964,22 +964,22 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `seo-audit` | Runs a structured site-wide SEO audit with evidence, severity, and prioritized actions. Use for site-wide audits; use seo-page for a… |
 | `seo-backlinks` | Analyzes supplied link data for authority, relevance, anchors, risks, and opportunities. Use when backlink datasets or provider access are… |
 | `seo-competitor` | Compares competing sites using supplied or accessible evidence without inventing traffic or ranking data. Use for competitor and SERP… |
-| `seo-content` | Evaluates content usefulness, intent satisfaction, accuracy, originality, structure, and editorial quality. Use when reviewing or… |
-| `seo-content-brief` | Creates evidence-informed briefs with audience, intent, questions, structure, sources, and differentiation. Use before writing or… |
+| `seo-content` | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, original and written by… |
+| `seo-content-brief` | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle that makes the piece… |
 | `seo-drift` | Compares an established SEO baseline with current observations to identify material changes. Use for periodic monitoring when a baseline… |
 | `seo-ecommerce` | Reviews product/category SEO, product data, faceted navigation, variants, and commerce schema. Use for e-commerce SEO. |
 | `seo-geo` | Evaluates content structure and source quality for discoverability and citation in AI answer experiences. Use for generative-engine… |
 | `seo-images` | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dimensions, responsive sizes,… |
 | `seo-international` | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid hreflang sets with… |
-| `seo-keyword-research` | Organizes keyword opportunities by intent, topic, business relevance, and evidence quality. Use for keyword research and topic… |
+| `seo-keyword-research` | Organises keyword opportunities from real data: queries from Search Console, the user's keyword tools, site search, support and sales… |
 | `seo-local` | Reviews local landing pages, business identity consistency, local schema, reviews, and local intent. Use for local business SEO. |
 | `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
-| `seo-programmatic` | Plans safe, useful, non-doorway programmatic page systems with quality and indexation controls. Use for template-driven page generation at… |
+| `seo-programmatic` | Plans template-generated page sets (locations, integrations, comparisons, product combinations) that each give real, unique value: a data… |
 | `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended properties, markup… |
 | `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate lastmod, size limits and… |
-| `seo-sxo` | Connects search intent with page experience, task completion, trust, and conversion paths. Use when organic landing pages fail to satisfy… |
+| `seo-sxo` | Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, that the page lets them… |
 | `seo-technical` | Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex, canonicals, redirects and… |
-| `seo-topic-clusters` | Maps topical coverage, entities, internal links, and content clusters. Use for content architecture and topical strategy. |
+| `seo-topic-clusters` | Designs content architecture around topics: pillar pages for broad subjects, cluster pages for specific questions, internal links that… |
 
 **Agents (12)**
 
