@@ -1004,16 +1004,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `ai-agent-engineering` | Designs tool-using agents with bounded autonomy, state, permissions, evaluations, and human oversight. Use when building AI agents or… |
-| `ai-automation-engineering` | Builds reliable AI-powered workflow automation with triggers, approvals, retries, observability, and fallbacks. Use for business workflow… |
-| `crm-cms-engineering` | Builds CRM and CMS modules including customer records, pipelines, content lifecycle, permissions, and auditability. Use for CRM, CMS,… |
-| `data-engineering-analytics` | Designs ingestion, transformation, analytics models, data quality checks, and reporting pipelines. Use for analytics, ETL/ELT, and data… |
-| `ecommerce-engineering` | Designs and implements e-commerce catalog, cart, checkout, orders, payments, fulfillment, and seller workflows. Use for e-commerce product… |
-| `game-development` | Plans and implements game systems, gameplay loops, input, state, assets, performance, and build pipelines. Use for game development tasks. |
-| `growth-marketing-engineering` | Builds measurable acquisition, conversion, lifecycle, attribution, and experimentation systems. Use for marketing technology and growth… |
-| `mobile-engineering` | Implements mobile application architecture, navigation, state, offline behavior, notifications, and platform integration. Use for… |
-| `multi-tenant-saas-engineering` | Designs tenant isolation, organization management, subscriptions, entitlements, and SaaS administration. Use for multi-tenant SaaS… |
-| `product-management` | Connects strategy, roadmap, prioritization, user feedback, outcomes, and delivery decisions. Use for product planning and product… |
+| `ai-agent-engineering` | Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action class, human approval for side… |
+| `ai-automation-engineering` | Builds business workflow automations that include an AI step: explicit triggers, structured and validated model output, confidence… |
+| `crm-cms-engineering` | Builds CRM and CMS features: customer records and pipelines, content models with draft, review and publish states, role-based permissions,… |
+| `data-engineering-analytics` | Builds data pipelines and analytics: ingestion with clear contracts, idempotent and re-runnable loads, layered transformations, tested… |
+| `ecommerce-engineering` | Builds commerce flows correctly: catalogue and pricing, cart, checkout, payments through hosted provider fields, server-side money, tax… |
+| `game-development` | Builds original games and game systems: a core loop worth playing, deterministic simulation separate from rendering, input handling, state… |
+| `growth-marketing-engineering` | Builds measurable growth systems: a documented tracking plan with typed events, consent-aware analytics, experiments with stable… |
+| `mobile-engineering` | Builds native or cross-platform mobile apps that work in real conditions: offline and slow networks, background and resume, just-in-time… |
+| `multi-tenant-saas-engineering` | Builds multi-tenant SaaS: an isolation model chosen deliberately, tenant scoping enforced by construction and proven by cross-tenant… |
+| `product-management` | Connects strategy to delivery: outcome-based goals, a roadmap of problems rather than features, prioritisation with stated criteria,… |
 
 **Agents (8)**
 

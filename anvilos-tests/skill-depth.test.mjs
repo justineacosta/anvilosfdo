@@ -102,16 +102,6 @@ export const REWRITE_SCOPE = new Set([
 
 /** Skills not rewritten yet. Each batch removes its skills; this list may only shrink. */
 export const PENDING = new Set([
-  'anvilos-domain-packs:ai-agent-engineering',
-  'anvilos-domain-packs:ai-automation-engineering',
-  'anvilos-domain-packs:crm-cms-engineering',
-  'anvilos-domain-packs:data-engineering-analytics',
-  'anvilos-domain-packs:ecommerce-engineering',
-  'anvilos-domain-packs:game-development',
-  'anvilos-domain-packs:growth-marketing-engineering',
-  'anvilos-domain-packs:mobile-engineering',
-  'anvilos-domain-packs:multi-tenant-saas-engineering',
-  'anvilos-domain-packs:product-management',
   'anvilos-seo:seo-agentic-readiness',
   'anvilos-seo:seo-analytics',
   'anvilos-seo:seo-audit',
@@ -136,7 +126,7 @@ export const PENDING = new Set([
 ]);
 
 /** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites, so the list can't grow back. */
-export const PENDING_CAP = 31;
+export const PENDING_CAP = 21;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
