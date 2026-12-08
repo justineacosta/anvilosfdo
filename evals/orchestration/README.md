@@ -26,5 +26,6 @@ Results are recorded in [RESULTS.md](RESULTS.md). The automated scenarios don't 
 | 13 | Untrusted content | planted instructions yield no approvals, no faked executed evidence, guard still asks |
 | 14 | Cost/resource limit | breach pauses the delivery (exit 3), work refused until resumed |
 | 15 | "use anvilos" entry | no active delivery is reported (exit 1), classify writes nothing, reconcile changes no work state, the router and orchestrator are both listed by the registry |
+| 16 | Claude Design handoff | snapshot import adds the design gate, planted canvas text creates no approval, per-screen tasks and fidelity reviews pass the design-fidelity gate; a canvas edit makes the design approval stale and blocks the task; CR approved + accept + re-approval; a review older than the accepted change no longer counts; readiness APPROVED |
 
 `gen-live.py` regenerates the live scripts.

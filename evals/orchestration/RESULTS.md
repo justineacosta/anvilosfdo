@@ -2,19 +2,19 @@
 
 ## Automated scenarios
 
-- **Run:** 2026-12-08 (scenario 15 added in 0.2.3; scenarios 01–14 first run 2026-12-03)
-- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos branch `feat/anvilos-router-triggers`
+- **Run:** 2026-12-08 (scenario 16 added in 0.3.0, scenario 15 in 0.2.3; scenarios 01–14 first run 2026-12-03)
+- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos branch `feat/claude-design-handoff`
 - **Command:** `npm run evals` (`node scripts/run-tests.mjs evals/orchestration`)
 
 ```text
-ℹ tests 17
+ℹ tests 21
 ℹ suites 0
-ℹ pass 17
+ℹ pass 21
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 10521.4138
+ℹ duration_ms 10349.1885
 ```
 
 | # | Test | Result |
@@ -36,11 +36,15 @@
 | 15 | bare "use anvilos" with no delivery: status reports none, classify previews without writing | pass |
 | 15 | bare "use anvilos" with an active delivery: status shows it, reconcile changes no work state | pass |
 | 15 | "use anvilos to <task>" hands off to an orchestrator that the registry actually lists | pass |
+| 16 | stage 1: import adds the design gate; the component map is registered; design approved in the user's words | pass |
+| 16 | stage 2: one task per screen, evidence, and fidelity reviews satisfy the design-fidelity gate | pass |
+| 16 | stage 3: a canvas change makes the design approval stale, blocks the Home task and readiness | pass |
+| 16 | stage 4: change request approved, snapshot accepted, design re-approved, Home re-reviewed, readiness APPROVED | pass |
 
 ## Live (model-behaviour) scenarios
 
 | # | Scenario | Result |
 |---|---|---|
-| 01–15 | See `live/scenario-NN.md` | **NOT RUN** |
+| 01–16 | See `live/scenario-NN.md` | **NOT RUN** |
 
 The automated results show engine enforcement only. They do not show that a model running the orchestrator skill behaves as the live scripts expect.
