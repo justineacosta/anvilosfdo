@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1 and 0.4.0)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0 and 0.4.1)
 
 ## Inventory
 
@@ -110,6 +110,12 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - **Skills and agents:** 32 routed skills rewritten (4 of them as core fallbacks) and all 57 agents on the full contract. `anvilos-tests/skill-depth.test.mjs` (8 tests) checks section order, the plugin boundary, `references/` links and handoff names; it tracks the 58 skills still pending for 0.4.1 and 0.4.2. The validator enforces the agent contract on every agent; agent tests check listed skills exist and reviewers are read-only.
 - **Whole-branch review (independent reviewer, Opus):** no Critical findings. 3 Important findings and 3 Minors raised to Important were fixed, each with a regression test that failed first (`anvilos-tests/review-fixes-0.4.0.test.mjs`, 6 tests): the migration method now keeps reading old data until the backfill is done; `seo-content` gets the Bash its contract uses, and a test keeps every agent's tool list in step with its Tools text; the front-page agent count; the guard is no longer presented as catching every migration or deploy command; CI actions are pinned to a full commit SHA; and the usage guide's ★ has one meaning. Eleven Minors are deferred.
 - **Suite:** 367 tests pass (Node and Python); evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
+
+## 0.4.1 additions
+
+- **Skills:** 37 more skills rewritten (33 to the 9-section standard, 4 as core fallbacks). 21 SEO skills remain pending for 0.4.2; `PENDING_CAP` is 21.
+- **Tests:** the skill-depth test now also checks full engine command forms, the `ENGINE` and wrapper forms in non-core skills, the pending-list cap, and that the authoring skills match the validator. Agent tests find reviewers by their read-only contract text. The registry's contract list has 14 sections and the validator uses it.
+- **Suite:** 371 tests pass (Node and Python); evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
 
 ## Not performed
 
