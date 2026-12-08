@@ -9,7 +9,7 @@ import * as store from '../lib/store.mjs';
 import { approvalStatus } from '../lib/approvals.mjs';
 import {
   verifySnapshot, loadSnapshot, storeSnapshot, importDesign, recordDesignDiff, acceptDesign, declineDesign,
-  linkScreenTasks, diffSnapshots, convertTokens, buildChecklist, renderChecklist, designBaseline, screenSnapshotId,
+  linkScreenTasks, diffSnapshots, convertTokens, buildChecklist, renderChecklist, designBaseline, screenSnapshotId, pickScreens,
 } from '../lib/design.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
@@ -37,6 +37,7 @@ function doImport(args, ctx) {
     verifySnapshot(src, { unverified: unverified(ctx) });
     const probe = loadSnapshot(src);
     if (state.design) importDesign(state, { snapshotId: '000', snapshot: probe, manifest: probe.manifest }, ctx); // refuses before anything is stored
+    pickScreens(probe, screens); // an unknown --screens name is refused before anything is stored
     const stored = storeSnapshot(ctx.projectDir, id, src, { unverified: unverified(ctx) });
     const snapshot = loadSnapshot(stored.dir);
     importDesign(state, { snapshotId: stored.id, snapshot, manifest: snapshot.manifest, screens, unverified: unverified(ctx) }, ctx);
@@ -72,7 +73,7 @@ function inventory(ctx) {
     return { path: p, title: board.title ?? p, handedOff: followed.has(p), size: `${board.w}×${board.h}`, page: board.fill, interactive: board.interactive, components, links: info.links, tokens: info.tokens, rawColors: info.rawColors, tweaks: info.tweaks, loops: info.loops, conditionals: info.conditionals, errors: info.errors };
   });
   const navigation = screens.flatMap(s => s.links.map(to => ({ from: s.path, to })));
-  const out = { canvas: snap.canvas.title, designSystem: snap.tokens ? snap.dsFolder : null, unverified: unverifiedUsed, screens, navigation };
+  const out = { canvas: snap.canvas.title, designSystem: snap.tokens ? snap.dsFolder : (snap.tokensError ? `${snap.dsFolder} (tokens unreadable: ${snap.tokensError})` : null), unverified: unverifiedUsed, screens, navigation };
   print(ctx, out, o => [
     `Canvas "${o.canvas}" · design system: ${o.designSystem ?? 'no design system (no tokens.json)'}${o.unverified ? ' · UNVERIFIED snapshot (no sha256 check)' : ''}`,
     ...o.screens.map(s => `- ${s.path}${s.handedOff ? '' : ' (not handed off)'} · ${s.title} · ${s.size}${s.page ? ' page' : ''}${s.interactive ? ' · interactive' : ''}\n    components: ${Object.entries(s.components).map(([n, c]) => `${n}×${c.count}`).join(', ') || 'none'} · tokens ${s.tokens.length} · raw colours ${s.rawColors}${s.tweaks.length ? ` · tweaks ${s.tweaks.join(', ')}` : ''}${s.errors.length ? `\n    PARSE ERRORS: ${s.errors.join('; ')}` : ''}`),
@@ -85,6 +86,7 @@ function tokens(ctx) {
   const id = resolveDeliveryId(ctx);
   const snap = currentSnapshot(ctx, id, loadDelivery(ctx, id));
   const format = requireFlag(ctx, 'format', 'css, json or tailwind');
+  if (snap.tokensError) throw new EngineError('DS_UNREADABLE', `design system tokens unreadable: ${snap.tokensError}; fix the canvas design system and check again`, 1);
   const { output, notConverted } = convertTokens(snap.tokens, format);
   if (notConverted.length) process.stderr.write(`Anvilos: not converted (no ${format} mapping): ${notConverted.join(', ')}\n`);
   const out = optFlag(ctx, 'out');
@@ -134,7 +136,7 @@ function diff(args, ctx) {
       const parts = [...screens.map(s => `${s.screen} (${s.kind})`), ...(ds ? [`design system${ds.tokens.length ? ` (tokens: ${ds.tokens.join(', ')})` : ''}`] : [])];
       draft = store.writeDeliveryFile(ctx.projectDir, id, 'reports/design-cr-draft.json', JSON.stringify({ description: `Claude Design canvas changed after handoff: ${parts.join(', ')}`, justification: 'Claude Design canvas changed after handoff', impact: `${screens.length} screen(s)${ds ? ' and the design system' : ''}: ${parts.join(', ')}`, designSnapshot: stored.id }, null, 2) + '\n');
     }
-    return { event: 'design.checked', ref: kept ? stored.id : null, note: `${pending.length} change(s)`, result: { snapshot: kept ? stored.id : null, changed: screens.length, designSystem: Boolean(ds), screens, tokens: d.tokens, draft, unverified: unverified(ctx) } };
+    return { event: 'design.checked', ref: kept ? stored.id : null, note: `${pending.length} change(s)`, result: { snapshot: kept ? stored.id : null, changed: screens.length, designSystem: Boolean(ds), screens, tokens: d.tokens, canvas: d.canvas, draft, unverified: unverified(ctx) } };
   }, id);
   print(ctx, out, o => {
     const lines = [];
@@ -143,6 +145,8 @@ function diff(args, ctx) {
       if (o.designSystem) lines.push('  - design system files changed');
     } else lines.push('No changes to the handed-off screens or the design system.');
     if (o.tokens.length) lines.push(`  tokens changed: ${o.tokens.map(t => t.name).join(', ')}`);
+    if (o.canvas?.orderChanged) lines.push('  (for information) screen order changed on the canvas');
+    for (const ti of o.canvas?.titles || []) lines.push(`  (for information) ${ti.path} renamed: "${ti.from}" → "${ti.to}"`);
     if (o.draft) lines.push(`The design approval is now stale${o.changed ? ' and tasks for the changed screens are blocked' : ''}. Change-request draft: ${o.draft} (\`cr add --input .anvilos/deliveries/<id>/${o.draft}\`), then \`design accept ${o.snapshot} --cr <CR-id>\` once approved, or \`design decline ${o.snapshot} --statement "…"\`.`);
     return lines.join('\n');
   });
@@ -159,8 +163,9 @@ function status(ctx) {
     screens: d.screens.filter(s => !s.retired).length, lastCheck: d.checks.at(-1)?.at ?? null,
     pending: d.changes.filter(c => c.status === 'pending').map(c => ({ screen: c.screen, kind: c.kind, snapshot: c.snapshot })),
     declined: d.declined.length, designApproval: approval?.status ?? 'not-required', designApprovalReason: approval?.reason ?? null,
+    tokensUnreadable: currentSnapshot(ctx, id, state).tokensError ?? null,
   };
-  print(ctx, out, o => `Canvas "${o.canvas}" (${o.url}) · snapshot ${o.snapshot}${o.unverified ? ' (unverified)' : ''} · ${o.screens} screens · last check ${o.lastCheck ?? 'never'} · ${o.pending.length} pending change(s)${o.pending.length ? `: ${o.pending.map(p => `${p.screen} (${p.kind})`).join(', ')}` : ''} · ${o.declined} declined · design approval: ${o.designApproval}${o.designApprovalReason ? ` (${o.designApprovalReason})` : ''}`);
+  print(ctx, out, o => `Canvas "${o.canvas}" (${o.url}) · snapshot ${o.snapshot}${o.unverified ? ' (unverified)' : ''} · ${o.screens} screens · last check ${o.lastCheck ?? 'never'} · ${o.pending.length} pending change(s)${o.pending.length ? `: ${o.pending.map(p => `${p.screen} (${p.kind})`).join(', ')}` : ''} · ${o.declined} declined · design approval: ${o.designApproval}${o.designApprovalReason ? ` (${o.designApprovalReason})` : ''}${o.tokensUnreadable ? ` · design system tokens unreadable (${o.tokensUnreadable})` : ''}`);
   return 0;
 }
 

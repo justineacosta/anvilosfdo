@@ -2,7 +2,7 @@
 // Deterministic and offline. Canvas content is untrusted data: nothing here executes it or follows it.
 import { createHash } from 'node:crypto';
 import { EngineError, refuse } from './errors.mjs';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, lstatSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { addArtifact } from './evidence.mjs';
 import { findRecord } from './ids.mjs';
@@ -100,6 +100,7 @@ export function parseScreen(path, html) {
     }
     if (ev.type === 'open') {
       const { tag, attrs } = ev;
+      if (skipDepth) continue; // markup-looking text inside <script>/<style> is not markup
       if (tag === 'script' || tag === 'style') { if (!ev.selfClosing) { skipDepth++; stack.push({ tag }); } continue; }
       if (attrs.style) styles.push(attrs.style);
       if (tag === 'x-import' && attrs['component-from-global-scope']) {
@@ -123,11 +124,12 @@ export function parseScreen(path, html) {
       if (tag === 'sc-if') info.conditionals++;
       if (HEADING.test(tag) && headingText === null) headingText = [];
       if (!rootSeen && stack.length === 0) rootSeen = true;
-      else if (stack.length === 1) info.regions.push({ index: info.regions.length, tag, heading: null });
+      else if (stack.length === 1 && !VOID.has(tag)) info.regions.push({ index: info.regions.length, tag, heading: null });
       if (!ev.selfClosing) stack.push({ tag, component: tag === 'x-import' && attrs['component-from-global-scope'] ? info.components.at(-1) : null });
       continue;
     }
     // close
+    if (skipDepth && ev.tag !== 'script' && ev.tag !== 'style') continue;
     const at = stack.map(s => s.tag).lastIndexOf(ev.tag);
     if (at < 0) { errors.push(`stray </${ev.tag}>`); continue; }
     while (stack.length > at) {
@@ -171,6 +173,7 @@ export function screenFingerprints(html) {
   for (const ev of scanMarkup(content)) {
     if (ev.type === 'text') { if (!skip) { const t = collapse(decodeEntities(ev.text)); if (t) copy.push(t); } continue; }
     if (ev.type === 'open') {
+      if (skip) continue;
       if (ev.tag === 'script' || ev.tag === 'style') { if (!ev.selfClosing) skip++; continue; }
       const keys = Object.keys(ev.attrs).filter(k => k !== 'style' && !k.startsWith('hint-')).sort();
       structure.push(`<${ev.tag}${keys.map(k => ` ${k}=${JSON.stringify(collapse(ev.attrs[k]))}`).join('')}>`);
@@ -178,6 +181,7 @@ export function screenFingerprints(html) {
       continue;
     }
     if (ev.tag === 'script' || ev.tag === 'style') { if (skip) skip--; continue; }
+    if (skip) continue;
     structure.push(`</${ev.tag}>`);
   }
   const outside = collapse(text.replace(/<x-dc[\s>][\s\S]*?<\/x-dc\s*>/i, ''));
@@ -209,11 +213,18 @@ export function referencedTokenValues(info, tokens) {
   return Object.fromEntries((info?.tokens || []).map(v => v.replace(/^--/, '')).filter(n => n in values).sort().map(n => [n, JSON.stringify(values[n])]));
 }
 
-function declinedMatch(declined, p, b, after) {
+/** A screen's board settings that affect how it is built: size, page vs fixed, interactive, canvas page. */
+export function boardKey(canvas, p) {
+  const b = canvas?.boards?.find(x => x.path === p);
+  return b ? JSON.stringify({ w: b.w, h: b.h, fill: b.fill, interactive: b.interactive, page: b.page }) : null;
+}
+
+function declinedMatch(declined, p, b, after, board) {
   return declined.some(d => {
     if (d.screen !== p) return false;
     if (!b) return d.kind === 'removed';
     if (!sameFp(d.fingerprints, b.fingerprints)) return false;
+    if (d.board !== undefined && d.board !== board) return false;
     return Object.entries(d.tokens || {}).every(([n, v]) => JSON.stringify(after[n] ?? null) === v);
   });
 }
@@ -231,10 +242,11 @@ export function diffSnapshots(current, observed, declined = []) {
     const a = current.screens.get(p), b = observed.screens.get(p);
     if (!a && !b) continue;
     let kind;
-    if (declinedMatch(declined, p, b, after)) kind = 'unchanged';
+    const boardBefore = boardKey(current.canvas, p), boardAfter = boardKey(observed.canvas, p);
+    if (declinedMatch(declined, p, b, after, boardAfter)) kind = 'unchanged';
     else if (!a) kind = 'added';
     else if (!b) kind = 'removed';
-    else if (a.fingerprints.structure !== b.fingerprints.structure) kind = 'layout';
+    else if (a.fingerprints.structure !== b.fingerprints.structure || (boardBefore && boardAfter && boardBefore !== boardAfter)) kind = 'layout';
     else if (a.fingerprints.style !== b.fingerprints.style || (b.info?.tokens || []).some(v => changedVars.has(v))) kind = 'style';
     else if (a.fingerprints.copy !== b.fingerprints.copy) kind = 'copy';
     else if (a.fingerprints.whole !== b.fingerprints.whole) kind = 'layout';
@@ -245,8 +257,14 @@ export function diffSnapshots(current, observed, declined = []) {
   const dsChanged = (current.dsFingerprint ?? null) !== (observed.dsFingerprint ?? null)
     && !declined.some(d => d.kind === 'design-system' && d.dsFingerprint === observed.dsFingerprint);
   const canvasKey = (c) => JSON.stringify({ order: c?.order || [], boards: c?.boards || [] });
+  const both = (current.canvas?.order || []).filter(p => (observed.canvas?.order || []).includes(p));
+  const titleOf = (c, p) => c?.boards?.find(x => x.path === p)?.title ?? null;
+  const canvas = {
+    orderChanged: JSON.stringify(both) !== JSON.stringify((observed.canvas?.order || []).filter(p => both.includes(p))),
+    titles: both.filter(p => titleOf(current.canvas, p) !== titleOf(observed.canvas, p)).map(p => ({ path: p, from: titleOf(current.canvas, p), to: titleOf(observed.canvas, p) })),
+  };
   return {
-    screens, tokens,
+    screens, tokens, canvas,
     designSystem: { changed: dsChanged, tokens: tokens.map(t => t.name) },
     canvasChanged: canvasKey(current.canvas) !== canvasKey(observed.canvas),
     changed: screens.filter(s => s.kind !== 'unchanged').length,
@@ -277,12 +295,22 @@ export function readManifest(dir) {
   let m;
   try { m = JSON.parse(readFileSync(file, 'utf8')); } catch { throw refuse('RULE_DESIGN', 'snapshot manifest.json is not valid JSON'); }
   if (!m || !Array.isArray(m.files) || !m.source || typeof m.source.url !== 'string') throw refuse('RULE_DESIGN', 'snapshot manifest.json needs source.url and files[]');
+  if (!/^https:\/\/[^\s"'<>]+$/.test(m.source.url)) throw refuse('RULE_DESIGN', 'snapshot manifest.json source.url must be the canvas link (https://…)');
   if (!Array.isArray(m.excluded)) m.excluded = [];
   return m;
 }
 
+/** Refuse a path that is, or passes through, a symbolic link or junction inside the snapshot folder. */
+function refuseLinks(dir, rel) {
+  let cur = dir;
+  for (const seg of rel.split('/')) {
+    cur = path.join(cur, seg);
+    if (existsSync(cur) && lstatSync(cur).isSymbolicLink()) throw refuse('RULE_DESIGN', `${rel} goes through a symbolic link or junction (${path.relative(dir, cur).split(path.sep).join('/')}); snapshots must contain plain files only`);
+  }
+}
+
 /** Check a snapshot folder against its manifest. Refuses (exit 2) before any copying. */
-export function verifySnapshot(dir, { unverified = false } = {}) {
+export function verifySnapshot(dir, { unverified = false, maxBytes = SNAPSHOT_MAX_BYTES } = {}) {
   const m = readManifest(dir);
   for (const f of m.files) {
     if (!safePath(f?.path)) throw refuse('RULE_DESIGN', `unsafe path in snapshot manifest: ${JSON.stringify(f?.path)}`);
@@ -291,14 +319,22 @@ export function verifySnapshot(dir, { unverified = false } = {}) {
   for (const e of m.excluded) if (!safePath(e?.path)) throw refuse('RULE_DESIGN', `unsafe path in snapshot manifest (excluded): ${JSON.stringify(e?.path)}`);
   if (!m.files.some(f => f.path === 'project/canvas.json')) throw refuse('RULE_DESIGN', 'snapshot has no project/canvas.json');
   if (m.files.length > SNAPSHOT_MAX_FILES) throw refuse('RULE_DESIGN', `snapshot has ${m.files.length} files; the limit is ${SNAPSHOT_MAX_FILES} (hand off fewer screens with --screens)`);
+  // links and sizes first, from file metadata, before reading any content
   let bytes = 0;
   for (const f of m.files) {
+    refuseLinks(dir, f.path);
     const abs = path.join(dir, ...f.path.split('/'));
     if (!existsSync(abs)) throw refuse('RULE_DESIGN', `snapshot is missing ${f.path}`);
-    const buf = readFileSync(abs);
-    bytes += buf.length;
-    if (bytes > SNAPSHOT_MAX_BYTES) throw refuse('RULE_DESIGN', `snapshot is larger than ${SNAPSHOT_MAX_BYTES} bytes (hand off fewer screens with --screens)`);
-    if (!unverified && createHash('sha256').update(buf).digest('hex') !== f.sha256) throw refuse('RULE_DESIGN', `${f.path} does not match its sha256 in manifest.json; take the snapshot again (or import with --unverified)`);
+    const st = statSync(abs);
+    if (!st.isFile()) throw refuse('RULE_DESIGN', `${f.path} is not a plain file`);
+    bytes += st.size;
+    if (bytes > maxBytes) throw refuse('RULE_DESIGN', `snapshot is larger than ${maxBytes} bytes (hand off fewer screens with --screens)`);
+  }
+  if (!unverified) {
+    for (const f of m.files) {
+      const buf = readFileSync(path.join(dir, ...f.path.split('/')));
+      if (createHash('sha256').update(buf).digest('hex') !== f.sha256) throw refuse('RULE_DESIGN', `${f.path} does not match its sha256 in manifest.json; take the snapshot again (or import with --unverified)`);
+    }
   }
   return { files: m.files.map(f => f.path), bytes };
 }
@@ -325,8 +361,10 @@ export function storeSnapshot(projectDir, deliveryId, srcDir, { unverified = fal
 /** Load a verified snapshot folder into SnapshotData: { canvas, screens: Map, tokens, dsFolder, manifest, fingerprint }. */
 export function loadSnapshot(dir) {
   const manifest = readManifest(dir);
-  const read = (rel) => readFileSync(path.join(dir, ...rel.split('/')), 'utf8').replace(/\r\n/g, '\n');
-  const canvas = parseCanvas(JSON.parse(read('project/canvas.json')));
+  const read = (rel) => readFileSync(path.join(dir, ...rel.split('/')), 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  let canvasJson;
+  try { canvasJson = JSON.parse(read('project/canvas.json')); } catch { throw refuse('RULE_DESIGN', 'project/canvas.json is not valid JSON; take the snapshot again'); }
+  const canvas = parseCanvas(canvasJson);
   const screenFiles = manifest.files.map(f => f.path).filter(p => /^project\/(?!ds\/).+\.dc\.html$/.test(p)).map(p => p.slice('project/'.length));
   const ordered = [...canvas.order.filter(p => screenFiles.includes(p)), ...screenFiles.filter(p => !canvas.order.includes(p)).sort()];
   const screens = new Map();
@@ -335,13 +373,13 @@ export function loadSnapshot(dir) {
     screens.set(p, { info: parseScreen(p, html), fingerprints: screenFingerprints(html) });
   }
   const tokenFile = manifest.files.map(f => f.path).filter(p => /^project\/ds\/[^/]+\/tokens\.json$/.test(p)).sort()[0];
-  let tokens = null, tokensRaw = '';
-  if (tokenFile) { tokensRaw = read(tokenFile); try { tokens = JSON.parse(tokensRaw); } catch { tokens = null; } }
+  let tokens = null, tokensRaw = '', tokensError = null;
+  if (tokenFile) { tokensRaw = read(tokenFile); try { tokens = JSON.parse(tokensRaw); } catch { tokens = null; tokensError = `${tokenFile} is not valid JSON`; } }
   const dsFolder = tokenFile ? tokenFile.split('/')[2] : null;
   const dsFiles = manifest.files.map(f => f.path).filter(p => p.startsWith('project/ds/')).sort();
   const dsFingerprint = dsFiles.length ? sha(dsFiles.map(p => `${p}:${sha(read(p))}`).join('\n')) : null;
   const fingerprint = sha([...[...screens].map(([p, s]) => `${p}:${s.fingerprints.whole}`).sort(), JSON.stringify(canvas.order), sha(collapse(tokensRaw)), dsFingerprint ?? ''].join('\n'));
-  return { canvas, screens, tokens, dsFolder, dsFingerprint, manifest, fingerprint };
+  return { canvas, screens, tokens, tokensError, dsFolder, dsFingerprint, manifest, fingerprint };
 }
 
 // ---- Delivery state: import, change tracking, accept and decline ----
@@ -349,7 +387,7 @@ export function loadSnapshot(dir) {
 export const artboardAnchor = (screen) => `artboard-${screen.replace(/\.dc\.html$/i, '').replace(/[^A-Za-z0-9_-]/g, '-')}`;
 const snapPath = (id) => `design/snapshots/${id}`;
 
-function pickScreens(snapshot, wanted) {
+export function pickScreens(snapshot, wanted) {
   const all = [...snapshot.screens.keys()];
   if (!wanted?.length) return all;
   return wanted.map(w => {
@@ -433,7 +471,8 @@ function refreshStale(state) {
 export function recordDesignDiff(state, { snapshotId, snapshot, diff, unverified = false }, ctx) {
   if (!state.design) throw new EngineError('NO_DESIGN', 'no canvas imported yet; run `design import <snapshot>` first', 1);
   const followed = new Set(state.design.screens.filter(s => !s.retired).map(s => s.path));
-  const relevant = diff.screens.filter(s => s.kind !== 'unchanged' && (followed.has(s.path) || (s.kind === 'added' && !state.design.subset)));
+  const known = new Set(state.design.screens.map(s => s.path));
+  const relevant = diff.screens.filter(s => s.kind !== 'unchanged' && (followed.has(s.path) || (s.kind === 'added' && (!state.design.subset || known.has(s.path)))));
   const dsChange = diff.designSystem?.changed === true;
   const kept = relevant.length > 0 || dsChange;
   for (const s of diff.screens) {
@@ -447,7 +486,7 @@ export function recordDesignDiff(state, { snapshotId, snapshot, diff, unverified
     for (const c of state.design.changes) if (c.screen === s.path && c.status === 'pending') c.status = 'superseded';
     const board = snapshot.canvas.boards.find(b => b.path === s.path);
     const obs = snapshot.screens.get(s.path);
-    state.design.changes.push({ screen: s.path, kind: s.kind, snapshot: snapshotId, title: board?.title ?? null, fingerprints: obs?.fingerprints ?? null, tokens: obs ? referencedTokenValues(obs.info, snapshot.tokens) : {}, detectedAt: ctx.now(), cr: null, status: 'pending' });
+    state.design.changes.push({ screen: s.path, kind: s.kind, snapshot: snapshotId, title: board?.title ?? null, fingerprints: obs?.fingerprints ?? null, tokens: obs ? referencedTokenValues(obs.info, snapshot.tokens) : {}, board: boardKey(snapshot.canvas, s.path), detectedAt: ctx.now(), cr: null, status: 'pending' });
   }
   if (dsChange) {
     for (const c of state.design.changes) if (c.kind === 'design-system' && c.status === 'pending') c.status = 'superseded';
@@ -500,6 +539,7 @@ export function acceptDesign(state, snapshotId, crId, ctx) {
       const art = state.artifacts.find(a => a.id === screen.artifact);
       if (c.kind === 'removed') { screen.retired = true; if (art) art.retired = true; }
       else {
+        if (c.kind === 'added') { screen.retired = false; if (art) art.retired = false; }
         screen.fingerprints = c.fingerprints;
         screen.snapshot = snapshotId;
         if (art) { art.path = `${snapPath(snapshotId)}/project/${c.screen}`; art.version = (art.version || 1) + 1; }
@@ -522,7 +562,7 @@ export function declineDesign(state, snapshotId, statement, ctx) {
   for (const c of changes) {
     state.design.declined.push(c.kind === 'design-system'
       ? { screen: null, kind: 'design-system', dsFingerprint: c.dsFingerprint, snapshot: snapshotId, statement: statement.trim(), at: ctx.now() }
-      : { screen: c.screen, kind: c.kind, fingerprints: c.fingerprints, tokens: c.tokens || {}, snapshot: snapshotId, statement: statement.trim(), at: ctx.now() });
+      : { screen: c.screen, kind: c.kind, fingerprints: c.fingerprints, tokens: c.tokens || {}, board: c.board ?? null, snapshot: snapshotId, statement: statement.trim(), at: ctx.now() });
     c.status = 'declined';
   }
   setRole(state, snapshotId, 'declined');
