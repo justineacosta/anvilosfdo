@@ -8,6 +8,7 @@ import { approvalStatus, openFindings } from './approvals.mjs';
 import { riskSummary } from './risks.mjs';
 import { setComputed } from './contract.mjs';
 import { isTaskVerified } from './verification.mjs';
+import { autoAdvance, closePhases } from './phases.mjs';
 
 export const QUALITY_GATES = Object.keys(loadData('quality-gates').gates);
 const REVIEW_GATES = ['code-review', 'security'];
@@ -175,6 +176,10 @@ export function applyReadiness(state, result, ctx) {
   const at = ctx.now();
   for (const [g, r] of Object.entries(result.gates)) state.quality.gates[g] = { status: r.status, required: r.required, reasons: r.reasons, basis: r.basis, evaluatedAt: at };
   setComputed(state, 'q08', { summary: result.status, blockers: result.blockers, warnings: result.warnings, report: 'reports/q08-readiness.md' }, ctx);
+  // Phase moves: all work done → implementation complete, QA under way; ready for release → QA/security complete.
+  const live = state.tasks.filter(t => t.status !== 'cancelled');
+  if (live.length && live.every(t => t.status === 'done')) autoAdvance(state, '06-implementation', '07-qa', ctx);
+  if (result.status.startsWith('APPROVED')) autoAdvance(state, '08-security', '09-release', ctx);
   return state;
 }
 
@@ -189,6 +194,7 @@ export function completeDelivery(state, { deferRetroReason } = {}, ctx) {
   }
   if (state.status !== 'in_progress') throw refuse('RULE_COMPLETE', `delivery is ${state.status}`);
   state.status = 'completed';
+  closePhases(state, ctx);
   state.completedAt = ctx.now();
   return state;
 }

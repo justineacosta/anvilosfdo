@@ -6,6 +6,7 @@ import * as store from '../lib/store.mjs';
 import { SIZES, RISKS } from '../lib/schema.mjs';
 import { classify } from '../lib/classify.mjs';
 import { completeDelivery } from '../lib/quality.mjs';
+import { setPhase } from '../lib/phases.mjs';
 import { status as statusView, briefStatus } from '../lib/report.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
@@ -154,6 +155,18 @@ function importWorkflow(args, ctx) {
 const ACTIONS = {
   init,
   'import-workflow': importWorkflow,
+  phase: (a, c) => {
+    const id = requireArg(a, 0, 'phase-id');
+    const status = requireFlag(c, 'status', 'pending|in_progress|completed|blocked|skipped');
+    const s = mutate(c, (state) => { setPhase(state, id, status, optFlag(c, 'reason'), c); return { event: 'phase.updated', ref: id, note: optFlag(c, 'reason') || undefined }; });
+    print(c, { phase: s.phase, phases: s.phases }, o => o.phases.map(p => `${p.id === o.phase ? '>' : ' '} ${p.id.padEnd(18)} ${p.status}${p.skipReason ? ` — ${p.skipReason}` : ''}`).join('\n'));
+    return 0;
+  },
+  phases: (a, c) => {
+    const s = loadDelivery(c);
+    print(c, { phase: s.phase, phases: s.phases }, o => o.phases.map(p => `${p.id === o.phase ? '>' : ' '} ${p.id.padEnd(18)} ${p.status}${p.skipReason ? ` — ${p.skipReason}` : ''}`).join('\n'));
+    return 0;
+  },
   classify: classifyPreview,
   list,
   use,

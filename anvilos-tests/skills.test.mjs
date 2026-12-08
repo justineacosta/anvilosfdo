@@ -49,8 +49,8 @@ test('contract.md contains all ten spec question titles verbatim', () => {
   assert.match(md, /Never fabricate answers, approvals, evidence, or completed work/);
 });
 
-test('no skill or command references node scripts/anvilos.mjs', () => {
-  for (const f of skillAndCommandFiles()) assert.ok(!readFileSync(f, 'utf8').includes('node scripts/anvilos.mjs'), path.relative(REPO_ROOT, f));
+test('no skill or command references a repo-root script (node scripts/…)', () => {
+  for (const f of skillAndCommandFiles()) assert.ok(!/node scripts\//.test(readFileSync(f, 'utf8')), path.relative(REPO_ROOT, f));
 });
 
 test('engine-invoking skills use ENGINE_CMD, and only inside anvilos-core', () => {

@@ -9,6 +9,7 @@ import { coverage } from './requirements.mjs';
 import { findCapability } from './registry.mjs';
 import { loadData } from './data.mjs';
 import { fingerprint } from './paths.mjs';
+import { autoAdvance, GATE_ADVANCE } from './phases.mjs';
 
 export { GATES };
 export const OPERATION_CLASSES = ['deploy', 'publish', 'migration', 'destructive', 'force-push', 'secrets', 'infra', 'external-write', 'credential-change', 'financial'];
@@ -122,6 +123,7 @@ export function approve(state, input, ctx) {
   const rec = { ...base, gate };
   if (gate === 'release' && decision === 'approved' && input.projectFingerprint) rec.projectFingerprint = input.projectFingerprint;
   state.approvals.push(rec);
+  if (decision === 'approved' && GATE_ADVANCE[gate]) autoAdvance(state, GATE_ADVANCE[gate][0], GATE_ADVANCE[gate][1], ctx);
   if (gate === 'scope' && decision === 'approved') {
     for (const r of state.requirements) if (r.status === 'proposed') r.status = 'approved';
     if (!state.scope.baselines.some(b => b.version === state.scope.currentVersion)) {
