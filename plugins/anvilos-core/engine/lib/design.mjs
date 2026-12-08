@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { EngineError, refuse } from './errors.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
 import path from 'node:path';
+import { addArtifact } from './evidence.mjs';
+import { findRecord } from './ids.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const HEADING = /^h[1-6]$/;
@@ -315,6 +317,158 @@ export function loadSnapshot(dir) {
   const dsFolder = tokenFile ? tokenFile.split('/')[2] : null;
   const fingerprint = sha([...[...screens].map(([p, s]) => `${p}:${s.fingerprints.whole}`).sort(), JSON.stringify(canvas.order), sha(collapse(tokensRaw))].join('\n'));
   return { canvas, screens, tokens, dsFolder, manifest, fingerprint };
+}
+
+// ---- Delivery state: import, change tracking, accept and decline ----
+
+export const artboardAnchor = (screen) => `artboard-${screen.replace(/\.dc\.html$/i, '').replace(/[^A-Za-z0-9_-]/g, '-')}`;
+const snapPath = (id) => `design/snapshots/${id}`;
+
+function pickScreens(snapshot, wanted) {
+  const all = [...snapshot.screens.keys()];
+  if (!wanted?.length) return all;
+  return wanted.map(w => {
+    const hit = all.find(p => p === w || p === `${w}.dc.html` || p.replace(/\.dc\.html$/i, '') === w);
+    if (!hit) throw new EngineError('USAGE', `--screens: no screen named '${w}' (screens: ${all.join(', ')})`, 1);
+    return hit;
+  });
+}
+
+function addScreen(state, snapshotId, snapshot, p, ctx) {
+  const board = snapshot.canvas.boards.find(b => b.path === p);
+  const title = board?.title || p.replace(/\.dc\.html$/i, '');
+  addArtifact(state, { name: `Canvas screen: ${title}`, type: 'design-mockup', path: `${snapPath(snapshotId)}/project/${p}`, origin: 'claude-design' }, ctx);
+  const art = state.artifacts.at(-1);
+  art.url = `${state.design.source.url}#${artboardAnchor(p)}`;
+  state.design.screens.push({ path: p, title, artifact: art.id, fingerprints: snapshot.screens.get(p).fingerprints, tasks: [] });
+}
+
+/** Record the first snapshot of a canvas: the design section, one design-mockup artifact per screen (adds the design gate). */
+export function importDesign(state, { snapshotId, snapshot, manifest, screens = [], unverified = false }, ctx) {
+  const src = manifest.source;
+  if (state.design) {
+    const d = state.design.source;
+    const same = d.slug && src.slug ? d.slug === src.slug : d.url === src.url;
+    if (same) throw refuse('RULE_DESIGN', 'this canvas is already imported; use `design diff <snapshot>` to check it for changes');
+    throw refuse('RULE_DESIGN', `one canvas per delivery: this delivery already follows ${state.design.source.url}; start a separate delivery for another canvas`);
+  }
+  const chosen = pickScreens(snapshot, screens);
+  state.design = {
+    source: { kind: 'claude-design-canvas', url: src.url, slug: src.slug ?? null, title: src.title ?? snapshot.canvas.title, version: src.version ?? null },
+    current: { snapshot: snapPath(snapshotId), snapshotId, version: src.version ?? null, fingerprint: snapshot.fingerprint, importedAt: ctx.now() },
+    subset: screens.length > 0,
+    unverified: Boolean(unverified),
+    screens: [],
+    designSystems: snapshot.canvas.designSystems.map(d => ({ namespace: d.namespace, title: d.title, tokensFingerprint: d.namespace === snapshot.dsFolder && snapshot.tokens ? sha(JSON.stringify(snapshot.tokens)) : null })),
+    componentMap: null,
+    checks: [],
+    changes: [],
+    snapshots: [{ id: snapshotId, fingerprint: snapshot.fingerprint, version: src.version ?? null, takenAt: manifest.takenAt ?? null, role: 'current' }],
+    declined: [],
+  };
+  for (const p of chosen) addScreen(state, snapshotId, snapshot, p, ctx);
+  return state;
+}
+
+function tasksOf(state, screen) {
+  const ids = state.design.screens.find(s => s.path === screen)?.tasks || [];
+  return state.tasks.filter(t => ids.includes(t.id));
+}
+
+function refreshStale(state, screen) {
+  const pending = state.design.changes.some(c => c.screen === screen && c.status === 'pending');
+  for (const t of tasksOf(state, screen)) t.designStale = pending;
+}
+
+/** Record a check: every relevant changed screen becomes a pending change and flags its tasks (designStale). */
+export function recordDesignDiff(state, { snapshotId, snapshot, diff }, ctx) {
+  if (!state.design) throw new EngineError('NO_DESIGN', 'no canvas imported yet; run `design import <snapshot>` first', 1);
+  const followed = new Set(state.design.screens.filter(s => !s.retired).map(s => s.path));
+  const relevant = diff.screens.filter(s => s.kind !== 'unchanged' && (followed.has(s.path) || (s.kind === 'added' && !state.design.subset)));
+  state.design.snapshots.push({ id: snapshotId, fingerprint: snapshot.fingerprint, version: snapshot.manifest?.source?.version ?? null, takenAt: snapshot.manifest?.takenAt ?? null, role: 'observed' });
+  state.design.checks.push({ at: ctx.now(), snapshot: snapPath(snapshotId), snapshotId, result: relevant.length ? 'changed' : 'unchanged', changes: relevant.length, tokens: diff.tokens.map(t => t.name) });
+  for (const s of relevant) {
+    for (const c of state.design.changes) if (c.screen === s.path && c.status === 'pending') c.status = 'superseded';
+    const board = snapshot.canvas.boards.find(b => b.path === s.path);
+    state.design.changes.push({ screen: s.path, kind: s.kind, snapshot: snapshotId, title: board?.title ?? null, fingerprints: snapshot.screens.get(s.path)?.fingerprints ?? null, detectedAt: ctx.now(), cr: null, status: 'pending' });
+    refreshStale(state, s.path);
+  }
+  return state;
+}
+
+function pendingFor(state, snapshotId) {
+  const list = state.design?.changes.filter(c => c.snapshot === snapshotId && c.status === 'pending') || [];
+  if (!list.length) throw refuse('RULE_DESIGN', `there are no pending canvas changes from snapshot ${snapshotId}`);
+  return list;
+}
+
+function setRole(state, snapshotId, role) {
+  const snap = state.design.snapshots.find(s => s.id === snapshotId);
+  if (snap) snap.role = role;
+  return snap;
+}
+
+/** Adopt an observed snapshot after its change request is approved. The design approval then needs re-approving. */
+export function acceptDesign(state, snapshotId, crId, ctx) {
+  const changes = pendingFor(state, snapshotId);
+  const cr = findRecord(state.changeRequests, crId, 'change request');
+  if (cr.status !== 'approved') throw refuse('RULE_DESIGN', `change request ${crId} is not approved (${cr.status}); approve it with the user's words first (\`cr approve ${crId} --statement …\`)`);
+  const snap = state.design.snapshots.find(s => s.id === snapshotId);
+  setRole(state, state.design.current.snapshotId, 'superseded');
+  setRole(state, snapshotId, 'current');
+  state.design.current = { snapshot: snapPath(snapshotId), snapshotId, version: snap?.version ?? null, fingerprint: snap?.fingerprint ?? state.design.current.fingerprint, importedAt: ctx.now() };
+  for (const c of changes) {
+    const screen = state.design.screens.find(s => s.path === c.screen);
+    if (c.kind === 'added' && !screen) {
+      addArtifact(state, { name: `Canvas screen: ${c.title || c.screen}`, type: 'design-mockup', path: `${snapPath(snapshotId)}/project/${c.screen}`, origin: 'claude-design' }, ctx);
+      const art = state.artifacts.at(-1);
+      art.url = `${state.design.source.url}#${artboardAnchor(c.screen)}`;
+      state.design.screens.push({ path: c.screen, title: c.title || c.screen, artifact: art.id, fingerprints: c.fingerprints, tasks: [] });
+    } else if (screen) {
+      const art = state.artifacts.find(a => a.id === screen.artifact);
+      if (c.kind === 'removed') { screen.retired = true; if (art) art.retired = true; }
+      else {
+        screen.fingerprints = c.fingerprints;
+        if (art) { art.path = `${snapPath(snapshotId)}/project/${c.screen}`; art.version = (art.version || 1) + 1; }
+      }
+    }
+    c.status = 'accepted';
+    c.cr = crId;
+    refreshStale(state, c.screen);
+  }
+  for (const c of state.design.changes) if (c.status === 'pending' && c.snapshot !== snapshotId) { c.status = 'superseded'; refreshStale(state, c.screen); }
+  return state;
+}
+
+/** Keep the current design: remember the observed fingerprints so the same change isn't raised again. */
+export function declineDesign(state, snapshotId, statement, ctx) {
+  if (typeof statement !== 'string' || statement.trim().length < 2) throw refuse('RULE_APPROVAL', 'declining a canvas change needs --statement with the user\'s own words');
+  const changes = pendingFor(state, snapshotId);
+  for (const c of changes) {
+    state.design.declined.push({ screen: c.screen, fingerprints: c.fingerprints, snapshot: snapshotId, statement: statement.trim(), at: ctx.now() });
+    c.status = 'declined';
+    refreshStale(state, c.screen);
+  }
+  setRole(state, snapshotId, 'declined');
+  return state;
+}
+
+/** Link a handed-off screen to the tasks that build it. */
+export function linkScreenTasks(state, screen, taskIds) {
+  const s = state.design?.screens.find(x => x.path === screen || x.path === `${screen}.dc.html`);
+  if (!s) throw new EngineError('NOT_FOUND', `no handed-off screen '${screen}'`, 1);
+  for (const id of taskIds) findRecord(state.tasks, id, 'task');
+  s.tasks = [...new Set([...(s.tasks || []), ...taskIds])];
+  refreshStale(state, s.path);
+  return state;
+}
+
+/** Is the design approval stale because of the canvas? → reason string or null. */
+export function designApprovalStaleReason(state, approval) {
+  if (!state.design) return null;
+  if (state.design.changes.some(c => c.status === 'pending')) return 'canvas changed since design approval (pending change)';
+  if (approval.designFingerprint && approval.designFingerprint !== state.design.current.fingerprint) return 'canvas changed since design approval (new snapshot accepted)';
+  return null;
 }
 
 // ---- Token conversion ----

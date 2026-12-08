@@ -156,6 +156,7 @@ export function submitTask(state, id, result, ctx) {
 export function completeTask(state, id, ctx) {
   const t = findRecord(state.tasks, id, 'task');
   if (t.status !== 'review') throw refuse('RULE_TASK', `task ${id} is ${t.status}; submit it for review before completing`);
+  if (t.designStale) throw refuse('RULE_DESIGN', `task ${id} builds a screen that changed in the canvas; resolve the change (\`design accept\` after an approved CR, or \`design decline\`)`);
   if (t.verification.length) {
     if (!ctx.projectDir) throw new EngineError('USAGE', 'completing a task needs the project directory to check evidence freshness', 1);
     const v = verificationStatus(ctx.projectDir, state, t);

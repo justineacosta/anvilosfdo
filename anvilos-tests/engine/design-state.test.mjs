@@ -1,0 +1,139 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { testCtx, makeDir, cleanup, writeFile } from '../helpers/fixture.mjs';
+import { makeSnapshot } from '../helpers/design.mjs';
+import { newDelivery, defaultConfig } from '../../plugins/anvilos-core/engine/lib/store.mjs';
+import { classify } from '../../plugins/anvilos-core/engine/lib/classify.mjs';
+import { answer } from '../../plugins/anvilos-core/engine/lib/contract.mjs';
+import { addTask, completeTask } from '../../plugins/anvilos-core/engine/lib/tasks.mjs';
+import { addRequirement, addChangeRequest, approveChangeRequest } from '../../plugins/anvilos-core/engine/lib/requirements.mjs';
+import { approve, approvalStatus } from '../../plugins/anvilos-core/engine/lib/approvals.mjs';
+import { validateDelivery } from '../../plugins/anvilos-core/engine/lib/schema.mjs';
+import { loadSnapshot, diffSnapshots, importDesign, recordDesignDiff, acceptDesign, declineDesign, linkScreenTasks } from '../../plugins/anvilos-core/engine/lib/design.mjs';
+
+const req = { text: 'r', kind: 'functional', priority: 'must', acceptance: ['a'] };
+
+/** A standard feature delivery with the scope gate approved, plus a fixture snapshot folder. */
+function setup() {
+  const dir = makeDir();
+  const ctx = testCtx({ projectDir: dir });
+  const classification = { type: 'feature', size: 'standard', risk: 'medium', greenfield: false, layers: ['frontend'] };
+  const s = newDelivery({ id: 'd1', title: 'T', request: 'R', classification, ...classify(classification, defaultConfig()), autonomy: 3, budgetLimits: { agentDispatches: 40, retriesPerTask: 3, parallelWriters: 3 } }, ctx);
+  for (const q of ['q01', 'q02']) { writeFile(dir, `.anvilos/deliveries/d1/reports/${q}.md`, `# ${q}`); answer(s, { q, status: 'answered', report: `reports/${q}.md` }, ctx); }
+  addRequirement(s, req, ctx);
+  approve(s, { gate: 'scope', decision: 'approved', statement: 'yes, approved' }, ctx);
+  const snapDir = makeSnapshot(makeDir());
+  return { dir, ctx, s, snapDir, done: () => { cleanup(dir); cleanup(snapDir); } };
+}
+const imp = (s, snapDir, ctx, id = '001') => importDesign(s, { snapshotId: id, snapshot: loadSnapshot(snapDir), manifest: loadSnapshot(snapDir).manifest }, ctx);
+const designStatus = (s) => approvalStatus(s).find(a => a.gate === 'design');
+
+function changedSnapshot(edit) {
+  return makeSnapshot(makeDir(), { mutate: f => { f['project/Home.dc.html'] = edit(f['project/Home.dc.html']); } });
+}
+function diffInto(s, snapDir, obsDir, ctx, id = '002') {
+  const observed = loadSnapshot(obsDir);
+  const diff = diffSnapshots(loadSnapshot(snapDir), observed, s.design.declined);
+  recordDesignDiff(s, { snapshotId: id, snapshot: observed, diff }, ctx);
+  return diff;
+}
+
+test('import registers screens and adds the design gate', () => {
+  const { s, snapDir, ctx, done } = setup();
+  try {
+    imp(s, snapDir, ctx);
+    assert.ok(s.gates.includes('design'));
+    const arts = s.artifacts.filter(a => a.type === 'design-mockup');
+    assert.equal(arts.length, 3);
+    assert.equal(arts[0].origin, 'claude-design');
+    assert.equal(arts[0].url, 'https://claude.ai/artifact/FIXTURE#artboard-Home');
+    assert.equal(arts[0].path, 'design/snapshots/001/project/Home.dc.html');
+    assert.equal(s.design.source.url, 'https://claude.ai/artifact/FIXTURE');
+    assert.equal(s.design.screens.length, 3);
+    assert.equal(s.design.screens[0].artifact, arts[0].id);
+    assert.deepEqual(validateDelivery(s), []);
+  } finally { done(); }
+});
+
+test('second import refused: same canvas → use design diff; other canvas → one canvas per delivery', () => {
+  const { s, snapDir, ctx, done } = setup();
+  try {
+    imp(s, snapDir, ctx);
+    assert.throws(() => imp(s, snapDir, ctx, '002'), e => e.code === 'RULE_DESIGN' && /design diff/.test(e.message));
+    const snap = loadSnapshot(snapDir);
+    snap.manifest.source.slug = 'other-canvas';
+    assert.throws(() => importDesign(s, { snapshotId: '002', snapshot: snap, manifest: snap.manifest }, ctx), e => e.code === 'RULE_DESIGN' && /one canvas per delivery/.test(e.message));
+  } finally { done(); }
+});
+
+test('design approval goes stale on a pending change and is fresh again after decline', () => {
+  const { s, snapDir, ctx, done } = setup();
+  const obs = changedSnapshot(h => h.replace('gap: 24px', 'gap: 32px'));
+  try {
+    imp(s, snapDir, ctx);
+    approve(s, { gate: 'design', decision: 'approved', statement: 'Approved, build these screens' }, ctx);
+    assert.equal(designStatus(s).status, 'approved');
+    const d = diffInto(s, snapDir, obs, ctx);
+    assert.equal(d.changed, 1);
+    assert.equal(designStatus(s).status, 'stale');
+    assert.match(designStatus(s).reason, /canvas changed since design approval/);
+    assert.throws(() => declineDesign(s, '002', '', ctx), e => e.code === 'RULE_APPROVAL' || e.code === 'RULE_DESIGN');
+    declineDesign(s, '002', 'Keep the current design', ctx);
+    assert.equal(designStatus(s).status, 'approved');
+    assert.equal(s.design.changes[0].status, 'declined');
+    // the same change is not raised again
+    const again = diffInto(s, snapDir, obs, ctx, '003');
+    assert.equal(again.changed, 0);
+  } finally { done(); cleanup(obs); }
+});
+
+test('accept refused before the CR is approved, allowed after; design approval stale until re-approved', () => {
+  const { s, snapDir, ctx, done } = setup();
+  const obs = changedSnapshot(h => h.replace("Today's bookings", 'Bookings today'));
+  try {
+    imp(s, snapDir, ctx);
+    approve(s, { gate: 'design', decision: 'approved', statement: 'Approved' }, ctx);
+    diffInto(s, snapDir, obs, ctx);
+    addChangeRequest(s, { description: 'Canvas copy change on Home', justification: 'Claude Design canvas changed after handoff' }, ctx);
+    const cr = s.changeRequests.at(-1).id;
+    assert.throws(() => acceptDesign(s, '002', cr, ctx), e => e.code === 'RULE_DESIGN' && /not approved/.test(e.message));
+    approveChangeRequest(s, cr, 'Yes, take the new copy', ctx);
+    acceptDesign(s, '002', cr, ctx);
+    assert.equal(s.design.current.snapshot, 'design/snapshots/002');
+    assert.equal(s.design.changes[0].status, 'accepted');
+    assert.equal(designStatus(s).status, 'stale');
+    approve(s, { gate: 'design', decision: 'approved', statement: 'Approved again' }, ctx);
+    assert.equal(designStatus(s).status, 'approved');
+  } finally { done(); cleanup(obs); }
+});
+
+test('a task for a changed screen cannot complete until the change is resolved', () => {
+  const { s, snapDir, ctx, done } = setup();
+  const obs = changedSnapshot(h => h.replace('gap: 24px', 'gap: 32px'));
+  try {
+    imp(s, snapDir, ctx);
+    addTask(s, { title: 'Build Home', owner: 'anvilos-engineering:frontend-engineer', kind: 'design', ownedPaths: ['src/home/**'], acceptance: ['matches Home'], verification: [] }, ctx);
+    const t = s.tasks.at(-1);
+    linkScreenTasks(s, 'Home.dc.html', [t.id]);
+    assert.deepEqual(s.design.screens[0].tasks, [t.id]);
+    diffInto(s, snapDir, obs, ctx);
+    assert.equal(t.designStale, true);
+    t.status = 'review';
+    assert.throws(() => completeTask(s, t.id, ctx), e => e.code === 'RULE_DESIGN' && /changed in the canvas/.test(e.message));
+    declineDesign(s, '002', 'Keep the current design', ctx);
+    assert.equal(t.designStale, false);
+    completeTask(s, t.id, ctx);
+    assert.equal(t.status, 'done');
+  } finally { done(); cleanup(obs); }
+});
+
+test('delivery without design still validates; malformed design is reported', () => {
+  const { s, done } = setup();
+  try {
+    assert.deepEqual(validateDelivery(s), []);
+    s.design = { source: {}, current: {}, screens: 'x' };
+    const errs = validateDelivery(s);
+    assert.ok(errs.some(e => /design\.source\.url/.test(e)));
+    assert.ok(errs.some(e => /design\.screens/.test(e)));
+  } finally { done(); }
+});
