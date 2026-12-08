@@ -29,7 +29,7 @@ Give an honest, evidence-based answer to "is this ready?" and a short list of wh
 - **Precedence:** BLOCKED (any FAILED gate, stale approval, or unmitigated high/critical risk) > NOT READY (missing evidence, unfinished tasks, missing approvals) > APPROVED WITH WARNINGS > APPROVED.
 - **Stale evidence counts as missing:** a review or test run before the latest change to its files must be redone.
 - **Waivers are the user's decision,** recorded with `approve --waiver <gate> --statement "<their words>"`; they turn BLOCKED/FAILED into PASS WITH WARNINGS. A security gate with open **critical** findings can't be waived.
-- **Release approval is not deployment approval:** production deploys need a separate `approve --op deploy --target <environment>`.
+- **Release approval is not deployment approval:** production deploys need a separate `approve --op deploy --target <environment> --statement "<user's words>"`.
 - **Never weaken a check** (skip tests, lower thresholds, delete findings) to reach APPROVED.
 
 ## Checklist

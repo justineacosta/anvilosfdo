@@ -46,7 +46,7 @@ test('routed agents state the hard rules and reference only existing skills', ()
     const skills = (body.split('## Skills')[1] || '').split('\n## ')[0];
     for (const m of skills.matchAll(/`([a-z0-9-]+:[a-z0-9-]+)`/g)) assert.ok(findCapability(reg, m[1], 'skill'), `${name} references missing skill ${m[1]}`);
   }
-  assert.equal(AGENT_CONTRACT_SECTIONS.length, 12);
+  assert.equal(AGENT_CONTRACT_SECTIONS.length, 14);
 });
 
 function allAgents() {
@@ -67,9 +67,25 @@ test('agent skills exist: every skill an agent lists resolves in the registry', 
   }
 });
 
-test('reviewers are read-only: reviewer, auditor and threat-modeler agents have no Write or Edit', () => {
+test('reviewers are read-only: agents whose contract says read-only have no Write or Edit, and Bash only for read-only checks', () => {
   const { agents } = allAgents();
-  const reviewers = agents.filter((e) => /(-reviewer|-auditor|threat-modeler)$/.test(e.qualifiedName));
-  assert.ok(reviewers.length >= 12, `found ${reviewers.length} reviewers`);
-  for (const e of reviewers) assert.ok(!e.tools.includes('Write') && !e.tools.includes('Edit'), `${e.qualifiedName} must be read-only: ${e.tools}`);
+  let n = 0;
+  for (const e of agents) {
+    const [plugin, name] = e.qualifiedName.split(':');
+    const body = parseFrontmatter(readFileSync(path.join(REPO_ROOT, 'plugins', plugin, 'agents', `${name}.md`), 'utf8')).body;
+    const sec = (h) => (body.split(`## ${h}\n`)[1] || '').split('\n## ')[0];
+    const readOnly = /read-only/i.test(sec('Tools')) || /read-only (reviewer|auditor|threat modeller)|^Reviewer for/im.test(sec('Role'));
+    if (!readOnly) continue;
+    n++;
+    assert.ok(!e.tools.includes('Write') && !e.tools.includes('Edit'), `${e.qualifiedName} is read-only but has ${e.tools}`);
+    if (e.tools.includes('Bash')) assert.match(sec('Tools'), /Bash (only )?for read-only|Bash only for|Bash for read-only/i, `${e.qualifiedName}: Bash must be limited to read-only checks in ## Tools`);
+  }
+  assert.ok(n >= 30, `found ${n} read-only agents`);
+});
+
+test('the validator uses the registry list of contract sections', () => {
+  const v = readFileSync(path.join(REPO_ROOT, 'scripts', 'validate-ecosystem.mjs'), 'utf8');
+  assert.match(v, /AGENT_CONTRACT_SECTIONS/);
+  assert.doesNotMatch(v, /const CONTRACT_SECTIONS=\[/);
+  assert.doesNotMatch(v, /AGENTS_PENDING/);
 });

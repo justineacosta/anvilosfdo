@@ -26,7 +26,7 @@ Change a live database without downtime surprises or data loss: every step compa
 3. **Check locking and duration:** large-table index builds, column rewrites and constraint validation can lock or take long. Use the database's online options (for example concurrent index creation) and batch backfills.
 4. **Write the recovery plan (Q09):** a verified recent backup and restore procedure; a rollback script for reversible steps; forward-recovery for irreversible ones. State plainly which steps are not reversible.
 5. **Rehearse** on a production-like copy and measure duration.
-6. **Get approval per environment:** `approve --op migration --target <environment>` with the user's words. The PreToolUse guard recognises only some migration tools (for example Prisma, Supabase and Rails), so a missing prompt is not clearance: the operation approval is the control.
+6. **Get approval per environment:** `approve --op migration --target <environment> --statement "<user's words>"`. The PreToolUse guard recognises only some migration tools (for example Prisma, Supabase and Rails), so a missing prompt is not clearance: the operation approval is the control.
 7. **Run, verify and record:** run in the planned window, verify row counts and constraints, and watch application errors.
 
 ## Decision rules
@@ -53,7 +53,7 @@ Change a live database without downtime surprises or data loss: every step compa
 - **Running migrations automatically on application start** in production without review.
 
 ## Verification and evidence
-- Answer Q09 with the recovery plan via `anvilos-core:delivery-orchestrator` (`report render q09`, then `contract answer q09`).
+- Answer Q09 with the recovery plan via `anvilos-core:delivery-orchestrator` (`report render q09`, then `contract answer q09 --status answered --report reports/q09-recovery.md`).
 - Record the rehearsal and the production run via `anvilos-core:delivery-orchestrator`: `evidence run --kind command -- <migration command>` (and verification queries), plus `evidence record` (kind `manual`, gate `operational`) for restore tests.
 - Production: `approve --op migration --target production --statement "<user's words>"` before running.
 

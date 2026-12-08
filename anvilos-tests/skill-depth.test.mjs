@@ -162,6 +162,9 @@ export const PENDING = new Set([
   'anvilos-seo:seo-topic-clusters',
 ]);
 
+/** Upper bound on PENDING: each batch task lowers it by the number of skills it rewrites, so the list can't grow back. */
+export const PENDING_CAP = 58;
+
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
 export const FALLBACKS = new Set([
   'anvilos-core:brainstorming', 'anvilos-core:writing-plans', 'anvilos-core:executing-plans', 'anvilos-core:test-driven-development',
@@ -234,8 +237,26 @@ test('rewritten fallback skills have the fallback sections in order', () => {
   }
 });
 
-test('no non-core skill references engine/cli.mjs', () => {
-  for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) assert.ok(!s.text.includes('engine/cli.mjs'), s.id);
+test('PENDING never exceeds PENDING_CAP', () => {
+  assert.ok(PENDING.size <= PENDING_CAP, `PENDING has ${PENDING.size} skills; the cap is ${PENDING_CAP}`);
+});
+
+const ENGINE_GROUPS = 'task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project';
+test('no non-core skill calls the engine directly (cli path, ENGINE placeholder or anvilos wrapper)', () => {
+  const wrapper = new RegExp('`anvilos (' + ENGINE_GROUPS + ') ');
+  for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) {
+    assert.ok(!s.text.includes('engine/cli.mjs'), `${s.id}: engine/cli.mjs`);
+    assert.ok(!/\bENGINE /.test(s.text), `${s.id}: ENGINE placeholder`);
+    assert.ok(!wrapper.test(s.text), `${s.id}: anvilos wrapper form`);
+  }
+});
+
+test('engine commands are written in full in rewritten skills', () => {
+  for (const s of rewritten) {
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bapprove --op [^`\n]*`/g)) assert.match(span, /--statement/, `${s.id}: ${span}`);
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bcr approve[^`\n]*`/g)) assert.match(span, /cr approve <?CR-/, `${s.id}: ${span}`);
+    for (const [span] of s.text.matchAll(/`[^`\n]*\bcontract answer [^`\n]*`/g)) assert.match(span, /--status/, `${s.id}: ${span}`);
+  }
 });
 
 test('references links resolve', () => {

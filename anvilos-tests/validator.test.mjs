@@ -4,14 +4,13 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { REPO_ROOT } from './helpers/fixture.mjs';
 
-test('validator checks the full contract on every agent outside AGENTS_PENDING, and AGENTS_PENDING lists exactly the incomplete agents', async () => {
+test('validator checks the full contract on every agent, with no pending escape, and every agent passes it', async () => {
   const { readFileSync, readdirSync, existsSync } = await import('node:fs');
+  const { AGENT_CONTRACT_SECTIONS } = await import('../plugins/anvilos-core/engine/lib/registry.mjs');
   const src = readFileSync(path.join(REPO_ROOT, 'scripts', 'validate-ecosystem.mjs'), 'utf8');
   assert.doesNotMatch(src, /if\s*\(\s*!\s*\(\s*ROUTED_AGENTS\[plugin\]/, 'the contract check must not be limited to routed agents');
-  const m = /AGENTS_PENDING\s*=\s*new Set\((\[[\s\S]*?\])\)/.exec(src);
-  assert.ok(m, 'AGENTS_PENDING is declared');
-  const pending = new Set(JSON.parse(m[1]));
-  const SECTIONS = ['Role', 'Responsibilities', 'Scope boundaries', 'Inputs', 'Outputs', 'Skills', 'Tools', 'Permissions', 'Dependencies', 'Quality expectations', 'Handoff', 'Completion criteria', 'Method', 'Required report'];
+  assert.doesNotMatch(src, /AGENTS_PENDING/, 'no pending list in the validator');
+  const SECTIONS =['Role', 'Responsibilities', 'Scope boundaries', 'Inputs', 'Outputs', 'Skills', 'Tools', 'Permissions', 'Dependencies', 'Quality expectations', 'Handoff', 'Completion criteria', 'Method', 'Required report'];
   const incomplete = new Set();
   for (const plugin of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
     const dir = path.join(REPO_ROOT, 'plugins', plugin, 'agents');
@@ -21,7 +20,8 @@ test('validator checks the full contract on every agent outside AGENTS_PENDING, 
       if (SECTIONS.some(s => !new RegExp(`^## ${s}[ \\t]*$`, 'm').test(text))) incomplete.add(`${plugin}:${f.replace(/\.md$/, '')}`);
     }
   }
-  assert.deepEqual([...pending].sort(), [...incomplete].sort());
+  assert.deepEqual(AGENT_CONTRACT_SECTIONS, SECTIONS, 'the registry list is the 14-section contract');
+  assert.deepEqual([...incomplete], []);
 });
 
 test('structural validator runs and passes on this repository', () => {

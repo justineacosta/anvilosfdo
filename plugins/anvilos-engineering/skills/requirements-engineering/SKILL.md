@@ -55,7 +55,7 @@ Make "what needs to be delivered" (Q01) precise enough that two people would bui
 - Record requirements via `anvilos-core:delivery-orchestrator`: `req add` with `{ "text", "kind": "functional|non-functional|business-rule", "priority": "must|should|could", "acceptance": [...], "stories": [...] }`.
 - Check traceability with `req coverage` (approved, implemented, verified counts; untraced requirements; tasks without requirements).
 - The `requirements` quality gate needs every approved requirement traced to at least one task.
-- Scope changes after the baseline: `cr add`, then `cr approve --statement "<user's words>"`.
+- Scope changes after the baseline: `cr add`, then `cr approve <CR-id> --statement "<user's words>"`.
 
 ## Example
 Request: "Let customers export their orders." Requirements: REQ-001 (must) "A signed-in customer can download their orders as CSV" — Given a customer with 3 orders, when they choose Export, then a CSV with a header and 3 rows downloads within 5 seconds. REQ-002 (must, business-rule) "Customers can export only their own orders". REQ-003 (should, non-functional) "Exports of up to 10,000 orders stream without timeouts". Out of scope: PDF export and admin bulk export.

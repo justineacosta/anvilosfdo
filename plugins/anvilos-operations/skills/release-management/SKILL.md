@@ -34,7 +34,7 @@ Ship a known set of changes in a predictable way: versioned, documented, with a 
 ## Decision rules
 - **No rollback plan, no release.** If a change can't be rolled back (for example a destructive migration), say so explicitly and plan forward-recovery instead.
 - **Breaking changes are called out first** in release notes, with migration steps.
-- **Release approval is not deployment approval:** production deploys need `approve --op deploy --target <environment>`.
+- **Release approval is not deployment approval:** production deploys need `approve --op deploy --target <environment> --statement "<user's words>"`.
 - **Prefer small, frequent releases** over large batches; split when the risk list grows.
 - **Release outside business hours only with someone on watch.**
 
