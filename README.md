@@ -1,6 +1,6 @@
 # Anvilos
 
-[![Version](https://img.shields.io/badge/version-0.3.0-0b4f8a)](docs/anvilos/CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-0.3.1-0b4f8a)](docs/anvilos/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b4f8a)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-0b4f8a)](package.json)
 [![Claude Code plugins](https://img.shields.io/badge/Claude%20Code-plugins-c1121f)](https://claude.com/claude-code)
@@ -43,7 +43,7 @@ Then, in Claude Code:
 /anvilos-core:delivery Fix the order total when a discount is applied
 ```
 
-- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.3.0.
+- **Check the install:** run `claude plugin list`. Each `anvilos-*@anvilos` plugin should show as enabled at version 0.3.1.
 - **Scopes:** `--scope project` is shared through `.claude/settings.json`, `--scope local` is just you, and `--scope user` covers all your projects.
 - **Fewer plugins:** use `--plugins anvilos-core,anvilos-quality` to install a subset. `anvilos-core` is required.
 

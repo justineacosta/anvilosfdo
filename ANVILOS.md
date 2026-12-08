@@ -4,7 +4,7 @@
 
 The goal is not to make every task use every capability. Anvilos discovers what is available and selects the smallest safe set needed for the current work.
 
-**Inventory (0.3.0):**
+**Inventory (0.3.1):**
 - 7 plugins
 - 98 skills, 57 specialist agents (16 with full orchestrator contracts), 21 slash commands
 - 13 dynamic workflows, 23 playbooks, 9 templates, 11 integration guides
