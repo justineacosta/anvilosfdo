@@ -1,5 +1,6 @@
 # Anvilos
 
+[![CI](https://github.com/justineacosta/anvilosfdo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/justineacosta/anvilosfdo/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-0.3.1-0b4f8a)](docs/anvilos/CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-0b4f8a)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-0b4f8a)](package.json)
@@ -140,6 +141,10 @@ npm test                                 # engine, CLI and hook tests (Node) + S
 npm run evals                            # orchestration evaluation scenarios
 claude plugin validate plugins/<name>    # native Claude Code validation, per plugin
 ```
+
+The same checks run in **CI** ([.github/workflows/ci.yml](.github/workflows/ci.yml)) on every pull request and every push to main:
+- validate, tests and evals on Linux with Node 20 and 24 (Python included);
+- native `claude plugin validate` for all 7 plugins.
 
 - **Repository rules:** [CLAUDE.md](CLAUDE.md) and [docs/anvilos/CONTRIBUTING.md](docs/anvilos/CONTRIBUTING.md).
 - **Documentation upkeep:** update the docs in the same branch as the change, using [docs/anvilos/DOCS-MAINTENANCE.md](docs/anvilos/DOCS-MAINTENANCE.md). `npm run docs:catalog` and `npm run docs:page` regenerate the usage guide's catalog and its web page.

@@ -103,6 +103,12 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - The seven deferred minor findings from the 0.3.0 review are fixed, each with a regression test that failed first (`anvilos-tests/engine/design-minors.test.mjs`, 9 tests). The symlink test uses a real directory junction on Windows.
 - Suite: 345 tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS; `claude plugin validate` passes for all 7 plugins.
 
+## CI (Unreleased)
+
+- `.github/workflows/ci.yml` runs validate, tests and evals on Linux (ubuntu) runners with Node 20 and 24, plus native `claude plugin validate` for all 7 plugins. Windows is covered by local runs; macOS is untested.
+- The results of the first run on the CI pull request are recorded in that PR.
+- `anvilos-tests/ci.test.mjs` guards the workflow's triggers, matrix and steps.
+
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.
