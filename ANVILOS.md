@@ -4,13 +4,13 @@
 
 The goal is not to make every task use every capability. Anvilos discovers what is available and selects the smallest safe set needed for the current work.
 
-**Inventory (0.2.0):**
+**Inventory (0.2.2):**
 - 7 plugins
 - 97 skills, 57 specialist agents (16 with full orchestrator contracts), 20 slash commands
 - 13 dynamic workflows, 23 playbooks, 9 templates, 11 integration guides
 - the Full Delivery Orchestrator engine
 
-## Full Delivery Orchestrator (0.2.0)
+## Full Delivery Orchestrator
 
 `/anvilos-core:delivery <goal>` starts a governed delivery. The `delivery-orchestrator` skill classifies the work, records requirements, risks and tasks through a deterministic engine, and works through the ten Delivery Intelligence questions. It also:
 - stops at approval gates, recording only the user's own words;
