@@ -1,5 +1,8 @@
-// challenge: start, deadline, status
-import { EngineError } from '../lib/errors.mjs';
+// challenge: start, deadline, status, guard, waive
+import { EngineError, refuse } from '../lib/errors.mjs';
+import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
+import { recordEvidence } from '../lib/evidence.mjs';
+import { guardFiles, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
 import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
@@ -55,7 +58,58 @@ function status(_args, ctx) {
   return 0;
 }
 
-const ACTIONS = { start, deadline, status };
+function requireChallenge(s) {
+  if (!s.challenge) throw refuse('RULE_CHALLENGE', `delivery '${s.deliveryId}' is not a challenge`);
+}
+
+function guardLine(f) {
+  return `  ${f.id} ${f.severity === 'block' ? 'BLOCK' : 'warn '} ${f.rule} ${f.file}:${f.line} ${f.detail}${f.waived ? ' [waived]' : ''}`;
+}
+
+/** challenge guard [<paths>…]: scan, record review evidence (gate challenge-integrity), exit 2 on unwaived blocks. */
+function guard(args, ctx) {
+  requireChallenge(loadDelivery(ctx));
+  const paths = args.length ? args.map(normalizeGlob) : null;
+  const out = mutate(ctx, (s) => {
+    requireChallenge(s);
+    const files = guardFiles(ctx.projectDir, s.challenge, { paths });
+    const cache = new Map();
+    const findings = scanSelected(ctx.projectDir, s.challenge, files)
+      .map(f => ({ ...f, waived: f.severity === 'block' && !!liveWaiver(s.challenge, f, ctx.projectDir, cache) }));
+    const blocks = findings.filter(f => f.severity === 'block');
+    const unwaived = blocks.filter(f => !f.waived).length;
+    const warnings = findings.length - blocks.length;
+    const summary = `Honesty guard${paths ? ` (partial: ${paths.join(', ')})` : ''}: ${files.scan.length} file(s) scanned, ${blocks.length} block(s) (${unwaived} unwaived), ${warnings} warning(s)`;
+    const e = recordEvidence(s, { kind: 'review', summary, producedBy: GUARD_PRODUCER, gate: GUARD_GATE, result: unwaived ? 'changes-requested' : 'reviewed', findings: findings.map(toEvidenceFinding) }, ctx);
+    e.guardScan = { partial: !!paths, paths: paths || ['**'], scanned: files.scan.length, skipped: files.skipped };
+    return { event: 'challenge.guard', ref: e.id, result: { evidence: e.id, summary, partial: !!paths, scanned: files.scan.length, skipped: files.skipped, findings, blocks: blocks.length, unwaived, warnings } };
+  });
+  print(ctx, out, (r) => [
+    `${r.evidence}: ${r.summary}.`,
+    ...r.findings.map(guardLine),
+    ...(r.skipped.length ? [`Not scanned: ${r.skipped.map(x => `${x.file} (${x.reason})`).join(', ')}`] : []),
+    ...(r.partial ? ['Partial scan: the challenge-integrity gate counts whole-project scans only.'] : []),
+    ...(r.unwaived ? ['Fix each block, or, only on the user\'s words, `challenge waive <G-id> --statement "…"`.'] : []),
+  ].join('\n'));
+  return out.unwaived ? 2 : 0;
+}
+
+/** challenge waive <G-id> --statement "…": waive one blocking finding of the latest scan while its file is unchanged. */
+function waiveFinding(args, ctx) {
+  const gid = requireArg(args, 0, 'finding-id');
+  const w = mutate(ctx, (s) => {
+    requireChallenge(s);
+    const scan = latestGuardScan(s);
+    const f = scan?.findings.find(x => x.guardId === gid);
+    if (!f) throw new EngineError('NOT_FOUND', `finding '${gid}' is not in the latest guard scan${scan ? ` (${scan.id})` : ''}; run \`challenge guard\` and use an id it lists`, 1);
+    const rec = recordWaiver(s, f.key, optFlag(ctx, 'statement'), fingerprint(ctx.projectDir, [f.file]), ctx);
+    return { event: 'challenge.waive', ref: gid, result: { id: gid, ...rec } };
+  });
+  print(ctx, w, (r) => `Waived ${r.id} (${r.rule} in ${r.file}: ${r.match}). The waiver lapses when ${r.file} changes.`);
+  return 0;
+}
+
+const ACTIONS = { start, deadline, status, guard, waive: waiveFinding };
 
 export default async function run(args, ctx) {
   const fn = ACTIONS[args[0]];
