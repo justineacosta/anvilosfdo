@@ -36,5 +36,6 @@ The engine picks a **delivery path** from the classification (`delivery classify
 | dependency-upgrade | 00, 01, 05, 06, 07, 08, 10 | Controlled upgrades (assess changelogs, test, validate builds) |
 | release-preparation | 00, 07, 08, 09, 10 | Release readiness and deployment planning |
 | maintenance | 00, 01, 05, 06, 07, 10 | Maintenance and infrastructure changes |
+| challenge | 00, 06, 07, 10 | Timed challenges (prediction, algorithmic or build-a-system) started with `challenge start`, not `delivery init`: only the scope gate, only Q01 required, the `challenge-integrity` quality gate, a deadline clock and `delivery complete` without Q10 |
 
 Human-readable phase contracts for many paths live in the Anvilos repository's `docs/anvilos/workflows/` playbooks. Native workflow modules (for example `anvilos-core:feature-delivery`) can speed up parallel analysis when the Workflow tool is available and the user has opted in. Record their outputs as evidence produced by the agents that ran.

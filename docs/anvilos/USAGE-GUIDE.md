@@ -193,16 +193,17 @@ From the Anvilos checkout, `node scripts/anvilos.mjs delivery <args>` forwards t
 | **Delivery** | One unit of work (a fix, feature or product). It lives in `.anvilos/deliveries/<id>/delivery.json`, written **only** by the engine |
 | **Engine** | `plugins/anvilos-core/engine/cli.mjs`: deterministic rules and state, with no AI inside. Exit codes: `0` ok, `1` usage error, `2` **rule refusal** (read the message), `3` **budget breach** (delivery paused) |
 | **Orchestrator** | The `delivery-orchestrator` skill. Claude's playbook for running a delivery through the engine |
-| **Classification → path** | Type + size + risk + layers decide the lifecycle *path* (13 paths, e.g. `bug-fix`, `feature-change`, `greenfield-product`), its phases, its gates and which questions are required |
+| **Classification → path** | Type + size + risk + layers decide the lifecycle *path* (14 paths, e.g. `bug-fix`, `feature-change`, `greenfield-product`, `challenge`), its phases, its gates and which questions are required |
 | **Phases** | 00 intake → 01 discovery → 02 requirements → 03 architecture → 04 design → 05 planning → 06 implementation → 07 QA → 08 security → 09 release → 10 handoff → 11 improvement. A path uses a subset. Phases advance automatically on approvals, task starts, readiness and completion; deliberate skips use `delivery phase … --status skipped --reason` |
 | **Tasks** | Owned units of work: owner agent, owned paths, dependencies, acceptance criteria, verification commands. Overlapping writers are refused unless isolated in git worktrees |
 | **Evidence** | `evidence run` *actually runs* a command and records exit code, redacted log and a fingerprint of the files. A task completes only with **passing, current** evidence. Reviews are recorded with `evidence record` and must come from someone other than the task owner |
-| **Quality gates** | requirements, tests, build, code-review, security, accessibility, docs, operational. Status: PASS / PASS WITH WARNINGS / BLOCKED / FAILED / NOT APPLICABLE. Stale evidence (files changed since) blocks |
+| **Quality gates** | requirements, tests, build, code-review, security, accessibility, docs, operational, design-fidelity (with a Claude Design canvas), challenge-integrity (challenges only). Status: PASS / PASS WITH WARNINGS / BLOCKED / FAILED / NOT APPLICABLE. Stale evidence (files changed since) blocks |
 | **Readiness** | APPROVED / APPROVED WITH WARNINGS / BLOCKED / NOT READY, computed from the gates, risks and approvals |
 | **Guard** | A hook that makes Claude Code **ask you** before sensitive Bash or PowerShell commands (deploys, publishes, migrations, force-pushes, destructive deletes, reading `.env`). It never approves or blocks on its own |
 | **Recovery** | `recover reconcile` compares the record with the repository after an interruption. It never re-runs anything |
 | **Board** | `canvas render` makes a read-only HTML view of the delivery. The `plan-canvas` skill can publish it as a private Claude artifact |
 | **Design handoff** | `design import` records a verified snapshot of a Claude Design canvas in the delivery. Each screen becomes a design-mockup artifact, which adds the design gate, and the `design-fidelity` quality gate requires an independent review of every built screen. `design diff` compares a fresh snapshot: a changed screen makes the design approval stale and blocks its tasks until a change request is accepted or the change is declined |
+| **Challenge mode** | `challenge start` creates a lighter delivery for a timed challenge: only the scope gate, a deadline clock with phases (explore, converge, secure, submit-now, over), fingerprinted scores (`score run`), a CSV `submission check` and the `challenge guard` honesty scan behind the `challenge-integrity` gate. `challenge submit` prepares the final file and never uploads it (recipe in §9) |
 
 ---
 

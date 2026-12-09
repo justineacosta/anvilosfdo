@@ -26,6 +26,7 @@ When the user asks for Anvilos by name but gives no task (for example "use anvil
    - `/anvilos-core:resume`: continue after an interruption.
    - `/anvilos-core:impact <change>`: what a change would affect.
    - `/anvilos-core:audit`: discover the project and get an evidence-backed discovery report.
+   - `/anvilos-core:challenge <description>`: a timed challenge with a deadline clock, scores, a submission check and an honesty guard.
 3. Do not create a delivery, classify, or start work until the user names a task.
 
 ## Requests with a task ("use anvilos to …")
