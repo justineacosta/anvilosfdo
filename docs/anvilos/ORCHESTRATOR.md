@@ -49,6 +49,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
 | `impact.mjs` | Change Impact (facts) | Matched files, references (`git grep`), tests, owning tasks and requirements, diff |
 | `report.mjs`, `markers.mjs` | Reporting | `status`/`--brief`, contract reports with named generated blocks that preserve human text |
 | `design.mjs` | Claude Design handoff (0.3.0) | Snapshot verification and storage, screen and canvas parsing (nothing executed), fingerprints and change classification, token conversion, fidelity checklists, the design state (import, diff, accept, decline, screen-task links) and design-approval staleness |
+| `challenge.mjs`, `challenge-guard.mjs`, `challenge-report.mjs`, `score.mjs`, `submission.mjs` | Challenge mode (0.5.0) | The `challenge` delivery type and deadline clock, the heuristic honesty guard and its per-finding waivers, fingerprinted scores with output hashes, the CSV submission check, and the challenge report |
 | `canvas.mjs` | Plan Canvas board | Self-contained, escaped HTML with a CSP and no scripts |
 | `guard.mjs`, `data/sensitive-operations.json` | Agent Safety (enforcement) | Classifies Bash commands. PreToolUse returns **ask** only, and fails open |
 
@@ -89,6 +90,8 @@ See [DELIVERY-CONTRACT.md](DELIVERY-CONTRACT.md). In short:
 | small | scope, release | q01, q03, q07, q08 (plus q09 for data layers) |
 | standard | scope, implementation, release | all ten |
 | large | scope, architecture, design, implementation, release | all ten |
+
+The `challenge` path (created by `challenge start`, not `delivery init`) is always small and low risk: scope is its only gate, Q01 its only required answer, and `challenge-integrity` its only quality gate (it reads the latest whole-project honesty-guard scan and the latest submission check). Its phases are intake, implementation, QA and handoff, and the engine adds a deadline clock (explore, converge, secure, submit-now, over). The guard is a heuristic, not proof.
 
 Registering a design mockup adds the design gate, and so does importing a Claude Design canvas (`design import`). With a canvas:
 - the `design-fidelity` quality gate is required;

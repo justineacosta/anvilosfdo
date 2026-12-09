@@ -15,6 +15,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | **Existing and reusable** | Marketplace and plugin packaging; structural validator (extended); install dry run; debt ledger; project inventory (now shares the engine's marker table); legacy-state migration; security model; output contracts (the agent-result contract is now used by `task submit`); templates; SEO plugin and scripts; the specialist skills as procedural knowledge |
 | **Improved in 0.2.0** | `delivery-orchestrator` (rewritten around the engine and the 10-question contract); `anvilos` router (registry-based); `workflow-resume` (reconcile-first); `anvilos-status`; `plan-canvas` (delivery board + design-gate registration); 16 routed agents (full contracts, least privilege); commands `delivery`, `plan`, `audit`, `status`, `resume`, `review`, `test`, `security`, `release`; SessionStart hook |
 | **New in 0.2.0** | Delivery engine (26 library modules, 18 CLI handlers); delivery schema v2; config schema; Delivery Intelligence Contract tracking; capability registry and routing data; task graph with ownership and isolation; requirements traceability, baselines and change requests; approval gates with staleness; evidence registry with redaction; quality gates and release readiness; risk register; budgets; recovery reconciliation; change-impact facts; contract reports; delivery board; PreToolUse guard; `change-impact-analysis` and `delivery-retrospective` skills; `impact` and `improve` commands; 14 orchestration eval scenarios |
+| **New in 0.5.0** | Challenge mode: the `challenge` delivery path and deadline clock, fingerprinted `score` records with output hashes, `submission check`, the heuristic honesty guard with per-finding waivers (not proof of honesty), `challenge submit` and `report`, the `challenge-mode` skill, the `challenge` command and routing intent, and eval scenario 17 |
 | **Partially implemented** | Native workflow modules: still analysis fan-outs, used only as optional accelerators. Skill-activation evals: cases with no automated runner. Live model-behaviour evals: scripts written, NOT RUN |
 | **Needs improvement** | No skill uses the template skeleton any more: all were rewritten in 0.4.0–0.4.2, and the skill-depth test holds every skill except 8 hand-written ones to the standard. The 41 agents that kept the v0.1.0 boilerplate body until 0.4.0 now have full contracts |
 | **Redundant (kept by decision)** | The `anvilos-core` skills `brainstorming`, `test-driven-development`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `worktree-management` and `finishing-a-development-branch` overlap with superpowers. They are kept so Anvilos stands alone, and the registry prefers installed equivalents. Also redundant: the playbook pairs `incident-response`/`incident-triage`, `release`/`release-readiness` and `seo-audit`/`seo-site-audit` |
@@ -31,7 +32,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Skills | 99 |
 | Commands | 22 |
 | Native workflows | 13 |
-| Playbooks | 23 |
+| Playbooks | 24 |
 | Hooks | 3 |
 | Scripts | 11 |
 | Templates | 9 |
@@ -254,6 +255,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos:architecture-review | Architecture Review | docs/anvilos/workflows/architecture-review.md |
 | anvilos:brownfield-audit | Brownfield Application Audit | docs/anvilos/workflows/brownfield-audit.md |
 | anvilos:bug-fix | Bug Fix Workflow | docs/anvilos/workflows/bug-fix.md |
+| anvilos:challenge | Challenge Workflow | docs/anvilos/workflows/challenge.md |
 | anvilos:feature-change | Existing Product Feature Change | docs/anvilos/workflows/feature-change.md |
 | anvilos:feature-delivery | Feature Delivery | docs/anvilos/workflows/feature-delivery.md |
 | anvilos:fullstack-integration | Full-Stack Integration | docs/anvilos/workflows/fullstack-integration.md |

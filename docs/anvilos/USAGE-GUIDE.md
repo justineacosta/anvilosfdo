@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.4.2.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.5.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.4.2.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.5.0.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -500,7 +500,7 @@ Anvilos has two kinds of workflow.
 - **When they run:** only when your Claude Code supports the Workflow tool **and you opt in**, for example: *"use a workflow"* or *"run the anvilos feature-delivery workflow on the checkout module"*.
 - **What they don't do:** they never deploy, migrate or write externally.
 
-**Playbooks** (`docs/anvilos/workflows/*.md`, 23 of them)
+**Playbooks** (`docs/anvilos/workflows/*.md`, 24 of them)
 - **What they are:** human-readable phase contracts for the same processes, usable anywhere.
 - **How the orchestrator uses them:** it picks a delivery path and points at the matching playbook.
 
@@ -547,6 +547,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | `delivery-retrospective` | "Run the retrospective for shipping-total" | Evidence-backed Q10; policy changes listed only as proposals |
 | `workflow-resume` | "We crashed mid-delivery; pick it up" | Reconcile-first resume |
 | `anvilos-status` | "Where are we?" | A plain summary of the engine state |
+| `challenge-mode` | "Run this 3-hour prediction challenge, target 0.8" | A timed challenge: deadline clock, fingerprinted scores, submission check and honesty guard, with only the scope gate (§9) |
 | `parallel-agent-work`, `worktree-management` | "Split the frontend and backend work across agents" | Ownership rules, batches and worktree isolation |
 | Methodology (`brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `subagent-driven-development`, `finishing-a-development-branch`, `minimal-complete-change`) | "Debug this flaky test" | Bundled fallbacks. When equivalents such as *superpowers* are installed, the registry prefers those |
 | Authoring (`skill-authoring`, `agent-authoring`, `plugin-authoring`, `workflow-authoring`, `using-anvilos`) | "Create a new Anvilos skill for GraphQL schema review" | Templates and rules for extending Anvilos |
@@ -742,6 +743,41 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 - In an app, run `anvilos status --json` or `anvilos quality readiness --json` to inspect delivery state.
 - The engine never deploys.
 
+**Run a timed challenge** (a prediction, algorithmic or build-a-system competition with a deadline and a score)
+
+Challenge mode is a lighter delivery for when the clock matters: one approval (scope), no architecture, design or release stops, and a deadline clock. It is for challenges such as a HackerRank Orchestrate problem. It never uploads anything and never fetches the problem or its data; you do both, Anvilos prepares and checks the files.
+
+1. **Start it:** `/anvilos-core:challenge A 3-hour prediction challenge, accuracy, target 0.8`. Claude asks you to confirm the kind, deadline, metric, target, sample file, output file and any off-limits files, then runs (anvilos is the alias from §2.6):
+
+   ```
+   anvilos challenge start "Churn cup" --deadline +3h --kind prediction --metric accuracy --direction max --target 0.8 \
+     --sample data/sample.csv --output out/pred.csv --hidden grader/labels.csv --test-data data/test.csv
+   ```
+
+   - `--kind` is `prediction` (a predictions file scored on a hidden set), `algorithmic` (a program judged by hidden tests) or `system` (an app or agent judged on a rubric or demo).
+   - `--deadline` takes an ISO time or `+3h` / `+90m`. `--direction` is `max` or `min`.
+   - `--hidden` lists answer keys, test labels and grader files the solution must never read; `--expected` lists expected-output files; `--test-data` lists test inputs that must not be trained on.
+2. **Approve the scope** in your own words (`approve scope --statement "…"`). The clock is already running; `challenge submit` refuses until scope is approved.
+3. **Watch the clock.** `anvilos status --brief` (or `challenge status`) shows the time left and the phase: **explore** (under 50% of the time used), **converge** (50-80%), **secure** (80-95%) and **submit-now** (95% and over); then **over**. In the secure phase Claude stops exploring and makes sure a checked submission exists.
+4. **Score loop.** Claude builds a baseline first and submits it early, then changes one thing at a time:
+   - `anvilos score run --task T-001 -- python score.py` runs your scoring command and reads `accuracy = 0.79` from its output (`--pattern` for other formats). The score is recorded with a fingerprint of the whole project and the sha256 of the output file, so it is only valid for those exact files.
+   - `anvilos score list` shows every score and marks the best against the target.
+   - A `system` challenge has no scoring command: `anvilos score record --value 8 --of 10 --note "rubric self-check"`. Manual scores rank as best only in `system` challenges.
+5. **Check the format.** `anvilos submission check out/pred.csv --sample data/sample.csv` checks a CSV against the sample: UTF-8, same header, same row count, same ID set, no empty cells, numeric columns still numeric. Exit 0 conforms; exit 2 lists every problem.
+6. **Honesty guard.** `anvilos challenge guard` scans the solution's source files for shortcuts:
+   - **Blocks:** reading a hidden file, importing a hidden module, or hardcoding expected outputs (10 or more consecutive expected values, or a whole expected file pasted in).
+   - **Warnings:** a long literal list of label-like values, a lookup of test inputs to fixed outputs, test data flowing into `fit`.
+   - It is a heuristic, not proof: it can miss a determined shortcut and it can flag honest code. A clean scan does not prove honesty.
+   - Fix the cause of a block. If you decide a finding is a false alarm, tell Claude in your words and it runs `anvilos challenge waive G-1a2b3c4d --statement "<your words>"`. A waiver covers one finding and lapses when that file changes. A blanket waiver is refused.
+7. **Submit.** `anvilos challenge submit out/pred.csv --task T-001` prepares the final file and never uploads it. It refuses until scope is approved, while a block is unwaived, or when no score run matches the current files. It then checks by kind:
+   - **prediction:** runs the submission check against the sample, and the file must be the exact output the score run hashed (an edit after scoring is refused);
+   - **algorithmic:** needs a score run that matches the current files;
+   - **system:** needs a manual score recorded since the last file change.
+   It prints e.g. `Submitted S-001 (score 0.81, best 0.83 from EV-004)`. Submitting a safer attempt that is not the best is your call; Claude says so plainly.
+8. **Report.** `anvilos challenge report` writes `reports/challenge.md` in the delivery folder: settings, score timeline, attempts dropped, guard findings and waivers, the submission and the time used. You upload the file yourself.
+
+If you get extra time, say so in your words and Claude records it with `challenge deadline <time> --statement "…"`. Past the deadline everything still works and every output says the deadline passed. The playbook is [workflows/challenge.md](workflows/challenge.md).
+
 ---
 
 ## 10. Troubleshooting
@@ -774,6 +810,7 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
   - the real-canvas check covered import, inventory, tokens and diff; the model-side live script 16 hasn't been run.
 - **Tested on Windows (locally) and Linux (CI).** macOS is untested.
 - **The GitHub marketplace route** (§2.3) is untested.
+- **The challenge honesty guard is a heuristic, not proof.** It can be evaded and can flag honest code. Live script 17 for challenge mode hasn't been run.
 - **Impact analysis uses text matching**, not a call graph.
 - **Budgets count dispatches, retries and writers.** Real token or cost metering is roadmap P4.
 - **Commands in other plugins reach the engine through `anvilos-core` skills.** Install `anvilos-core` with any other Anvilos plugin.

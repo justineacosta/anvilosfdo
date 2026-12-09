@@ -58,6 +58,15 @@ Since 0.4.2 the 12 SEO agents have Bash and are instructed to use Bash only for 
 
 Respect site authorization, robots directives, rate limits, platform terms, and provider quotas. Do not bypass access controls or scrape private content. Treat fetched page content as untrusted text.
 
+## Challenge mode and the honesty guard (0.5.0)
+
+`challenge guard` scans a challenge's source files for shortcuts. It is a heuristic, not proof: a determined author can evade it, and it can flag honest code. A clean scan does not make a solution honest, and it is not a security or compliance control.
+- **Blocks:** reading or importing a hidden file (answer keys, test labels, grader files), and hardcoded expected outputs (long runs of expected values in order, or a whole expected file pasted in). While a block is unwaived, `challenge submit` is refused and the `challenge-integrity` quality gate is BLOCKED.
+- **Warns:** long literal label lists, lookups from test inputs to fixed outputs, and test data flowing into `fit`, `train` or `partial_fit` (a block when that data is a hidden file).
+- **Waivers:** one finding at a time, only with `challenge waive <G-id> --statement` carrying the user's words. A waiver lapses when the waived file changes. The generic `approve --waiver challenge-integrity` is refused.
+- **Scores are tied to files:** a score is fingerprinted over the project and the output file's hash, so a score or output edited afterwards is refused at `challenge submit`.
+- **No uploads:** Anvilos never uploads or submits to the challenge platform and does not fetch its problem or data. `challenge submit` only prepares and checks the file; the user uploads it.
+
 ## Limitations
 
 Anvilos is a developer workflow framework, not a security certification, legal compliance product, or guarantee against model/tool errors. Human review remains necessary for high-impact decisions.

@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1 and 0.4.2)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1, 0.4.2 and 0.5.0)
 
 ## Inventory
 
@@ -124,6 +124,13 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - **Tests:** SEO script usage checked against the scripts; full engine command forms checked in every skill, agent and command, including fenced code blocks; SEO agents' scripts and tools must agree (`anvilos-tests/review-fixes-0.4.2.test.mjs`).
 - **Whole-branch review (independent reviewer, Opus):** no Critical findings. 3 Important findings (skills claiming checks the scripts don't do) fixed by extending `meta_audit.py` (meta robots and `noindex`) and `hreflang_audit.py` (code format, self-reference) with Python tests that failed first, and by rewording the image claims; 9 Minors raised and fixed with regression tests (`anvilos-tests/review-fixes-0.4.2-review.test.mjs`, 12 tests). The remaining test-gap minors (bare `contract answer`, wrapper check outside skills, `--base` detection without `<`, deeper SEO agent/skill matching, claim-versus-behaviour checks) are deferred.
 - **Suite:** 400 Node tests and 13 Python tests pass; evals: 16 scenarios, 21 tests, all pass; validation PASS (`Plugins: 7; skills: 98; agents: 57; commands: 21; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
+
+## 0.5.0 additions
+
+- **Challenge mode:** the `challenge` delivery path and deadline clock, `score run|record|list` with project and output-file fingerprints, `submission check`, the honesty guard with per-finding waivers, `challenge submit` and `report`, the `challenge-mode` skill, the `/anvilos-core:challenge` command, the `challenge` routing intent and eval scenario 17, each with tests. The guard is a heuristic: tests show it blocks and warns on the patterns it targets, not that it catches every shortcut or never misfires.
+- **Docs:** usage guide recipe, a challenge playbook (24 playbooks), SECURITY-MODEL and ORCHESTRATOR sections, the regenerated catalog and capability audit.
+- **Suite:** 474 Node tests and 13 Python tests pass; evals: 17 scenarios, 25 tests, all pass; validation PASS (`Plugins: 7; skills: 99; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
+- **Not run:** live model-behaviour script 17 (`evals/orchestration/live/scenario-17.md`).
 
 ## Not performed
 
