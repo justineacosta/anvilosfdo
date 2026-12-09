@@ -459,6 +459,28 @@ test('submit refuses when a gitignored output changed after the score run', () =
   } finally { cleanup(dir); }
 });
 
+// --- final review fixes ---
+
+test('a source file the guard skips is a warning in the gate, the submit message and the report', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeFileSync(path.join(dir, 'big.py'), 'x = 1\n'.repeat(200000));
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const g = E(['challenge', 'guard']);
+    assert.equal(g.status, 0, g.stderr);
+    assert.match(g.stdout, /warn {2}not-scanned big\.py:1/);
+    const gate = evaluateGate(readDelivery(dir, 'cup'), 'challenge-integrity', { projectDir: dir });
+    assert.equal(gate.status, 'PASS WITH WARNINGS');
+    assert.match(gate.reasons.join('\n'), /not-scanned in big\.py:1: not scanned \(over 1 MB\)/);
+    const s = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(s.status, 0, s.stderr);
+    assert.match(s.stdout, /Not scanned by the honesty guard: big\.py \(over 1 MB\)/);
+    assert.equal(E(['challenge', 'report']).status, 0);
+    assert.match(readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8'), /warn not-scanned big\.py:1/);
+  } finally { done(); }
+});
+
 test('a score run goes stale when code outside the task\'s owned paths changes', () => {
   const { dir, E, done } = predEnv();
   try {

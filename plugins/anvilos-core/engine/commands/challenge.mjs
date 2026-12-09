@@ -102,7 +102,6 @@ function guard(args, ctx) {
   print(ctx, out, (r) => [
     `${r.evidence}: ${r.summary}.`,
     ...r.findings.map(guardLine),
-    ...(r.skipped.length ? [`Not scanned: ${r.skipped.map(x => `${x.file} (${x.reason})`).join(', ')}`] : []),
     ...(r.partial ? ['Partial scan: the challenge-integrity gate counts whole-project scans only.'] : []),
     ...(r.unwaived ? ['Fix each block, or, only on the user\'s words, `challenge waive <G-id> --statement "…"`.'] : []),
   ].join('\n'));
@@ -185,12 +184,13 @@ function submit(args, ctx) {
     const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
     c.submissions.push(rec);
     addArtifact(s, { name: `Submission ${rec.id}`, type: 'other', path: file }, ctx);
-    return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output } };
+    return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output, notScanned: scan.skipped } };
   });
   if (out.refusal) throw refuse('RULE_CHALLENGE', out.refusal);
   print(ctx, out, (r) => [
     `Submitted ${r.id} (score ${r.score}, ${r.best ? 'best' : `best ${r.bestScore} from ${r.bestEvidence}`}). Nothing was uploaded.`,
     ...(r.unfingerprinted ? ['No output file is configured, so the submitted file\'s content isn\'t tied to the score.'] : []),
+    ...(r.notScanned.length ? [`Not scanned by the honesty guard: ${r.notScanned.map(x => `${x.file} (${x.reason})`).join(', ')}. Check these by hand.`] : []),
     ...(r.note ? [r.note] : []),
   ].join('\n'));
   return 0;

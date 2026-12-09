@@ -194,7 +194,8 @@ test('guard skips binaries, large files and vendor folders', () => {
   });
   try {
     const c = challengeOf({ hidden: ['grader/**'], testData: ['data/test.csv'], sample: 'sample.csv' });
-    assert.deepEqual(scanGuard(dir, c), []);
+    // each skipped source file is a warning, so nothing passes silently
+    assert.deepEqual(scanGuard(dir, c).map(f => [f.rule, f.severity, f.file]).sort(), [['not-scanned', 'warn', 'big.py'], ['not-scanned', 'warn', 'bin.py']]);
     const skipped = guardFiles(dir, c).skipped;
     assert.deepEqual(skipped.map(s => s.file).sort(), ['big.py', 'bin.py']);
     assert.match(skipped.find(s => s.file === 'bin.py').reason, /binary/);
@@ -423,6 +424,24 @@ test('a constant run inside hidden labels does not make an honest constant list 
     'main.py': `zeros = [${Array(12).fill(0).join(', ')}]\n`,
   }, (dir) => {
     assert.deepEqual(scanGuard(dir, challengeOf({ hidden: ['grader/labels.csv'] })), []);
+  });
+});
+
+function notebook(sources, outputBytes) {
+  const out = { output_type: 'display_data', data: { 'image/png': 'A'.repeat(outputBytes), 'text/plain': ['grader/labels.csv'] } };
+  return JSON.stringify({ cells: sources.map(src => ({ cell_type: 'code', source: src.split(/(?<=\n)/), outputs: [out] })), metadata: {}, nbformat: 4, nbformat_minor: 5 }, null, 1);
+}
+
+test('a large notebook is scanned by its cell sources with outputs stripped', () => {
+  withProject({
+    'grader/labels.csv': 'id,y\n1,0\n',
+    'solve.ipynb': notebook(['import pandas as pd\n', 'y = pd.read_csv("grader/labels.csv")\n'], 1200 * 1024),
+    'clean.ipynb': notebook(['print(1)\n'], 1200 * 1024),
+  }, (dir) => {
+    const c = challengeOf({ hidden: ['grader/**'] });
+    assert.deepEqual(guardFiles(dir, c).skipped, []);
+    const findings = scanGuard(dir, c);
+    assert.deepEqual(findings.map(f => [f.rule, f.severity, f.file, f.line]), [['hidden-answers', 'block', 'solve.ipynb', 2]], JSON.stringify(findings));
   });
 });
 

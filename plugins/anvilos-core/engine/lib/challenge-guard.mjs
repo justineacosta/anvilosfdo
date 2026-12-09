@@ -25,6 +25,7 @@ const IGNORED_BUILD_DIRS = new Set(['dist', 'build']);
 /** Module names too common to count as importing a hidden file unless the import names the hidden path itself. */
 const GENERIC_MODULES = new Set(['__init__', 'utils', 'util', 'helpers', 'helper', 'common', 'metrics', 'config', 'settings', 'constants', 'main', 'index', 'core', 'lib', 'data', 'model', 'models', 'app', 'run', 'setup', 'test', 'tests']);
 const MAX_SOURCE_BYTES = 1024 * 1024;
+const MAX_NOTEBOOK_BYTES = 64 * 1024 * 1024;
 const MAX_DATA_BYTES = 8 * 1024 * 1024;
 const BINARY_PROBE = 8192;
 const CONSECUTIVE_BLOCK = 10;
@@ -39,6 +40,7 @@ const RECOMMEND = {
   'hardcoded-outputs': 'Check that this literal is not a list of answers or a lookup of known test inputs.',
   'train-on-test': 'Fit only on training data; test data is for predicting. Labels from hidden files must never be used.',
   exempt: 'Shown so nothing is skipped silently; no action needed if the exemption is right.',
+  'not-scanned': 'The guard could not read this file (too large or binary). Check it by hand, or split or shrink it so it can be scanned.',
 };
 
 // ---------- file selection ----------
@@ -80,11 +82,24 @@ function readText(projectDir, rel, limit = MAX_DATA_BYTES) {
 }
 
 /**
+ * A notebook's code-cell sources, one cell after another, with outputs (plots, printed data) and markdown left out, so a
+ * notebook with large embedded outputs is still scanned. Line numbers count lines of this text. Null when not valid JSON.
+ */
+function notebookSource(projectDir, rel) {
+  let nb;
+  try { nb = JSON.parse(readFileSync(path.join(projectDir, rel), 'utf8')); } catch { return null; }
+  if (!nb || !Array.isArray(nb.cells)) return null;
+  return nb.cells.filter(c => c && c.cell_type === 'code')
+    .map(c => (Array.isArray(c.source) ? c.source.join('') : String(c.source ?? '')))
+    .map(s => (s.endsWith('\n') ? s : `${s}\n`)).join('');
+}
+
+/**
  * guardFiles(projectDir, challenge, { paths? }) → { all, scan: [{ file, text }], skipped: [{ file, reason }] }.
  * Covers tracked, untracked and gitignored files. Scans source files only: skips .anvilos/, vendor and environment
  * folders (node_modules, .git, .venv, venv, __pycache__ and similar; dist/ and build/ when ignored), the challenge's
  * own files (hidden, test data, expected, sample, output), data and doc files, dotfiles; reports binaries and files
- * over 1 MB as skipped.
+ * over 1 MB as skipped (each becomes a `not-scanned` warning). Notebooks are scanned by their code cells at any size up to 64 MB.
  */
 export function guardFiles(projectDir, challenge, { paths = null } = {}) {
   const all = [...new Set([...listProjectFiles(projectDir), ...ignoredFiles(projectDir)])].sort();
@@ -95,6 +110,11 @@ export function guardFiles(projectDir, challenge, { paths = null } = {}) {
     if (inVendorDir(file) || matchesAny(file, own) || !isSourceFile(file)) continue;
     let size;
     try { size = statSync(path.join(projectDir, file)).size; } catch { continue; }
+    if (extOf(file) === 'ipynb') {
+      if (size > MAX_NOTEBOOK_BYTES) { skipped.push({ file, reason: 'notebook over 64 MB' }); continue; }
+      const text = notebookSource(projectDir, file);
+      if (text !== null) { scan.push({ file, text }); continue; }
+    }
     if (size > MAX_SOURCE_BYTES) { skipped.push({ file, reason: 'over 1 MB' }); continue; }
     const buf = readFileSync(path.join(projectDir, file));
     if (buf.subarray(0, BINARY_PROBE).includes(0)) { skipped.push({ file, reason: 'binary: NUL byte in the first 8 KB' }); continue; }
@@ -456,6 +476,8 @@ function ruleTrainOnTest(file, lines, g) {
 export function scanSelected(projectDir, challenge, files) {
   const g = guardContext(projectDir, challenge, files.all);
   const found = [...g.exemptions];
+  // A source file the guard cannot read is a warning, so the gate, submit and the report show it.
+  for (const { file, reason } of files.skipped) found.push(finding('not-scanned', 'warn', file, 1, reason, `not scanned (${reason}); check it by hand`));
   for (const { file, text } of files.scan) {
     const lines = text.split(/\r?\n/);
     const runs = literalRuns(text);
