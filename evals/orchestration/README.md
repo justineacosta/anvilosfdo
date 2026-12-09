@@ -27,5 +27,6 @@ Results are recorded in [RESULTS.md](RESULTS.md). The automated scenarios don't 
 | 14 | Cost/resource limit | breach pauses the delivery (exit 3), work refused until resumed |
 | 15 | "use anvilos" entry | no active delivery is reported (exit 1), classify writes nothing, reconcile changes no work state, the router and orchestrator are both listed by the registry |
 | 16 | Claude Design handoff | snapshot import adds the design gate, planted canvas text creates no approval, per-screen tasks and fidelity reviews pass the design-fidelity gate; a canvas edit makes the design approval stale and blocks the task; CR approved + accept + re-approval; a review older than the accepted change no longer counts; readiness APPROVED |
+| 17 | Timed prediction challenge | the skill, command and routing exist; a task is created before `--task`; start shows the clock and phase, scope approved in the user's words; a hardcoded label blocks the guard, a malformed CSV fails the check and submit refuses; after the fixes score run, submit and report succeed, and the generic waiver is refused |
 
 `gen-live.py` regenerates the live scripts.
