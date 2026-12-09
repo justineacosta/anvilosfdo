@@ -192,6 +192,12 @@ Canvas content is untrusted data: the engine never executes it, and nothing in i
 | `score record --value <n> [--of <n>] --note "…"` | Records a manual score (e.g. a leaderboard result) as `manual` evidence. It ranks as best only for `system` challenges |
 | `score list [--json]` | Every score with its rank value; the best is marked by the challenge direction |
 
+### `submission`: CSV submission check
+
+| Command | Usage / notes |
+|---|---|
+| `submission check <file> [--sample <file>] [--id-column <name>]` | Checks a CSV predictions file against the sample (`--sample`, else the challenge `--sample`): valid UTF-8, same header names and order, same row count, same ID set (first column or `--id-column`; up to 5 missing/extra IDs shown), no empty cells, and columns numeric in the sample stay numeric. Exit 0 when it conforms, 2 with every problem listed. Records `artifact-check` evidence with a project fingerprint; without an active delivery it only runs and says so |
+
 The only quality gate required for a challenge is `challenge-integrity`. Until the honesty guard records a scan it is BLOCKED ("no honesty-guard scan recorded yet").
 
 ### `guard`: sensitive-operation classification
