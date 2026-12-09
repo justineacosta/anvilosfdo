@@ -1,4 +1,6 @@
 // score: run, record, list
+import { statSync } from 'node:fs';
+import path from 'node:path';
 import { EngineError } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { findRecord } from '../lib/ids.mjs';
@@ -20,6 +22,13 @@ function num(ctx, name, required) {
   return n;
 }
 
+/** "<sha256>@<mtimeMs>" of the configured output, or null when unset or missing. */
+function outputStamp(projectDir, output) {
+  const hash = outputHash(projectDir, output);
+  if (hash === null) return null;
+  try { return `${hash}@${statSync(path.resolve(projectDir, output)).mtimeMs}`; } catch { return null; }
+}
+
 function run(ctx) {
   const argv = ctx.flags['--'];
   if (!Array.isArray(argv) || !argv.length) throw new EngineError('USAGE', 'usage: score run [--task T-001] [--pattern <regex>] -- <command> [args…]', 1);
@@ -32,6 +41,8 @@ function run(ctx) {
   if (pattern) { try { new RegExp(pattern); } catch { throw new EngineError('USAGE', '--pattern is not a valid regular expression', 1); } }
   const timeout = Number(optFlag(ctx, 'timeout', '600000'));
   const globs = [...new Set(['**', ...(before.challenge.output ? [before.challenge.output] : [])])];
+  // Whether the command wrote the configured output: its bytes or modification time differ after the run.
+  const outBefore = outputStamp(ctx.projectDir, before.challenge.output);
   const prepared = prepareRun(ctx.projectDir, task, argv, Number.isFinite(timeout) && timeout > 0 ? timeout : 600000, 'score', globs);
   // The score describes what the command produced, so fingerprint after it ran.
   prepared.fingerprintValue = fingerprint(ctx.projectDir, globs);
@@ -41,11 +52,13 @@ function run(ctx) {
   const parsed = parseScore(body, { metric, pattern });
   const score = parsed ? { metric, value: parsed.value, of: parsed.of, parsed: true } : { metric, parsed: false };
   const producedHash = outputHash(ctx.projectDir, before.challenge.output);
+  const outAfter = outputStamp(ctx.projectDir, before.challenge.output);
   let entry, state;
   state = mutate(ctx, (s) => {
     entry = recordRun(s, { argv, kind: 'score', task: taskId, ...prepared, score, resultOverride: parsed ? 'executed-passed' : 'executed-failed' }, ctx,
       (rel, text) => store.writeDeliveryFile(ctx.projectDir, id, rel, text));
     entry.outputHash = producedHash;
+    if (before.challenge.output) entry.outputWritten = outAfter !== null && outAfter !== outBefore;
     return { event: 'evidence.recorded', ref: entry.id };
   }, id);
   const note = deadlineNote(state, ctx.now());

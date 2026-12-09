@@ -511,6 +511,36 @@ test('a source file the guard skips is a warning in the gate, the submit message
   } finally { done(); }
 });
 
+test('the score command is shown at submit and in the report; a run that did not write the output is noted', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeFileSync(path.join(dir, 'make.js'), "const fs = require('fs'); fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/pred.csv', 'id,p\\n1,0.2\\n2,0.9\\n'); console.log('f1=0.8');");
+    assert.equal(E(['score', 'run', '--', 'node', 'make.js']).status, 0);
+    const ev1 = readDelivery(dir, 'cup').evidence[0];
+    assert.equal(ev1.outputWritten, true);
+    const s1 = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(s1.status, 0, s1.stderr);
+    assert.match(s1.stdout, /Score from EV-001: `node make\.js`/);
+    assert.doesNotMatch(s1.stdout, /did not write/);
+    // hand-edited output, then a "score" that no project file produced
+    writeOut(dir, 'id,p\n1,1\n2,1\n');
+    assert.equal(E(['score', 'run', '--', 'node', '-e', 'console.log("f1: 0.99 | ok")']).status, 0);
+    const ev2 = readDelivery(dir, 'cup').evidence.filter(e => e.kind === 'score').at(-1);
+    assert.equal(ev2.outputWritten, false);
+    const s2 = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(s2.status, 0, s2.stderr);
+    assert.ok(s2.stdout.includes(`Score from ${ev2.id}: \`node -e console.log("f1: 0.99 | ok")\``), s2.stdout);
+    assert.ok(s2.stdout.includes(`score run ${ev2.id} did not write out/pred.csv`), s2.stdout);
+    assert.equal(E(['challenge', 'report']).status, 0);
+    const md = readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8');
+    assert.match(md, /\| Attempt \| Time \| Score \| Command \| Task \| Exit \| Marker \|/);
+    assert.match(md, /\| EV-001 \| .* \| 0\.8 \| `node make\.js` \|/);
+    assert.ok(md.includes(`| ${ev2.id} | ${ev2.at} | 0.99 | \`node -e console.log("f1: 0.99 \\| ok")\` |`), md);
+    assert.match(md, new RegExp(`\\| ${ev2.id} \\|.*output not written`));
+    assert.ok(md.includes(`${ev2.id} did not write the configured output out/pred.csv`), md);
+  } finally { done(); }
+});
+
 test('a score run goes stale when code outside the task\'s owned paths changes', () => {
   const { dir, E, done } = predEnv();
   try {

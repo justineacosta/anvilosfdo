@@ -3,11 +3,17 @@ import { bestScore } from './score.mjs';
 import { clockPhase, fmtLeft, submissionChanged } from './challenge.mjs';
 import { latestGuardScan, liveWaiver } from './challenge-guard.mjs';
 
-const cell = (s) => String(s ?? '').replace(/\|/g, '\|').replace(/\s+/g, ' ').trim();
+const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
 export function scoreText(e) {
   if (!e.score || e.score.parsed === false) return 'no score';
   return e.score.of ? `${e.score.value}/${e.score.of}` : String(e.score.value);
+}
+
+/** Where a score came from: the recorded command of a score run (recorded, not verified), or the note of a manual record. */
+export function commandText(e) {
+  if (Array.isArray(e.command) && e.command.length) return `\`${e.command.join(' ')}\``;
+  return e.score?.manual ? `manual record ("${e.summary ?? ''}")` : '-';
 }
 
 /** The score evidence attached to a submission is the one that matches current files; "best" is the challenge best. */
@@ -34,12 +40,15 @@ export function renderChallengeReport(state, nowIso, projectDir = null) {
   L.push('## Score timeline', '');
   if (!scores.length) L.push('No score attempts.');
   else {
-    L.push('| Attempt | Time | Score | Task | Exit | Marker |', '|---|---|---|---|---|---|');
+    L.push('| Attempt | Time | Score | Command | Task | Exit | Marker |', '|---|---|---|---|---|---|---|');
     for (const e of scores) {
       const task = e.task ?? (e.relatesTo || []).find(x => /^T-\d+$/.test(x)) ?? '-';
-      const marks = [best?.id === e.id ? 'best' : null, e.score.manual ? 'manual' : null, submitted.has(e.id) ? 'submitted' : null].filter(Boolean).join(', ');
-      L.push(`| ${e.id} | ${e.at} | ${scoreText(e)} | ${task} | ${e.exitCode ?? '-'} | ${marks} |`);
+      const marks = [best?.id === e.id ? 'best' : null, e.score.manual ? 'manual' : null, submitted.has(e.id) ? 'submitted' : null, e.outputWritten === false ? 'output not written' : null].filter(Boolean).join(', ');
+      L.push(`| ${e.id} | ${e.at} | ${scoreText(e)} | ${cell(commandText(e))} | ${task} | ${e.exitCode ?? '-'} | ${marks} |`);
     }
+    const unwritten = scores.filter(e => e.outputWritten === false);
+    if (unwritten.length) L.push('', ...unwritten.map(e => `- ${e.id} did not write the configured output ${c.output}: its score may not describe that file.`));
+    L.push('', 'Commands are recorded as run, not verified: Anvilos does not check that a command computes the metric honestly.');
   }
   L.push('');
 

@@ -8,7 +8,7 @@ import * as store from '../lib/store.mjs';
 import { approvalStatus } from '../lib/approvals.mjs';
 import { bestScore, outputHash } from '../lib/score.mjs';
 import { checkSubmission } from '../lib/submission.mjs';
-import { renderChallengeReport, scoreText } from '../lib/challenge-report.mjs';
+import { renderChallengeReport, scoreText, commandText } from '../lib/challenge-report.mjs';
 import { recordSubmissionCheck, checkSummary } from './submission.mjs';
 import { recordEvidence, addArtifact } from '../lib/evidence.mjs';
 import { guardFiles, guardFingerprint, fileFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
@@ -184,11 +184,13 @@ function submit(args, ctx) {
     const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, sha256: outputHash(ctx.projectDir, file), evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
     c.submissions.push(rec);
     addArtifact(s, { name: `Submission ${rec.id}`, type: 'other', path: file }, ctx);
-    return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output, notScanned: scan.skipped } };
+    return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output, notScanned: scan.skipped, command: commandText(attached), outputNotWritten: attached.outputWritten === false ? c.output : null } };
   });
   if (out.refusal) throw refuse('RULE_CHALLENGE', out.refusal);
   print(ctx, out, (r) => [
     `Submitted ${r.id} (score ${r.score}, ${r.best ? 'best' : `best ${r.bestScore} from ${r.bestEvidence}`}). Nothing was uploaded.`,
+    `Score from ${r.evidence}: ${r.command}`,
+    ...(r.outputNotWritten ? [`Note: score run ${r.evidence} did not write ${r.outputNotWritten}; its score may not describe the submitted file.`] : []),
     ...(r.unfingerprinted ? ['No output file is configured, so the submitted file\'s content isn\'t tied to the score.'] : []),
     ...(r.notScanned.length ? [`Not scanned by the honesty guard: ${r.notScanned.map(x => `${x.file} (${x.reason})`).join(', ')}. Check these by hand.`] : []),
     ...(r.note ? [r.note] : []),
