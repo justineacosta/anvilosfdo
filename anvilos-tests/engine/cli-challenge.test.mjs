@@ -156,8 +156,38 @@ test('past the deadline, the clock says "deadline passed" and challenge status s
     assert.equal(deadlineNote(s, '2026-01-09T20:30:00.000Z'), 'deadline passed 2026-01-09T20:00:00.000Z');
     const r = E(['challenge', 'status']);
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /: over,/);
-    assert.match(E(['status', '--brief']).stdout, /^Challenge: .* left · phase over/m);
+    assert.match(r.stdout, /: over, deadline passed 2026-01-09T20:00:00\.000Z \(\d+h \d\dm ago\)/);
+    assert.doesNotMatch(r.stdout, /-\d+h/);
+    const brief = E(['status', '--brief']).stdout;
+    assert.match(brief, /^Challenge: deadline passed 2026-01-09T20:00:00\.000Z \(\d+h \d\dm ago\) · phase over/m);
+    assert.doesNotMatch(brief, /0h 00m left/);
+    assert.match(brief, /^Next: Deadline passed: submit what matches the current files now .*or record extra time on the user's words/m);
+    s.challenge.submissions.push({ id: 'S-001' });
+    assert.ok(!statusView(s, { now: () => '2026-01-09T20:30:00.000Z' }).nextActions.some(a => /Deadline passed/.test(a)));
+  } finally { done(); }
+});
+
+test('a submission whose file was overwritten no longer counts as current', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    assert.equal(E(['challenge', 'submit', 'out/pred.csv']).status, 0);
+    const sub = readDelivery(dir, 'cup').challenge.submissions[0];
+    assert.match(sub.sha256, /^[0-9a-f]{64}$/);
+    assert.match(E(['status', '--brief']).stdout, /· submission S-001$/m);
+    writeOut(dir, 'id,p\n1,0.5\n2,0.5\n');
+    assert.match(E(['status', '--brief']).stdout, /· submission S-001 \(file changed since\)$/m);
+    const s = readDelivery(dir, 'cup');
+    s.challenge.startedAt = '2026-12-09T10:00:00.000Z';
+    s.challenge.deadline = '2026-12-09T20:00:00.000Z';
+    const view = statusView(s, { now: () => '2026-12-09T18:10:00.000Z', projectDir: dir });
+    assert.equal(view.challenge.submitted, false);
+    assert.match(view.nextActions[0], /produce a checked submission from the best attempt/);
+    assert.equal(E(['challenge', 'report']).status, 0);
+    const md = readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8');
+    assert.match(md, /- S-001 `out\/pred\.csv` .*\(file changed since\)/);
+    assert.match(md, /Current submission: S-001 \(file changed since\)/);
   } finally { done(); }
 });
 

@@ -12,7 +12,7 @@ import { renderChallengeReport, scoreText } from '../lib/challenge-report.mjs';
 import { recordSubmissionCheck, checkSummary } from './submission.mjs';
 import { recordEvidence, addArtifact } from '../lib/evidence.mjs';
 import { guardFiles, guardFingerprint, fileFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
-import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft, deadlineNote } from '../lib/challenge.mjs';
+import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft, clockText, deadlineNote } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
 
@@ -63,7 +63,7 @@ function status(_args, ctx) {
   if (!s.challenge) throw new EngineError('USAGE', `delivery '${s.deliveryId}' is not a challenge`, 1);
   const view = clockView(s.challenge, ctx.now());
   print(ctx, { deliveryId: s.deliveryId, challenge: s.challenge, clock: view },
-    () => `Challenge ${s.deliveryId} (${s.challenge.kind}): ${view.phase}, ${fmtLeft(view.msLeft)} left until ${s.challenge.deadline}${view.deadlinePassed ? ' (the deadline has passed)' : ''}.`);
+    () => `Challenge ${s.deliveryId} (${s.challenge.kind}): ${view.phase}, ${view.deadlinePassed ? clockText(s.challenge, view.msLeft) : `${fmtLeft(view.msLeft)} left until ${s.challenge.deadline}`}.`);
   return 0;
 }
 
@@ -181,7 +181,7 @@ function submit(args, ctx) {
       return { event: 'challenge.submit', ref: scan.evidence, result: { refusal: why } };
     }
     const best = bestScore(s);
-    const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
+    const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, sha256: outputHash(ctx.projectDir, file), evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
     c.submissions.push(rec);
     addArtifact(s, { name: `Submission ${rec.id}`, type: 'other', path: file }, ctx);
     return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output, notScanned: scan.skipped } };

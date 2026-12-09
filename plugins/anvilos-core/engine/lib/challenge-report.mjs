@@ -1,6 +1,6 @@
 // Challenge report: plain Markdown with deterministic ordering (design: docs/superpowers/specs/2026-12-09-challenge-mode-design.md).
 import { bestScore } from './score.mjs';
-import { clockPhase, fmtLeft } from './challenge.mjs';
+import { clockPhase, fmtLeft, submissionChanged } from './challenge.mjs';
 import { latestGuardScan, liveWaiver } from './challenge-guard.mjs';
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\|').replace(/\s+/g, ' ').trim();
@@ -70,12 +70,13 @@ export function renderChallengeReport(state, nowIso, projectDir = null) {
 
   L.push('## Submissions', '');
   if (!c.submissions.length) L.push('No submission yet.');
+  const changed = (s) => (submissionChanged(s, projectDir) ? ' (file changed since)' : '');
   for (const s of c.submissions) {
     const e = state.evidence.find(x => x.id === s.evidence);
-    L.push(`- ${s.id} \`${s.file}\` at ${s.at}: ${s.evidence} score ${e ? scoreText(e) : '?'}; ${s.best ? 'the best attempt' : `not the best${best ? ` (best is ${best.id}, ${scoreText(best)})` : ''}`}`);
+    L.push(`- ${s.id} \`${s.file}\` at ${s.at}: ${s.evidence} score ${e ? scoreText(e) : '?'}; ${s.best ? 'the best attempt' : `not the best${best ? ` (best is ${best.id}, ${scoreText(best)})` : ''}`}${changed(s)}`);
   }
   const last = c.submissions.at(-1);
-  L.push('', last ? `Current submission: ${last.id}, ${last.best ? 'the best attempt' : 'not the best attempt'}.` : 'Current submission: none.', '');
+  L.push('', last ? `Current submission: ${last.id}${changed(last)}, ${last.best ? 'the best attempt' : 'not the best attempt'}.` : 'Current submission: none.', '');
 
   L.push('## Time', '');
   const { msLeft } = clockPhase(c, nowIso);

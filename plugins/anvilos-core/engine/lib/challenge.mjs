@@ -1,7 +1,7 @@
 // Challenge mode: settings, deadline parsing and the clock (design: docs/superpowers/specs/2026-12-09-challenge-mode-design.md).
 import { EngineError, refuse } from './errors.mjs';
 import { addRequirement } from './requirements.mjs';
-import { bestScore } from './score.mjs';
+import { bestScore, outputHash } from './score.mjs';
 
 export const KINDS = ['prediction', 'algorithmic', 'system'];
 export const DIRECTIONS = ['max', 'min'];
@@ -102,12 +102,31 @@ function bestOf(state) {
   return e ? { id: e.id, value: e.score.value, of: e.score.of ?? null } : null;
 }
 
-/** challengeSummary(state, nowIso) → { phase, msLeft, best, target, submitted } or null for a non-challenge delivery. */
-export function challengeSummary(state, nowIso) {
+/**
+ * True when a submission's file no longer has the bytes it was submitted with. Unknown (false) without a project
+ * directory or a stored hash (submissions recorded before 0.5.0's final fixes).
+ */
+export function submissionChanged(sub, projectDir) {
+  if (!sub?.sha256 || !projectDir) return false;
+  return outputHash(projectDir, sub.file) !== sub.sha256;
+}
+
+/**
+ * challengeSummary(state, nowIso, projectDir?) → { phase, msLeft, deadline, best, target, submitted, submission } or null for a
+ * non-challenge delivery. `submitted` is true only while the latest submission's file is unchanged.
+ */
+export function challengeSummary(state, nowIso, projectDir = null) {
   const c = state.challenge;
   if (!c) return null;
   const { phase, msLeft } = clockPhase(c, nowIso);
-  return { phase, msLeft, best: bestOf(state), target: c.target, submitted: c.submissions.length > 0 };
+  const last = c.submissions.at(-1);
+  const submission = last ? { id: last.id, changed: submissionChanged(last, projectDir) } : null;
+  return { phase, msLeft, deadline: c.deadline, best: bestOf(state), target: c.target, submitted: !!submission && !submission.changed, submission };
+}
+
+/** "deadline passed <ISO> (2h 05m ago)" once the clock is over, else "<time> left". */
+export function clockText(c, msLeft) {
+  return msLeft <= 0 ? `deadline passed ${c.deadline} (${fmtLeft(-msLeft)} ago)` : `${fmtLeft(msLeft)} left`;
 }
 
 /** deadlineNote(state, nowIso) → "deadline passed <ISO>" once the clock is over, else null. Score and submit still work; they print this. */
@@ -118,3 +137,4 @@ export function deadlineNote(state, nowIso) {
 }
 
 export const SECURE_ACTION = 'Challenge clock is in the secure phase: produce a checked submission from the best attempt now (`challenge submit`) before exploring further.';
+export const OVER_ACTION = 'Deadline passed: submit what matches the current files now (`challenge submit`), or record extra time on the user\'s words (`challenge deadline <time> --statement "…"`).';
