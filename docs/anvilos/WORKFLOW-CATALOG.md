@@ -29,7 +29,7 @@ The workflow may omit non-applicable phases for a small task, but it must record
 | Release | Prepare controlled release | Diff, tests, risk, staging, go/no-go, deploy, smoke | Explicit production approval |
 | Incident response | Handle service degradation | Triage, containment, recovery, monitoring, postmortem | Risky remediation approval |
 | Integration | Connect a third-party system | Provider discovery, scopes, contracts, adapter, tests | Approve external writes/credentials |
-| Challenge | Timed challenge with a deadline and a score to beat | Start the clock, approve scope, baseline, score loop with the honesty guard, secure, submit, report | Scope only; the `challenge-integrity` quality gate blocks on an unwaived guard block or a failed submission check. See [workflows/challenge.md](workflows/challenge.md) |
+| Challenge | Timed challenge with a deadline and a score to beat | Start the clock, approve scope, add the solution task, baseline, score loop with the honesty guard, secure, submit, report | Scope only; the `challenge-integrity` quality gate blocks on an unwaived guard block or a failed submission check. See [workflows/challenge.md](workflows/challenge.md) |
 | Skill/plugin authoring | Extend Anvilos | Requirements, design, implementation, validation, packaging | Approve public release/source reuse |
 
 ## Parallelization rules

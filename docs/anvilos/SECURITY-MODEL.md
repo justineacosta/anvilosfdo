@@ -61,10 +61,13 @@ Respect site authorization, robots directives, rate limits, platform terms, and 
 ## Challenge mode and the honesty guard (0.5.0)
 
 `challenge guard` scans a challenge's source files for shortcuts. It is a heuristic, not proof: a determined author can evade it, and it can flag honest code. A clean scan does not make a solution honest, and it is not a security or compliance control.
-- **Blocks:** reading or importing a hidden file (answer keys, test labels, grader files), and hardcoded expected outputs (long runs of expected values in order, or a whole expected file pasted in). While a block is unwaived, `challenge submit` is refused and the `challenge-integrity` quality gate is BLOCKED.
-- **Warns:** long literal label lists, lookups from test inputs to fixed outputs, and test data flowing into `fit`, `train` or `partial_fit` (a block when that data is a hidden file).
+- **Blocks:** reading or importing a hidden file (answer keys, test labels, grader files), and hardcoded expected outputs (long runs of sample-target, expected or hidden-file values in order, or a whole expected file pasted in). While a block is unwaived, `challenge submit` is refused and the `challenge-integrity` quality gate is BLOCKED.
+- **Warns:** long literal label lists, lookups from test inputs to fixed outputs, and test data flowing into `fit`, `train` or `partial_fit` (a block when that data is a hidden file). A source file the guard cannot read (over 1 MB, or binary) is a `not-scanned` warning, so nothing passes silently.
+- **What counts as source:** code files, build files (Makefile, Dockerfile and similar) and extensionless scripts with a shebang. Logs, YAML, HTML and other text are not scanned; a command they hold is not caught. Notebooks are scanned by their code cells, with outputs stripped.
 - **Waivers:** one finding at a time, only with `challenge waive <G-id> --statement` carrying the user's words. A waiver lapses when the waived file changes. The generic `approve --waiver challenge-integrity` is refused.
-- **Scores are tied to files:** a score is fingerprinted over the project and the output file's hash, so a score or output edited afterwards is refused at `challenge submit`.
+- **Scores are tied to files:** a score is fingerprinted over the project and the output file's hash, so a score or output edited afterwards is refused at `challenge submit`. A submission whose file changes later stops counting as current.
+- **The scoring command is recorded, not verified:** Anvilos stores and shows the command each score came from (at submit and in the report) and notes a score run that did not write the output file, but it does not check that the command computes the metric honestly.
+- **Fails closed:** `challenge submit` refuses when no scope gate is found.
 - **No uploads:** Anvilos never uploads or submits to the challenge platform and does not fetch its problem or data. `challenge submit` only prepares and checks the file; the user uploads it.
 
 ## Limitations

@@ -129,7 +129,8 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 
 - **Challenge mode:** the `challenge` delivery path and deadline clock, `score run|record|list` with project and output-file fingerprints, `submission check`, the honesty guard with per-finding waivers, `challenge submit` and `report`, the `challenge-mode` skill, the `/anvilos-core:challenge` command, the `challenge` routing intent and eval scenario 17, each with tests. The guard is a heuristic: tests show it blocks and warns on the patterns it targets, not that it catches every shortcut or never misfires.
 - **Docs:** usage guide recipe, a challenge playbook (24 playbooks), SECURITY-MODEL and ORCHESTRATOR sections, the regenerated catalog and capability audit.
-- **Suite:** 474 Node tests and 13 Python tests pass; evals: 17 scenarios, 25 tests, all pass; validation PASS (`Plugins: 7; skills: 99; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
+- **Final-review fixes:** 15 findings fixed test-first (hidden-label comparison, not-scanned warnings and notebook scanning, code-only source, grouped submission problems, changed-submission and passed-deadline display, score commands in submit and the report, metric rules, the task step in the docs, tie labelling, refused-submit history, guide wording, past deadline at start, completion without Q10, fail-closed scope check).
+- **Suite:** 489 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 7; skills: 99; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
 - **Not run:** live model-behaviour script 17 (`evals/orchestration/live/scenario-17.md`).
 
 ## Not performed

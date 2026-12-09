@@ -91,7 +91,7 @@ See [DELIVERY-CONTRACT.md](DELIVERY-CONTRACT.md). In short:
 | standard | scope, implementation, release | all ten |
 | large | scope, architecture, design, implementation, release | all ten |
 
-The `challenge` path (created by `challenge start`, not `delivery init`) is always small and low risk: scope is its only gate, Q01 its only required answer, and `challenge-integrity` its only quality gate (it reads the latest whole-project honesty-guard scan and the latest submission check). Its phases are intake, implementation, QA and handoff, and the engine adds a deadline clock (explore, converge, secure, submit-now, over). The guard is a heuristic, not proof.
+The `challenge` path (created by `challenge start`, not `delivery init`) is always small and low risk: scope is its only gate, Q01 its only required answer (so `delivery complete` needs no Q10), and `challenge-integrity` its only quality gate (it reads the latest whole-project honesty-guard scan and the latest submission check). Its phases are intake, implementation, QA and handoff, and the engine adds a deadline clock (explore, converge, secure, submit-now, over). The guard is a heuristic, not proof.
 
 Registering a design mockup adds the design gate, and so does importing a Claude Design canvas (`design import`). With a canvas:
 - the `design-fidelity` quality gate is required;
