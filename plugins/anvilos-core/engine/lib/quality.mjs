@@ -214,7 +214,9 @@ export function completeDelivery(state, { deferRetroReason } = {}, ctx) {
   if (open.length) throw refuse('RULE_COMPLETE', `tasks still open: ${open.join(', ')}`);
   const q10 = state.contract.q10;
   const answered = q10.status === 'answered' && !(q10.scopeVersion < state.scope.currentVersion);
-  if (!answered) {
+  // A challenge requires only Q01 (design: challenge mode), so it completes without a retrospective.
+  const retroOptional = !!state.challenge && state.contractDepth.optional.includes('q10');
+  if (!answered && !retroOptional) {
     if (!deferRetroReason || !String(deferRetroReason).trim()) throw refuse('RULE_COMPLETE', 'q10 (retrospective) is not answered; answer it or pass --defer-retro "<reason>"');
     state.contract.q10 = { status: 'n/a', reason: `deferred: ${String(deferRetroReason).trim()}`, scopeVersion: state.scope.currentVersion, updatedAt: ctx.now() };
   }

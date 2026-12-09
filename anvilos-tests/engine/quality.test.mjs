@@ -185,6 +185,22 @@ test('q08 is set by readiness, never manually; release gate approval requires re
   } finally { cleanup(dir); }
 });
 
+test('a challenge completes without q10; a small feature (q10 optional) still needs it or a deferral', () => {
+  const dir = makeRepo({ 'package.json': '{"name":"app"}' });
+  try {
+    assert.equal(runEngine(['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'algorithmic', '--id', 'cup'], { cwd: dir }).status, 0);
+    const r = runEngine(['delivery', 'complete'], { cwd: dir });
+    assert.equal(r.status, 0, r.stderr);
+    const s = readDelivery(dir, 'cup');
+    assert.equal(s.status, 'completed');
+    assert.equal(s.contract.q10.status, 'unanswered', 'not marked deferred');
+  } finally { cleanup(dir); }
+  const ctx = testCtx();
+  const small = lib('small');
+  assert.ok(small.contractDepth.optional.includes('q10'));
+  assert.throws(() => completeDelivery(small, {}, ctx), /q10/);
+});
+
 test('delivery complete refused until tasks done and q10 answered or retro deferred with reason', () => {
   const ctx = testCtx();
   const s = lib('standard');
