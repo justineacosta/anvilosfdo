@@ -1,11 +1,11 @@
 {
   "anvilos-core": {
-    "skills": 21,
+    "skills": 22,
     "agents": 6,
-    "commands": 8,
+    "commands": 9,
     "workflows": 5,
     "engine": {
-      "modules": 30,
+      "modules": 35,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",

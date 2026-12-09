@@ -9,6 +9,7 @@ import { riskSummary } from './risks.mjs';
 import { setComputed } from './contract.mjs';
 import { isTaskVerified } from './verification.mjs';
 import { autoAdvance, closePhases } from './phases.mjs';
+import { guardVerdict, GUARD_GATE } from './challenge-guard.mjs';
 
 export const QUALITY_GATES = Object.keys(loadData('quality-gates').gates);
 const REVIEW_GATES = ['code-review', 'security', 'design-fidelity'];
@@ -16,6 +17,7 @@ const TAGGED_GATES = ['accessibility', 'docs', 'operational'];
 const NEGATIVE_REVIEW = ['changes-requested', 'rejected'];
 
 export function requiredQualityGates(state, knowledge, config) {
+  if (state.path === 'challenge') return ['challenge-integrity'];
   const c = state.classification;
   const req = ['requirements', 'tests'];
   if (knowledge?.scripts?.build || knowledge?.scripts?.typecheck) req.push('build');
@@ -58,6 +60,7 @@ function evaluateRaw(state, gate, ctx) {
     return fpCache.get(key) === e.fingerprint;
   };
   const live = state.tasks.filter(t => t.status !== 'cancelled');
+  if (gate === GUARD_GATE) return guardVerdict(state, ctx.projectDir);
   if (gate === 'requirements') {
     const approved = state.requirements.filter(r => r.status === 'approved');
     if (!approved.length) return { status: 'BLOCKED', reasons: ['no approved requirements'], basis };
@@ -151,7 +154,8 @@ export function evaluateGate(state, gate, ctx = {}) {
   const r = evaluateRaw(state, gate, ctx);
   if (['BLOCKED', 'FAILED'].includes(r.status)) {
     const criticalSecurity = gate === 'security' && openFindings(state, { gate: 'security', severities: ['critical'] }).length > 0;
-    const w = liveWaiver(state, gate);
+    // challenge-integrity is never waived as a whole: blocks are waived one by one (`challenge waive`).
+    const w = gate === GUARD_GATE ? null : liveWaiver(state, gate);
     if (w && !criticalSecurity) return { gate, status: 'PASS WITH WARNINGS', reasons: [...r.reasons, `waived by ${w.id}: "${w.statement}"`], basis: r.basis, required, waiver: w.id };
   }
   return { gate, ...r, required };
@@ -210,7 +214,9 @@ export function completeDelivery(state, { deferRetroReason } = {}, ctx) {
   if (open.length) throw refuse('RULE_COMPLETE', `tasks still open: ${open.join(', ')}`);
   const q10 = state.contract.q10;
   const answered = q10.status === 'answered' && !(q10.scopeVersion < state.scope.currentVersion);
-  if (!answered) {
+  // A challenge requires only Q01 (design: challenge mode), so it completes without a retrospective.
+  const retroOptional = !!state.challenge && state.contractDepth.optional.includes('q10');
+  if (!answered && !retroOptional) {
     if (!deferRetroReason || !String(deferRetroReason).trim()) throw refuse('RULE_COMPLETE', 'q10 (retrospective) is not answered; answer it or pass --defer-retro "<reason>"');
     state.contract.q10 = { status: 'n/a', reason: `deferred: ${String(deferRetroReason).trim()}`, scopeVersion: state.scope.currentVersion, updatedAt: ctx.now() };
   }

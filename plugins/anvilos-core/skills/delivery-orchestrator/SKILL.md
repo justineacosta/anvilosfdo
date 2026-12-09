@@ -106,7 +106,7 @@ Never fabricate an answer. If information is missing, mark the answer `draft`, s
 
 ## Capability selection
 
-1. Run `ENGINE registry route <intent>`. Intents: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, change-impact, retrospective.
+1. Run `ENGINE registry route <intent>`. Intents: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, change-impact, retrospective, challenge.
 2. Prefer what is installed. Bare skill names resolve to installed equivalents (for example superpowers' brainstorming, TDD and debugging) before the bundled Anvilos copies.
 3. Use only capabilities the registry reports as available. Never invent agents, tools or MCP servers.
 4. Explain each choice in Q04: expertise, complexity, permissions, cost, and the agent's model preference.

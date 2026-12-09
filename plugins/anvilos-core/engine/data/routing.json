@@ -207,6 +207,19 @@
       "agents": [
         "anvilos-core:plan-reviewer"
       ]
+    },
+    "challenge": {
+      "primary": [
+        "anvilos-core:challenge-mode"
+      ],
+      "specialists": [
+        "test-driven-development",
+        "systematic-debugging",
+        "anvilos-quality:testing-qa"
+      ],
+      "agents": [
+        "anvilos-quality:test-engineer"
+      ]
     }
   }
 }

@@ -15,6 +15,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | **Existing and reusable** | Marketplace and plugin packaging; structural validator (extended); install dry run; debt ledger; project inventory (now shares the engine's marker table); legacy-state migration; security model; output contracts (the agent-result contract is now used by `task submit`); templates; SEO plugin and scripts; the specialist skills as procedural knowledge |
 | **Improved in 0.2.0** | `delivery-orchestrator` (rewritten around the engine and the 10-question contract); `anvilos` router (registry-based); `workflow-resume` (reconcile-first); `anvilos-status`; `plan-canvas` (delivery board + design-gate registration); 16 routed agents (full contracts, least privilege); commands `delivery`, `plan`, `audit`, `status`, `resume`, `review`, `test`, `security`, `release`; SessionStart hook |
 | **New in 0.2.0** | Delivery engine (26 library modules, 18 CLI handlers); delivery schema v2; config schema; Delivery Intelligence Contract tracking; capability registry and routing data; task graph with ownership and isolation; requirements traceability, baselines and change requests; approval gates with staleness; evidence registry with redaction; quality gates and release readiness; risk register; budgets; recovery reconciliation; change-impact facts; contract reports; delivery board; PreToolUse guard; `change-impact-analysis` and `delivery-retrospective` skills; `impact` and `improve` commands; 14 orchestration eval scenarios |
+| **New in 0.5.0** | Challenge mode: the `challenge` delivery path and deadline clock, fingerprinted `score` records with output hashes, `submission check`, the heuristic honesty guard with per-finding waivers (not proof of honesty), `challenge submit` and `report`, the `challenge-mode` skill, the `challenge` command and routing intent, and eval scenario 17 |
 | **Partially implemented** | Native workflow modules: still analysis fan-outs, used only as optional accelerators. Skill-activation evals: cases with no automated runner. Live model-behaviour evals: scripts written, NOT RUN |
 | **Needs improvement** | No skill uses the template skeleton any more: all were rewritten in 0.4.0–0.4.2, and the skill-depth test holds every skill except 8 hand-written ones to the standard. The 41 agents that kept the v0.1.0 boilerplate body until 0.4.0 now have full contracts |
 | **Redundant (kept by decision)** | The `anvilos-core` skills `brainstorming`, `test-driven-development`, `systematic-debugging`, `writing-plans`, `executing-plans`, `subagent-driven-development`, `worktree-management` and `finishing-a-development-branch` overlap with superpowers. They are kept so Anvilos stands alone, and the registry prefers installed equivalents. Also redundant: the playbook pairs `incident-response`/`incident-triage`, `release`/`release-readiness` and `seo-audit`/`seo-site-audit` |
@@ -28,10 +29,10 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 98 |
-| Commands | 21 |
+| Skills | 99 |
+| Commands | 22 |
 | Native workflows | 13 |
-| Playbooks | 23 |
+| Playbooks | 24 |
 | Hooks | 3 |
 | Scripts | 11 |
 | Templates | 9 |
@@ -106,6 +107,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-core:anvilos | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run a | plugins/anvilos-core/skills/anvilos/SKILL.md |
 | anvilos-core:anvilos-status | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next acti | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
 | anvilos-core:brainstorming | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, ap | plugins/anvilos-core/skills/brainstorming/SKILL.md |
+| anvilos-core:challenge-mode | Runs a timed challenge (a prediction, algorithmic or build-a-system competition such as a HackerRank Orchestra | plugins/anvilos-core/skills/challenge-mode/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |
 | anvilos-core:delivery-orchestrator | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through | plugins/anvilos-core/skills/delivery-orchestrator/SKILL.md |
 | anvilos-core:delivery-retrospective | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed | plugins/anvilos-core/skills/delivery-retrospective/SKILL.md |
@@ -206,6 +208,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Name | Description | Location |
 |---|---|---|
 | anvilos-core:audit | Discover the project and produce an evidence-backed discovery report (the spec's "discover"). | plugins/anvilos-core/commands/audit.md |
+| anvilos-core:challenge | Run a timed challenge (prediction, algorithmic or system) with a deadline clock, fingerprinted scores, a submi | plugins/anvilos-core/commands/challenge.md |
 | anvilos-core:debt | Scan explicit shortcut/debt markers. | plugins/anvilos-core/commands/debt.md |
 | anvilos-core:delivery | Start or continue an end-to-end delivery with the Anvilos Full Delivery Orchestrator. | plugins/anvilos-core/commands/delivery.md |
 | anvilos-core:impact | Analyse what a proposed change will affect (Delivery Intelligence Q03). | plugins/anvilos-core/commands/impact.md |
@@ -252,6 +255,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos:architecture-review | Architecture Review | docs/anvilos/workflows/architecture-review.md |
 | anvilos:brownfield-audit | Brownfield Application Audit | docs/anvilos/workflows/brownfield-audit.md |
 | anvilos:bug-fix | Bug Fix Workflow | docs/anvilos/workflows/bug-fix.md |
+| anvilos:challenge | Challenge Workflow | docs/anvilos/workflows/challenge.md |
 | anvilos:feature-change | Existing Product Feature Change | docs/anvilos/workflows/feature-change.md |
 | anvilos:feature-delivery | Feature Delivery | docs/anvilos/workflows/feature-delivery.md |
 | anvilos:fullstack-integration | Full-Stack Integration | docs/anvilos/workflows/fullstack-integration.md |

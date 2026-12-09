@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "Anvilos — a modular Claude Code software engineering operating system",
-    "version": "0.4.2"
+    "version": "0.5.0"
   },
   "plugins": [
     {

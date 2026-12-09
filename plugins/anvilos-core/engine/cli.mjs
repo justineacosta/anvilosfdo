@@ -37,6 +37,9 @@ export const COMMANDS = {
   guard: () => import('./commands/guard.mjs'),
   debt: () => import('./commands/debt.mjs'),
   design: () => import('./commands/design.mjs'),
+  challenge: () => import('./commands/challenge.mjs'),
+  score: () => import('./commands/score.mjs'),
+  submission: () => import('./commands/submission.mjs'),
 };
 
 export function parseArgs(argv) {

@@ -16,8 +16,14 @@ function projectIdFor(ctx) {
   return path.basename(ctx.projectDir).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^[^a-z0-9]+/, '') || 'project';
 }
 
+/** Challenge deliveries (fixed size, settings, clock) are only created by `challenge start`. */
+function rejectChallengeType(ctx) {
+  if (ctx.flags.type === 'challenge') throw new EngineError('USAGE', "type 'challenge' is created with `challenge start \"<title>\" --deadline … --kind …`, not through delivery init, classify or import-workflow", 1);
+}
+
 /** Classification input from flags (validated by enum). */
 export function classificationFromFlags(ctx) {
+  rejectChallengeType(ctx);
   const type = requireFlag(ctx, 'type', 'e.g. bug-fix, feature, saas');
   const size = requireFlag(ctx, 'size', SIZES.join('|'));
   const risk = optFlag(ctx, 'risk', 'medium');
@@ -38,27 +44,35 @@ function summary(s) {
   return { deliveryId: s.deliveryId, title: s.title, status: s.status, path: s.path, phase: s.phase, classification: s.classification, gates: s.gates, autonomy: s.autonomy, updatedAt: s.updatedAt };
 }
 
-function init(args, ctx) {
-  const id = requireArg(args, 0, 'delivery-id');
+/** Create, save and activate a new delivery. `configure(state)` may add type-specific fields (and throw to refuse) before the first save. */
+export function createDelivery(ctx, { id, title, request, classification, configure }) {
   if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
-  const classification = classificationFromFlags(ctx);
   const plan = classify(classification, ctx.config);
   const b = ctx.config.budgets;
   const state = store.newDelivery({
     id,
-    title: optFlag(ctx, 'title', id),
-    request: optFlag(ctx, 'request', optFlag(ctx, 'title', id)),
+    title,
+    request,
     projectId: projectIdFor(ctx),
     classification,
     ...plan,
     autonomy: autonomyFrom(ctx),
     budgetLimits: { agentDispatches: 40, ...(b[classification.size] || {}), retriesPerTask: b.retriesPerTask, parallelWriters: b.parallelWriters },
   }, ctx);
+  if (configure) configure(state);
   store.withLock(ctx.projectDir, id, () => {
     if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
     store.save(ctx.projectDir, state, { event: 'delivery.initialized', by: ctx.actor }, ctx);
   });
   store.setActive(ctx.projectDir, id);
+  return state;
+}
+
+function init(args, ctx) {
+  const id = requireArg(args, 0, 'delivery-id');
+  if (store.exists(ctx.projectDir, id)) throw refuse('EXISTS', `delivery '${id}' already exists`);
+  const classification = classificationFromFlags(ctx);
+  const state = createDelivery(ctx, { id, title: optFlag(ctx, 'title', id), request: optFlag(ctx, 'request', optFlag(ctx, 'title', id)), classification });
   print(ctx, summary(state), s => `Delivery ${s.deliveryId} created (${s.path}, ${s.classification.size}); gates: ${s.gates.join(', ')}; active.`);
   return 0;
 }
@@ -114,6 +128,7 @@ const V1_PHASE_MAP = { discovery: '01-discovery', requirements: '02-requirements
 /** Convert a v0.1.0 workflow record into a v2 delivery. The original file is never modified. */
 function importWorkflow(args, ctx) {
   const v1id = requireArg(args, 0, 'v1-workflow-id');
+  rejectChallengeType(ctx);
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(v1id)) throw new EngineError('BAD_ID', `invalid v1 workflow id ${JSON.stringify(v1id)}`, 1);
   const file = path.join(ctx.projectDir, '.anvilos', 'state', 'workflows', `${v1id}.json`);
   let v1;

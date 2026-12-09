@@ -19,13 +19,14 @@ export function classify(input, config) {
   const pathId = greenfield ? mapping.greenfield : mapping.brownfield;
   const p = data.paths[pathId];
 
-  const depthRule = data.contractDepth[size].required;
+  // A path may fix its own contract depth (`contractRequired`) and gates (`gates`); otherwise size decides.
+  const depthRule = p.contractRequired ?? data.contractDepth[size].required;
   let required = depthRule === 'all' ? [...QUESTION_IDS] : [...depthRule];
   const q09 = data.contractDepth.q09RequiredWhen;
-  if ((q09.sizes.includes(size) || layers.some(l => q09.layers.includes(l))) && !required.includes('q09')) required.push('q09');
+  if (!p.contractRequired && (q09.sizes.includes(size) || layers.some(l => q09.layers.includes(l))) && !required.includes('q09')) required.push('q09');
   required = QUESTION_IDS.filter(q => required.includes(q));
   const optional = QUESTION_IDS.filter(q => !required.includes(q));
 
-  const gates = config?.gates?.bySize?.[size] ?? loadData('gates').bySize[size];
+  const gates = p.gates ?? config?.gates?.bySize?.[size] ?? loadData('gates').bySize[size];
   return { path: pathId, phases: [...p.phases], gates: [...gates], contractDepth: { required, optional }, playbook: p.playbook, nativeWorkflow: p.nativeWorkflow };
 }

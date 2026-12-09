@@ -113,6 +113,9 @@ export function approve(state, input, ctx) {
   if (waiver) {
     const qualityGates = Object.keys(loadData('quality-gates').gates);
     if (!qualityGates.includes(waiver)) throw new EngineError('USAGE', `--waiver must name a quality gate: ${qualityGates.join(', ')}`, 1);
+    if (waiver === 'challenge-integrity') {
+      throw refuse('RULE_APPROVAL', 'the challenge-integrity gate cannot be waived as a whole; waive blocking guard findings one by one with `challenge waive <G-id> --statement "<user\'s words>"`');
+    }
     if (decision === 'approved' && waiver === 'security' && openFindings(state, { gate: 'security', severities: ['critical'] }).length) {
       throw refuse('RULE_APPROVAL', 'the security gate cannot be waived while critical findings are open');
     }

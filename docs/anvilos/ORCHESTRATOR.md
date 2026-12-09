@@ -49,6 +49,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
 | `impact.mjs` | Change Impact (facts) | Matched files, references (`git grep`), tests, owning tasks and requirements, diff |
 | `report.mjs`, `markers.mjs` | Reporting | `status`/`--brief`, contract reports with named generated blocks that preserve human text |
 | `design.mjs` | Claude Design handoff (0.3.0) | Snapshot verification and storage, screen and canvas parsing (nothing executed), fingerprints and change classification, token conversion, fidelity checklists, the design state (import, diff, accept, decline, screen-task links) and design-approval staleness |
+| `challenge.mjs`, `challenge-guard.mjs`, `challenge-report.mjs`, `score.mjs`, `submission.mjs` | Challenge mode (0.5.0) | The `challenge` delivery type and deadline clock, the heuristic honesty guard and its per-finding waivers, fingerprinted scores with output hashes, the CSV submission check, and the challenge report |
 | `canvas.mjs` | Plan Canvas board | Self-contained, escaped HTML with a CSP and no scripts |
 | `guard.mjs`, `data/sensitive-operations.json` | Agent Safety (enforcement) | Classifies Bash commands. PreToolUse returns **ask** only, and fails open |
 
@@ -90,6 +91,8 @@ See [DELIVERY-CONTRACT.md](DELIVERY-CONTRACT.md). In short:
 | standard | scope, implementation, release | all ten |
 | large | scope, architecture, design, implementation, release | all ten |
 
+The `challenge` path (created by `challenge start`, not `delivery init`) is always small and low risk: scope is its only gate, Q01 its only required answer (so `delivery complete` needs no Q10), and `challenge-integrity` its only quality gate (it reads the latest whole-project honesty-guard scan and the latest submission check). Its phases are intake, implementation, QA and handoff, and the engine adds a deadline clock (explore, converge, secure, submit-now, over). The guard is a heuristic, not proof.
+
 Registering a design mockup adds the design gate, and so does importing a Claude Design canvas (`design import`). With a canvas:
 - the `design-fidelity` quality gate is required;
 - a changed screen makes the design approval stale;
@@ -111,7 +114,7 @@ Registering a design mockup adds the design gate, and so does importing a Claude
 ## Known limitations
 
 - **Approval records are an audit trail, not authentication.** The engine can't verify who typed a statement; it relies on the orchestrator passing the user's words honestly.
-- **Live model-behaviour evaluations have not been run.** The 16 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
+- **Live model-behaviour evaluations have not been run.** The 17 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
 - **Claude Design canvases are read only through Claude's artifacts tools** (owner only). The engine works on local snapshots; fidelity is a checklist plus independent review, not pixel comparison.
 - **Installed-plugin discovery is best effort.** It walks `~/.claude/plugins` (depth 6), and its status is reported as unknown when that can't be read.
 - **Change-impact references are text matches** (`git grep`), not a language-aware call graph; the model must analyse them.
