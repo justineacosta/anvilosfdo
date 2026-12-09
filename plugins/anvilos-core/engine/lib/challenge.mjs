@@ -48,6 +48,9 @@ export function clockPhase({ startedAt, deadline }, nowIso) {
  */
 export function startChallenge(state, opts, ctx) {
   if (!KINDS.includes(opts.kind)) throw new EngineError('USAGE', `--kind must be one of ${KINDS.join(', ')}`, 1);
+  // A prediction score is read by metric name; tests passed default to `passed`; a system challenge may have none (manual scores).
+  if (opts.kind === 'prediction' && !opts.metric) throw new EngineError('USAGE', 'a prediction challenge needs --metric <name>, the name the scoring command prints (for example accuracy)', 1);
+  const metric = opts.metric ?? (opts.kind === 'algorithmic' ? 'passed' : null);
   const direction = opts.direction ?? 'max';
   if (!DIRECTIONS.includes(direction)) throw new EngineError('USAGE', `--direction must be one of ${DIRECTIONS.join(', ')}`, 1);
   let target = null;
@@ -60,7 +63,7 @@ export function startChallenge(state, opts, ctx) {
     startedAt: state.createdAt,
     deadline: opts.deadline,
     deadlineHistory: [],
-    metric: opts.metric ?? null,
+    metric,
     direction,
     target,
     sample: opts.sample ?? null,

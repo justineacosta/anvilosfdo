@@ -75,7 +75,7 @@ test('submission check CLI: exit codes, sample from the challenge, evidence', ()
     writeFileSync(path.join(dir, 'sample.csv'), SAMPLE);
     writeFileSync(path.join(dir, 'good.csv'), 'id,label,score\n1,0,0.1\n2,1,0.2\n3,1,0.3\n');
     writeFileSync(path.join(dir, 'bad.csv'), 'id,label,score\n1,0,0.1\n');
-    assert.equal(E(['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--sample', 'sample.csv']).status, 0);
+    assert.equal(E(['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--metric', 'f1', '--sample', 'sample.csv']).status, 0);
     assert.equal(E(['submission', 'check']).status, 1);
     const ok = E(['submission', 'check', 'good.csv']);
     assert.equal(ok.status, 0, ok.stderr);

@@ -39,6 +39,7 @@ function run(ctx) {
   const task = taskId ? findRecord(before.tasks, taskId, 'task') : null;
   const pattern = optFlag(ctx, 'pattern');
   if (pattern) { try { new RegExp(pattern); } catch { throw new EngineError('USAGE', '--pattern is not a valid regular expression', 1); } }
+  if (!pattern && !before.challenge.metric) throw new EngineError('USAGE', 'no metric configured; start the challenge with --metric or pass --pattern', 1);
   const timeout = Number(optFlag(ctx, 'timeout', '600000'));
   const globs = [...new Set(['**', ...(before.challenge.output ? [before.challenge.output] : [])])];
   // Whether the command wrote the configured output: its bytes or modification time differ after the run.
@@ -63,7 +64,7 @@ function run(ctx) {
   }, id);
   const note = deadlineNote(state, ctx.now());
   print(ctx, { ...entry, ...(note ? { deadlineNote: note } : {}) },
-    e => `${e.id}: ${parsed ? `${metric} ${parsed.of ? `${parsed.value}/${parsed.of}` : parsed.value}` : `no ${metric} score found in the output (failed score run)`} (exit ${e.exitCode}) — log ${e.log}${note ? `\n${note}` : ''}`);
+    e => `${e.id}: ${parsed ? `${metric ?? 'score'} ${parsed.of ? `${parsed.value}/${parsed.of}` : parsed.value}` : `no ${metric ? `${metric} ` : ''}score found in the output${pattern ? ' (--pattern did not match)' : ''} (failed score run)`} (exit ${e.exitCode}) — log ${e.log}${note ? `\n${note}` : ''}`);
   return 0;
 }
 
@@ -81,7 +82,7 @@ function record(ctx) {
     return { event: 'evidence.recorded', ref: entry.id };
   });
   const msg = deadlineNote(state, ctx.now());
-  print(ctx, { ...entry, ...(msg ? { deadlineNote: msg } : {}) }, e => `${e.id}: manual ${e.score.metric} ${e.score.of ? `${e.score.value}/${e.score.of}` : e.score.value}${msg ? `\n${msg}` : ''}`);
+  print(ctx, { ...entry, ...(msg ? { deadlineNote: msg } : {}) }, e => `${e.id}: manual ${e.score.metric ?? 'score'} ${e.score.of ? `${e.score.value}/${e.score.of}` : e.score.value}${msg ? `\n${msg}` : ''}`);
   return 0;
 }
 
@@ -92,7 +93,7 @@ function list(ctx) {
   const best = bestScore(s);
   const rows = scores.map(e => ({ id: e.id, kind: e.kind, at: e.at, result: e.result, exitCode: e.exitCode ?? null, ...e.score, rank: e.score.parsed === false ? null : rankValue(e), best: best?.id === e.id }));
   print(ctx, { metric: s.challenge.metric, direction: s.challenge.direction, best: best?.id ?? null, scores: rows },
-    () => rows.map(r => `${r.best ? '*' : ' '} ${r.id} ${r.kind.padEnd(7)} ${r.parsed === false ? 'no score' : `${r.metric} ${r.of ? `${r.value}/${r.of}` : r.value}`}${r.manual ? ' (manual)' : ''}`).join('\n') || 'No scores.');
+    () => rows.map(r => `${r.best ? '*' : ' '} ${r.id} ${r.kind.padEnd(7)} ${r.parsed === false ? 'no score' : `${r.metric ?? 'score'} ${r.of ? `${r.value}/${r.of}` : r.value}`}${r.manual ? ' (manual)' : ''}`).join('\n') || 'No scores.');
   return 0;
 }
 

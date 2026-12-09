@@ -541,6 +541,31 @@ test('the score command is shown at submit and in the report; a run that did not
   } finally { done(); }
 });
 
+test('metrics: prediction needs --metric, algorithmic defaults to passed, system records manual scores without one', () => {
+  const { dir, E, done } = env();
+  try {
+    const p = E(['challenge', 'start', 'P', '--deadline', '+3h', '--kind', 'prediction', '--id', 'p']);
+    assert.equal(p.status, 1);
+    assert.match(p.stderr, /--metric/);
+    assert.equal(E(['challenge', 'start', 'A', '--deadline', '+3h', '--kind', 'algorithmic', '--id', 'a']).status, 0);
+    assert.equal(readDelivery(dir, 'a').challenge.metric, 'passed');
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('passed: 7/10')]).status, 0);
+    assert.deepEqual(readDelivery(dir, 'a').evidence[0].score, { metric: 'passed', value: 7, of: 10, parsed: true });
+    assert.equal(E(['challenge', 'start', 'S', '--deadline', '+3h', '--kind', 'system', '--id', 's']).status, 0);
+    const rec = E(['score', 'record', '--value', '8', '--of', '10', '--note', 'demo checklist']);
+    assert.equal(rec.status, 0, rec.stderr);
+    assert.match(rec.stdout, /: manual score 8\/10$/m);
+    assert.doesNotMatch(rec.stdout, /null/);
+    assert.doesNotMatch(E(['score', 'list']).stdout, /null/);
+    const run = E(['score', 'run', '--', ...SCORE_CMD('score=3')]);
+    assert.equal(run.status, 1);
+    assert.match(run.stderr, /no metric configured; start the challenge with --metric or pass --pattern/);
+    assert.equal(readDelivery(dir, 's').evidence.length, 1, 'nothing ran or was recorded');
+    assert.equal(E(['score', 'run', '--pattern', 'score=(\\d+)', '--', ...SCORE_CMD('score=3')]).status, 0);
+    assert.equal(readDelivery(dir, 's').evidence[1].score.value, 3);
+  } finally { done(); }
+});
+
 test('a score run goes stale when code outside the task\'s owned paths changes', () => {
   const { dir, E, done } = predEnv();
   try {

@@ -210,7 +210,7 @@ function cliEnv(files) {
   return { dir, E: (args) => runEngine(args, { cwd: dir }), gate: () => evaluateGate(readDelivery(dir, 'cup'), 'challenge-integrity', { projectDir: dir }), done: () => cleanup(dir) };
 }
 
-const START = ['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--hidden', 'grader/labels.csv'];
+const START = ['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--metric', 'f1', '--hidden', 'grader/labels.csv'];
 const LABEL_LIST = `LABELS = [${Array.from({ length: 24 }, (_, i) => (i % 3 ? "'spam'" : "'ham'")).join(', ')}]\n`;
 
 test('waiver carries over to a re-scan and lapses when the file changes', () => {
