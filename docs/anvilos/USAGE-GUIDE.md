@@ -443,6 +443,7 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 | `/anvilos-core:resume [id]` | `/anvilos-core:resume shipping-total` | Runs `recover reconcile` first, explains interrupted or stale items, resumes from the earliest invalid phase, and never repeats external actions automatically |
 | `/anvilos-core:impact <targets>` | `/anvilos-core:impact src/billing/*.ts invoiceTotal` | Q03 impact: references, tests, owning tasks, regression and compatibility analysis. Drafts a change request if approved scope would change |
 | `/anvilos-core:improve [id]` | `/anvilos-core:improve` | Retrospective (Q10) from the recorded history. Proposes improvements but **never edits policies, gates or permissions** |
+| `/anvilos-core:challenge [description]` | `/anvilos-core:challenge A 3-hour prediction challenge, accuracy, target 0.8` | Timed challenge: confirms the details, starts the deadline clock, records fingerprinted scores, checks the submission format and runs the honesty guard. Never uploads anything |
 | `/anvilos-core:debt [--out <path>]` | `/anvilos-core:debt --out docs/debt.json` | Lists `shortcut:` / `anvilos-debt:` markers in code and flags those without an `\| upgrade when: <trigger>` |
 
 ### anvilos-engineering
@@ -791,7 +792,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-core
 
-**Skills (21)**
+**Skills (22)**
 
 | Skill | What it is for |
 |---|---|
@@ -799,6 +800,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
 | `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
 | `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
+| `challenge-mode` | Runs a timed challenge (a prediction, algorithmic or build-a-system competition such as a HackerRank Orchestrate problem) with a deadline… |
 | `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |
 | `delivery-orchestrator` | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question Delivery… |
 | `delivery-retrospective` | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use, scope… |

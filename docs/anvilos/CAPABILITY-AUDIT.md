@@ -28,8 +28,8 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 98 |
-| Commands | 21 |
+| Skills | 99 |
+| Commands | 22 |
 | Native workflows | 13 |
 | Playbooks | 23 |
 | Hooks | 3 |
@@ -106,6 +106,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-core:anvilos | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run a | plugins/anvilos-core/skills/anvilos/SKILL.md |
 | anvilos-core:anvilos-status | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next acti | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
 | anvilos-core:brainstorming | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, ap | plugins/anvilos-core/skills/brainstorming/SKILL.md |
+| anvilos-core:challenge-mode | Runs a timed challenge (a prediction, algorithmic or build-a-system competition such as a HackerRank Orchestra | plugins/anvilos-core/skills/challenge-mode/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |
 | anvilos-core:delivery-orchestrator | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through | plugins/anvilos-core/skills/delivery-orchestrator/SKILL.md |
 | anvilos-core:delivery-retrospective | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed | plugins/anvilos-core/skills/delivery-retrospective/SKILL.md |
@@ -206,6 +207,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Name | Description | Location |
 |---|---|---|
 | anvilos-core:audit | Discover the project and produce an evidence-backed discovery report (the spec's "discover"). | plugins/anvilos-core/commands/audit.md |
+| anvilos-core:challenge | Run a timed challenge (prediction, algorithmic or system) with a deadline clock, fingerprinted scores, a submi | plugins/anvilos-core/commands/challenge.md |
 | anvilos-core:debt | Scan explicit shortcut/debt markers. | plugins/anvilos-core/commands/debt.md |
 | anvilos-core:delivery | Start or continue an end-to-end delivery with the Anvilos Full Delivery Orchestrator. | plugins/anvilos-core/commands/delivery.md |
 | anvilos-core:impact | Analyse what a proposed change will affect (Delivery Intelligence Q03). | plugins/anvilos-core/commands/impact.md |
