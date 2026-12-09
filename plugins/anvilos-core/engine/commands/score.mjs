@@ -2,6 +2,7 @@
 import { EngineError } from '../lib/errors.mjs';
 import * as store from '../lib/store.mjs';
 import { findRecord } from '../lib/ids.mjs';
+import { fingerprint } from '../lib/paths.mjs';
 import { prepareRun, recordRun, recordEvidence } from '../lib/evidence.mjs';
 import { parseScore, rankValue, bestScore } from '../lib/score.mjs';
 import { deadlineNote } from '../lib/challenge.mjs';
@@ -32,6 +33,8 @@ function run(ctx) {
   const timeout = Number(optFlag(ctx, 'timeout', '600000'));
   const globs = [...new Set([...(task?.ownedPaths?.length ? task.ownedPaths : ['**']), ...(before.challenge.output ? [before.challenge.output] : [])])];
   const prepared = prepareRun(ctx.projectDir, task, argv, Number.isFinite(timeout) && timeout > 0 ? timeout : 600000, 'score', globs);
+  // The score describes what the command produced, so fingerprint after it ran.
+  prepared.fingerprintValue = fingerprint(ctx.projectDir, globs);
   const metric = before.challenge.metric;
   const header = `$ ${argv.join(' ')}\n`;
   const body = prepared.run.output.startsWith(header) ? prepared.run.output.slice(header.length) : prepared.run.output;
@@ -56,7 +59,8 @@ function record(ctx) {
   let entry, state;
   state = mutate(ctx, (s) => {
     needChallenge(s);
-    entry = recordEvidence(s, { kind: 'manual', summary: note }, ctx);
+    const globs = [...new Set(['**', ...(s.challenge.output ? [s.challenge.output] : [])])];
+    entry = recordEvidence(s, { kind: 'manual', summary: note, fingerprint: fingerprint(ctx.projectDir, globs), fingerprintGlobs: globs }, ctx);
     entry.score = { metric: s.challenge.metric, value, of, manual: true };
     return { event: 'evidence.recorded', ref: entry.id };
   });

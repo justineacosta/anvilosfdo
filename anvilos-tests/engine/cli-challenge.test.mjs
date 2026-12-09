@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fingerprint } from '../../plugins/anvilos-core/engine/lib/paths.mjs';
 import assert from 'node:assert/strict';
 import { makeRepo, cleanup, runEngine, readDelivery } from '../helpers/fixture.mjs';
 import { requiredQualityGates, evaluateGate } from '../../plugins/anvilos-core/engine/lib/quality.mjs';
@@ -216,5 +219,32 @@ test('score run refuses outside a challenge; score record stores a manual score'
     assert.equal(ev.kind, 'manual');
     assert.equal(ev.summary, 'leaderboard');
     assert.deepEqual(ev.score, { metric: 'f1', value: 7, of: 10, manual: true });
+  } finally { done(); }
+});
+
+test('score run fingerprints the files the command produced', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--output', 'out/pred.csv']).status, 0);
+    writeFileSync(path.join(dir, 'make.js'), "const fs = require('fs'); fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/pred.csv', 'a,b\\n1,2\\n'); console.log('f1=0.8');");
+    const cmd = ['node', 'make.js'];
+    assert.equal(E(['score', 'run', '--', ...cmd]).status, 0);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.equal(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
+    writeFileSync(path.join(dir, 'out', 'pred.csv'), 'edited\n');
+    assert.notEqual(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
+  } finally { done(); }
+});
+
+test('score record stores a fingerprint of the current files', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--output', 'out/pred.csv']).status, 0);
+    assert.equal(E(['score', 'record', '--value', '1', '--note', 'lb']).status, 0);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.ok(ev.fingerprintGlobs.includes('**') && ev.fingerprintGlobs.includes('out/pred.csv'));
+    assert.equal(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
+    writeFileSync(path.join(dir, 'changed.txt'), 'x');
+    assert.notEqual(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
   } finally { done(); }
 });
