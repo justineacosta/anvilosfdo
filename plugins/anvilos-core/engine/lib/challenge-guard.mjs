@@ -82,6 +82,17 @@ export function guardFiles(projectDir, challenge, { paths = null } = {}) {
   return { all, scan, skipped };
 }
 
+/**
+ * Fingerprint of what a full scan covers: every selected source file with its content, and the not-scanned files with
+ * their reasons. A new, removed or edited source file changes it; data and output files (scores, submissions) don't.
+ */
+export function guardFingerprint(files) {
+  const h = createHash('sha256');
+  for (const { file, text } of files.scan) { h.update(file); h.update('\0'); h.update(text); h.update('\0'); }
+  for (const { file, reason } of files.skipped) { h.update(`skipped:${file}\0${reason}\0`); }
+  return h.digest('hex');
+}
+
 // ---------- values, names and literals ----------
 
 const normValue = (v) => { const t = v.trim(); return t !== '' && Number.isFinite(Number(t)) ? String(Number(t)) : t; };
@@ -394,15 +405,19 @@ export function waive(state, findingKey, statement, fileFingerprint, ctx) {
 }
 
 /**
- * The challenge-integrity gate: BLOCKED with no full scan, an unwaived block in the latest full scan, or a failed latest
- * submission check; PASS WITH WARNINGS with warnings or waived blocks; PASS otherwise. Finding statuses set by
- * `evidence finding` are ignored on purpose: only `challenge waive` overrides a block.
+ * The challenge-integrity gate: BLOCKED with no full scan, a full scan made out of date by source changes, an unwaived
+ * block in the latest full scan, or a failed latest submission check; PASS WITH WARNINGS with warnings or waived blocks;
+ * PASS otherwise. Finding statuses set by `evidence finding` are ignored on purpose: only `challenge waive` overrides a block.
  */
 export function guardVerdict(state, projectDir) {
   const scan = latestGuardScan(state, { full: true });
   if (!scan) return { status: 'BLOCKED', reasons: ['no honesty-guard scan recorded yet (`challenge guard`)'], basis: [] };
   const reasons = [], basis = [scan.id], cache = new Map();
   let blocked = false, warned = false;
+  if (projectDir && scan.guardScan.fingerprint !== guardFingerprint(guardFiles(projectDir, state.challenge))) {
+    blocked = true;
+    reasons.push('honesty-guard scan is out of date; re-run `challenge guard`');
+  }
   for (const f of scan.findings) {
     const where = `${f.guardId} ${f.rule} in ${f.file}:${f.line}`;
     if (f.guardSeverity !== 'block') { warned = true; reasons.push(`warning ${where}: ${f.detail}`); continue; }

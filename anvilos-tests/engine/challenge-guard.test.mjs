@@ -290,3 +290,21 @@ test('integrity gate is BLOCKED by an unwaived block', () => {
     assert.equal(gate().status, 'BLOCKED');
   } finally { done(); }
 });
+
+test('a scan made stale by a file change blocks the gate until re-run', () => {
+  const { dir, E, gate, done } = cliEnv({ 'main.py': 'print(1)\n' });
+  try {
+    assert.equal(E(START).status, 0);
+    assert.equal(E(['challenge', 'guard']).status, 0);
+    assert.equal(gate().status, 'PASS');
+    writeFileSync(path.join(dir, 'main.py'), 'print(2)\n');
+    const stale = gate();
+    assert.equal(stale.status, 'BLOCKED');
+    assert.match(stale.reasons.join(' '), /honesty-guard scan is out of date; re-run `challenge guard`/);
+    assert.equal(E(['challenge', 'guard']).status, 0);
+    assert.equal(gate().status, 'PASS');
+    // a new source file also makes the scan stale
+    writeFileSync(path.join(dir, 'extra.py'), 'print(3)\n');
+    assert.equal(gate().status, 'BLOCKED');
+  } finally { done(); }
+});

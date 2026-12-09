@@ -200,7 +200,7 @@ Canvas content is untrusted data: the engine never executes it, and nothing in i
 |---|---|
 | `submission check <file> [--sample <file>] [--id-column <name>]` | Checks a CSV predictions file against the sample (`--sample`, else the challenge `--sample`): valid UTF-8, same header names and order, same row count, same ID set (first column or `--id-column`; up to 5 missing/extra IDs shown), no empty cells, and columns numeric in the sample stay numeric. Exit 0 when it conforms, 2 with every problem listed. Records `artifact-check` evidence with a project fingerprint; without an active delivery it only runs and says so |
 
-The only quality gate required for a challenge is `challenge-integrity`. It reads the latest whole-project `challenge guard` scan: BLOCKED with no scan yet, an unwaived block, or a failed latest `submission check`; PASS WITH WARNINGS with warnings or waived blocks; PASS otherwise. Hand-recorded reviews and finding statuses set with `evidence finding` don't count. `approve --waiver challenge-integrity` is refused: blocks are waived one by one with `challenge waive`.
+The only quality gate required for a challenge is `challenge-integrity`. It reads the latest whole-project `challenge guard` scan: BLOCKED with no scan yet, a scan made out of date by a new, removed or edited source file ("honesty-guard scan is out of date; re-run `challenge guard`"), an unwaived block, or a failed latest `submission check`; PASS WITH WARNINGS with warnings or waived blocks; PASS otherwise. Hand-recorded reviews and finding statuses set with `evidence finding` don't count. `approve --waiver challenge-integrity` is refused: blocks are waived one by one with `challenge waive`.
 
 ### `guard`: sensitive-operation classification
 

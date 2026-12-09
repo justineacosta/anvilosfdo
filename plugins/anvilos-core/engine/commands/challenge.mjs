@@ -2,7 +2,7 @@
 import { EngineError, refuse } from '../lib/errors.mjs';
 import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
 import { recordEvidence } from '../lib/evidence.mjs';
-import { guardFiles, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
+import { guardFiles, guardFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
 import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
@@ -81,7 +81,7 @@ function guard(args, ctx) {
     const warnings = findings.length - blocks.length;
     const summary = `Honesty guard${paths ? ` (partial: ${paths.join(', ')})` : ''}: ${files.scan.length} file(s) scanned, ${blocks.length} block(s) (${unwaived} unwaived), ${warnings} warning(s)`;
     const e = recordEvidence(s, { kind: 'review', summary, producedBy: GUARD_PRODUCER, gate: GUARD_GATE, result: unwaived ? 'changes-requested' : 'reviewed', findings: findings.map(toEvidenceFinding) }, ctx);
-    e.guardScan = { partial: !!paths, paths: paths || ['**'], scanned: files.scan.length, skipped: files.skipped };
+    e.guardScan = { partial: !!paths, paths: paths || ['**'], scanned: files.scan.length, skipped: files.skipped, ...(paths ? {} : { fingerprint: guardFingerprint(files) }) };
     return { event: 'challenge.guard', ref: e.id, result: { evidence: e.id, summary, partial: !!paths, scanned: files.scan.length, skipped: files.skipped, findings, blocks: blocks.length, unwaived, warnings } };
   });
   print(ctx, out, (r) => [
