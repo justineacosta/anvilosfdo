@@ -28,6 +28,21 @@ test('scenario 17: the skill, command and routing exist', () => {
   assert.match(readFileSync(path.join(REPO_ROOT, 'plugins/anvilos-core/skills/anvilos/SKILL.md'), 'utf8'), /\bchallenge\b/);
 });
 
+test('scenario 17: the skill, playbook and usage guide create a task before passing --task', () => {
+  const read = (rel) => readFileSync(path.join(REPO_ROOT, rel), 'utf8');
+  const guide = read('docs/anvilos/USAGE-GUIDE.md');
+  const challengeGuide = guide.slice(guide.indexOf('**Run a timed challenge**'), guide.indexOf('The playbook is [workflows/challenge.md]'));
+  for (const [rel, text] of [['SKILL.md', read('plugins/anvilos-core/skills/challenge-mode/SKILL.md')], ['playbook', read('docs/anvilos/workflows/challenge.md')], ['guide', challengeGuide]]) {
+    const add = text.indexOf('task add');
+    const use = text.search(/--task (<id>|T-\d+)/);
+    assert.ok(add >= 0, `${rel} has a task add step`);
+    assert.ok(use < 0 || add < use, `${rel}: task add comes before the first --task`);
+    assert.match(text, /ownedPaths/, `${rel} names the task's owned paths`);
+  }
+  assert.match(challengeGuide, /accepts only the configured `--output` file/);
+  assert.match(challengeGuide, /without an offset is local time/);
+});
+
 test('scenario 17 stage 1: start a prediction challenge; the clock and phase show; scope approved in the user\'s words', () => {
   E.ok(['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--metric', 'accuracy', '--direction', 'max', '--target', '0.8',
     '--sample', 'data/sample.csv', '--output', 'out/pred.csv', '--expected', 'data/expected.txt', '--id', 'cup']);

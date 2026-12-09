@@ -755,28 +755,36 @@ Challenge mode is a lighter delivery for when the clock matters: one approval (s
    ```
 
    - `--kind` is `prediction` (a predictions file scored on a hidden set), `algorithmic` (a program judged by hidden tests) or `system` (an app or agent judged on a rubric or demo).
-   - `--deadline` takes an ISO time or `+3h` / `+90m`. `--direction` is `max` or `min`.
+   - `--deadline` takes an ISO time or `+3h` / `+90m`; an ISO time without an offset is local time. It must be in the future. `--direction` is `max` or `min`.
+   - `--metric` is the name your scoring command prints. A `prediction` challenge needs it; `algorithmic` defaults to `passed`; a `system` challenge can do without (manual scores).
    - `--hidden` lists answer keys, test labels and grader files the solution must never read; `--expected` lists expected-output files; `--test-data` lists test inputs that must not be trained on.
 2. **Approve the scope** in your own words (`approve scope --statement "…"`). The clock is already running; `challenge submit` refuses until scope is approved.
-3. **Watch the clock.** `anvilos status --brief` (or `challenge status`) shows the time left and the phase: **explore** (under 50% of the time used), **converge** (50-80%), **secure** (80-95%) and **submit-now** (95% and over); then **over**. In the secure phase Claude stops exploring and makes sure a checked submission exists.
-4. **Score loop.** Claude builds a baseline first and submits it early, then changes one thing at a time:
+3. **Add the solution task.** Claude records the work as a task, so scores and the submission link to it and the report's Approach section lists it:
+
+   ```
+   anvilos task add --input - <<< '{"title":"Churn model","owner":"anvilos-engineering:backend-engineer","kind":"implementation","ownedPaths":["src/**","out/**"],"requirements":["REQ-001"],"acceptance":["A checked submission before the deadline"],"verification":["python score.py"]}'
+   ```
+
+   The first task is `T-001`; that is the id the `--task T-001` flags below pass.
+4. **Watch the clock.** `anvilos status --brief` (or `challenge status`) shows the time left and the phase: **explore** (under 50% of the time used), **converge** (50-80%), **secure** (80-95%) and **submit-now** (95% and over); then **over**. In the secure phase Claude stops exploring and makes sure a checked submission exists. Past the deadline it shows `deadline passed <time> (Xh ago)`; a submission whose file has changed since shows as `S-001 (file changed since)` and no longer counts.
+5. **Score loop.** Claude builds a baseline first and submits it early, then changes one thing at a time:
    - `anvilos score run --task T-001 -- python score.py` runs your scoring command and reads `accuracy = 0.79` from its output (`--pattern` for other formats). The score is recorded with a fingerprint of the whole project and the sha256 of the output file, so it is only valid for those exact files.
    - `anvilos score list` shows every score and marks the best against the target.
    - A `system` challenge has no scoring command: `anvilos score record --value 8 --of 10 --note "rubric self-check"`. Manual scores rank as best only in `system` challenges.
-5. **Check the format.** `anvilos submission check out/pred.csv --sample data/sample.csv` checks a CSV against the sample: UTF-8, same header, same row count, same ID set, no empty cells, numeric columns still numeric. Exit 0 conforms; exit 2 lists every problem.
-6. **Honesty guard.** `anvilos challenge guard` scans the solution's source files for shortcuts:
-   - **Blocks:** reading a hidden file, importing a hidden module, or hardcoding expected outputs (10 or more consecutive expected values, or a whole expected file pasted in).
-   - **Warnings:** a long literal list of label-like values, a lookup of test inputs to fixed outputs, test data flowing into `fit`.
+6. **Check the format.** `anvilos submission check out/pred.csv --sample data/sample.csv` checks a CSV against the sample: UTF-8, same header, same row count, same ID set, no empty cells, numeric columns still numeric. Exit 0 conforms; exit 2 lists the problems, grouped by type with a count and the first rows (`empty cells in 200000 rows, e.g. rows 2, 3, 4`).
+7. **Honesty guard.** `anvilos challenge guard` scans the solution's source files (code files, build files such as a Makefile, and scripts with a shebang; not logs, YAML or HTML) for shortcuts:
+   - **Blocks:** reading a hidden file, importing a hidden module, or hardcoding expected outputs (10 or more consecutive values of the sample's target column, an expected file or a hidden CSV/text file, or a whole expected file pasted in).
+   - **Warnings:** a long literal list of label-like values, a lookup of test inputs to fixed outputs, test data flowing into `fit`, and any source file it could not read (over 1 MB or binary). Notebooks are scanned by their code cells, outputs stripped, at any size.
    - It is a heuristic, not proof: it can miss a determined shortcut and it can flag honest code. A clean scan does not prove honesty.
    - Fix the cause of a block. If you decide a finding is a false alarm, tell Claude in your words and it runs `anvilos challenge waive G-1a2b3c4d --statement "<your words>"`. A waiver covers one finding and lapses when that file changes. A blanket waiver is refused.
-7. **Submit.** `anvilos challenge submit out/pred.csv --task T-001` prepares the final file and never uploads it. It refuses until scope is approved, while a block is unwaived, or when no score run matches the current files. It then checks by kind:
+8. **Submit.** `anvilos challenge submit out/pred.csv --task T-001` prepares the final file and never uploads it. It accepts only the configured `--output` file. It refuses until scope is approved, while a block is unwaived, or when no score run matches the current files. It then checks by kind:
    - **prediction:** runs the submission check against the sample, and the file must be the exact output the score run hashed (an edit after scoring is refused);
    - **algorithmic:** needs a score run that matches the current files;
    - **system:** needs a manual score recorded since the last file change.
-   It prints e.g. `Submitted S-001 (score 0.81, best 0.83 from EV-004)`. Submitting a safer attempt that is not the best is your call; Claude says so plainly.
-8. **Report.** `anvilos challenge report` writes `reports/challenge.md` in the delivery folder: settings, score timeline, attempts dropped, guard findings and waivers, the submission and the time used. You upload the file yourself.
+   It prints e.g. `Submitted S-001 (score 0.81, best 0.83 from EV-004)` and the score's recorded command, and notes a score run that did not write the output file. Submitting a safer attempt that is not the best is your call; Claude says so plainly.
+9. **Report.** `anvilos challenge report` writes `reports/challenge.md` in the delivery folder: settings, score timeline (with each score's command), attempts dropped, guard findings and waivers, the submission and the time used. You upload the file yourself.
 
-If you get extra time, say so in your words and Claude records it with `challenge deadline <time> --statement "…"`. Past the deadline everything still works and every output says the deadline passed. The playbook is [workflows/challenge.md](workflows/challenge.md).
+If you get extra time, say so in your words and Claude records it with `challenge deadline <time> --statement "…"`. Past the deadline everything still works and every output says the deadline passed. `delivery complete` works without the Q10 retrospective. The playbook is [workflows/challenge.md](workflows/challenge.md).
 
 ---
 
