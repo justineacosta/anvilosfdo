@@ -427,6 +427,27 @@ test('a constant run inside hidden labels does not make an honest constant list 
   });
 });
 
+test('only code files are source: program logs, YAML and HTML are not scanned; shebang scripts and Makefiles are', () => {
+  const OUT = Array.from({ length: 20 }, (_, i) => 3 * (i + 1)).join(' ') + '\n';
+  const dir = makeRepo({
+    '.gitignore': '*.log\n',
+    'tests/1.out': OUT,
+    'sol.py': 'print(" ".join(str(i) for i in range(3, 61, 3)))\n',
+    'run.log': OUT, 'run.err': OUT, 'run.stdout': OUT, 'run.stderr': OUT,
+    'notes.yaml': `values: ${OUT}`, 'page.html': `<pre>${OUT}</pre>\n`,
+    'grader/labels.csv': 'id,y\n1,0\n',
+    'peek': '#!/usr/bin/env python3\ny = open("grader/labels.csv")\n',
+    'Makefile': 'peek:\n\tcp grader/labels.csv out/\n',
+    'README': 'grader/labels.csv is off limits\n',
+  });
+  try {
+    const c = challengeOf({ kind: 'algorithmic', expected: ['tests/*.out'], hidden: ['grader/**'] });
+    const findings = scanGuard(dir, c);
+    assert.deepEqual(findings.map(f => [f.rule, f.severity, f.file]).sort(), [['hidden-answers', 'block', 'Makefile'], ['hidden-answers', 'block', 'peek']], JSON.stringify(findings));
+    assert.deepEqual(guardFiles(dir, c).scan.map(s => s.file).sort(), ['Makefile', 'peek', 'sol.py']);
+  } finally { cleanup(dir); }
+});
+
 function notebook(sources, outputBytes) {
   const out = { output_type: 'display_data', data: { 'image/png': 'A'.repeat(outputBytes), 'text/plain': ['grader/labels.csv'] } };
   return JSON.stringify({ cells: sources.map(src => ({ cell_type: 'code', source: src.split(/(?<=\n)/), outputs: [out] })), metadata: {}, nbformat: 4, nbformat_minor: 5 }, null, 1);

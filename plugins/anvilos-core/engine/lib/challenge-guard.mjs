@@ -16,6 +16,14 @@ export const ANSWER_NAMES = ['test_labels', 'solution', 'answers', 'expected_out
 const DATA_EXT = new Set(['csv', 'tsv', 'json', 'jsonl', 'ndjson', 'txt', 'parquet', 'feather', 'arrow', 'npy', 'npz', 'pkl', 'pickle', 'joblib',
   'h5', 'hdf5', 'xlsx', 'xls', 'zip', 'gz', 'bz2', 'xz', 'tar', '7z', 'in', 'out', 'ans', 'dat']);
 const DOC_EXT = new Set(['md', 'markdown', 'rst', 'adoc']);
+/** Code extensions the guard scans as source. Anything else (logs, YAML, HTML, text, data) is not source. */
+const CODE_EXT = new Set(['py', 'pyw', 'pyx', 'ipynb', 'js', 'mjs', 'cjs', 'ts', 'mts', 'cts', 'tsx', 'jsx', 'vue', 'svelte', 'coffee',
+  'r', 'rmd', 'qmd', 'jl', 'm', 'mm', 'sas', 'do', 'scala', 'sc', 'kt', 'kts', 'java', 'groovy', 'gradle', 'clj', 'cljs',
+  'c', 'h', 'cc', 'cpp', 'cxx', 'hpp', 'hh', 'hxx', 'cs', 'fs', 'fsx', 'vb', 'go', 'rs', 'swift', 'dart', 'zig', 'nim', 'cr', 'd',
+  'rb', 'php', 'pl', 'pm', 'lua', 'tcl', 'ex', 'exs', 'erl', 'hrl', 'hs', 'ml', 'mli', 'elm', 'rkt', 'scm', 'lisp', 'f', 'f90', 'f95', 'pas',
+  'sh', 'bash', 'zsh', 'fish', 'ksh', 'ps1', 'psm1', 'bat', 'cmd', 'awk', 'sql', 'mk', 'cmake']);
+/** Extensionless build and task files that run commands. */
+const BUILD_FILES = new Set(['Makefile', 'makefile', 'GNUmakefile', 'Dockerfile', 'Containerfile', 'Justfile', 'justfile', 'Rakefile', 'Snakefile', 'Taskfile']);
 /** Hidden data files whose values are compared with source literals (text tables and answer lists, up to 8 MB). */
 const HIDDEN_COMPARE_EXT = new Set(['csv', 'tsv', 'txt', 'out', 'ans', 'dat']);
 const MODULE_EXT = new Set(['py', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx']);
@@ -49,7 +57,24 @@ const baseName = (f) => f.split('/').pop();
 const extOf = (f) => { const b = baseName(f); const i = b.lastIndexOf('.'); return i > 0 ? b.slice(i + 1).toLowerCase() : ''; };
 const stemOf = (f) => { const b = baseName(f).toLowerCase(); const i = b.indexOf('.'); return i > 0 ? b.slice(0, i) : b; };
 const isDataFile = (f) => DATA_EXT.has(extOf(f));
-const isSourceFile = (f) => !isDataFile(f) && !DOC_EXT.has(extOf(f)) && !baseName(f).startsWith('.');
+/** An extensionless file is a script when it starts with a shebang (`#!`). */
+function hasShebang(projectDir, rel) {
+  let fd;
+  try {
+    fd = openSync(path.join(projectDir, rel), 'r');
+    const buf = Buffer.alloc(2);
+    return readSync(fd, buf, 0, 2, 0) === 2 && buf.toString('latin1') === '#!';
+  } catch { return false; } finally { if (fd !== undefined) closeSync(fd); }
+}
+
+/** Source is code only: a code extension, a known build file (Makefile, Dockerfile…), or an extensionless script with a shebang. Logs, YAML, HTML and other text are not. */
+function isSourceFile(projectDir, f) {
+  if (baseName(f).startsWith('.')) return false;
+  if (BUILD_FILES.has(baseName(f))) return true;
+  const ext = extOf(f);
+  if (ext) return CODE_EXT.has(ext);
+  return hasShebang(projectDir, f);
+}
 const dirsOf = (f) => f.split('/').slice(0, -1);
 const inVendorDir = (f) => dirsOf(f).some(seg => VENDOR_DIRS.has(seg));
 
@@ -107,7 +132,7 @@ export function guardFiles(projectDir, challenge, { paths = null } = {}) {
   const scan = [], skipped = [];
   for (const file of all) {
     if (paths?.length && !matchesAny(file, paths)) continue;
-    if (inVendorDir(file) || matchesAny(file, own) || !isSourceFile(file)) continue;
+    if (inVendorDir(file) || matchesAny(file, own) || !isSourceFile(projectDir, file)) continue;
     let size;
     try { size = statSync(path.join(projectDir, file)).size; } catch { continue; }
     if (extOf(file) === 'ipynb') {
