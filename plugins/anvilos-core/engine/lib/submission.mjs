@@ -64,14 +64,20 @@ export function checkSubmission(input, sampleInput, { idColumn } = {}) {
     if (have.size !== subRows.length) problems.push(`duplicate ids: ${subRows.length - have.size} repeated value(s) in '${col}'`);
   }
 
-  subRows.forEach((r, i) => {
-    if (r.length !== subHead.length) problems.push(`row ${i + 2}: expected ${subHead.length} cells, found ${r.length}`);
-  });
+  // One problem per type, with a count and the first few rows, so a large file can't flood the output or the state.
+  const wrongCells = [];
+  subRows.forEach((r, i) => { if (r.length !== subHead.length) wrongCells.push(`row ${i + 2}: expected ${subHead.length} cells, found ${r.length}`); });
+  if (wrongCells.length) problems.push(`wrong number of cells in ${wrongCells.length} row${wrongCells.length === 1 ? '' : 's'}, e.g. ${wrongCells.slice(0, 3).join('; ')}`);
 
+  const emptyRows = [], emptyCols = new Set();
   subRows.forEach((r, i) => {
     const empties = subHead.filter((_, c) => (r[c] ?? '').trim() === '');
-    if (empties.length) problems.push(`empty cell(s) in row ${i + 2}: ${empties.join(', ')}`);
+    if (empties.length) { emptyRows.push(i + 2); for (const e of empties) emptyCols.add(e); }
   });
+  if (emptyRows.length) {
+    const cols = [...emptyCols];
+    problems.push(`empty cells in ${emptyRows.length} row${emptyRows.length === 1 ? '' : 's'}, e.g. row${emptyRows.length === 1 ? '' : 's'} ${emptyRows.slice(0, 3).join(', ')} (column${cols.length === 1 ? '' : 's'}: ${sample(cols)})`);
+  }
 
   if (headerOk) {
     refHead.forEach((name, c) => {
@@ -82,5 +88,13 @@ export function checkSubmission(input, sampleInput, { idColumn } = {}) {
       if (bad.length) problems.push(`column '${name}' must be numeric; ${bad.length} bad value(s), e.g. ${sample(bad, 3)}`);
     });
   }
-  return { ok: problems.length === 0, problems };
+  return { ok: problems.length === 0, problems: capProblems(problems) };
+}
+
+const MAX_PROBLEMS = 20, MAX_PROBLEM_CHARS = 300;
+
+/** At most 20 problems of at most 300 characters each. */
+function capProblems(problems) {
+  const cut = problems.map(p => (p.length > MAX_PROBLEM_CHARS ? `${p.slice(0, MAX_PROBLEM_CHARS - 1)}…` : p));
+  return cut.length > MAX_PROBLEMS ? [...cut.slice(0, MAX_PROBLEMS - 1), `… and ${cut.length - MAX_PROBLEMS + 1} more problem(s)`] : cut;
 }
