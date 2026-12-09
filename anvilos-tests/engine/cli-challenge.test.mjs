@@ -1,5 +1,5 @@
 import test from 'node:test';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fingerprint } from '../../plugins/anvilos-core/engine/lib/paths.mjs';
 import assert from 'node:assert/strict';
@@ -246,5 +246,198 @@ test('score record stores a fingerprint of the current files', () => {
     assert.equal(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
     writeFileSync(path.join(dir, 'changed.txt'), 'x');
     assert.notEqual(ev.fingerprint, fingerprint(dir, ev.fingerprintGlobs));
+  } finally { done(); }
+});
+
+// --- submit and report ---
+
+const SAMPLE = 'id,p\n1,0\n2,0\n';
+const GOOD = 'id,p\n1,0.2\n2,0.9\n';
+const PRED = ['challenge', 'start', 'Cup', '--deadline', '+3h', '--kind', 'prediction', '--metric', 'f1', '--sample', 'sample.csv', '--output', 'out/pred.csv', '--id', 'cup'];
+
+function approveScope(dir, id = 'cup') {
+  const s = readDelivery(dir, id);
+  s.approvals.push({ id: 'APR-001', gate: 'scope', decision: 'approved', statement: 'yes', scopeVersion: s.scope.currentVersion, planVersion: s.planVersion, recordedBy: 'test', at: s.createdAt, stale: false });
+  writeJson(dir, `.anvilos/deliveries/${id}/delivery.json`, s);
+}
+
+function predEnv(over = {}) {
+  const e = env();
+  writeFileSync(path.join(e.dir, 'sample.csv'), SAMPLE);
+  assert.equal(e.E([...PRED, ...(over.args || [])]).status, 0);
+  if (over.approve !== false) approveScope(e.dir);
+  return e;
+}
+
+function writeOut(dir, text) {
+  mkdirSync(path.join(dir, 'out'), { recursive: true });
+  writeFileSync(path.join(dir, 'out', 'pred.csv'), text);
+}
+
+test('submit refuses before scope approval', () => {
+  const { dir, E, done } = predEnv({ approve: false });
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /scope/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.length, 0);
+  } finally { done(); }
+});
+
+test('submit refuses a malformed predictions file', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, 'id,p\n1,0.2\n');
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr + r.stdout, /does not conform|row/);
+    const s = readDelivery(dir, 'cup');
+    assert.equal(s.challenge.submissions.length, 0);
+    assert.ok(s.evidence.some(e => e.submissionCheck && e.submissionCheck.ok === false));
+  } finally { done(); }
+});
+
+test('submit refuses when files changed since the last score run', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    writeOut(dir, 'id,p\n1,0.3\n2,0.9\n');
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /no score run matches the current files; run `score run` again/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.length, 0);
+  } finally { done(); }
+});
+
+test('submit attaches a non-best matching attempt and labels it', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.83')]).status, 0);
+    writeOut(dir, 'id,p\n1,0.3\n2,0.9\n');
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.81')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv', '--json']);
+    assert.equal(r.status, 0, r.stderr);
+    const s = readDelivery(dir, 'cup');
+    const sub = s.challenge.submissions[0];
+    assert.equal(sub.id, 'S-001');
+    assert.equal(sub.file, 'out/pred.csv');
+    assert.equal(sub.evidence, 'EV-002');
+    assert.equal(sub.best, false);
+    assert.ok(sub.at);
+    assert.ok(s.artifacts.some(a => a.type === 'other' && a.path === 'out/pred.csv'));
+    const human = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(human.status, 0, human.stderr);
+    assert.match(human.stdout, /Submitted S-002 \(score 0\.81, best 0\.83 from EV-001\)/);
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.9')]).status, 0);
+    assert.match(E(['challenge', 'submit', 'out/pred.csv']).stdout, /\(score 0\.9, best\)/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.at(-1).best, true);
+  } finally { done(); }
+});
+
+test('submit refuses when the output file is missing or is not the configured output', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /output file not found: out\/pred\.csv/);
+    writeOut(dir, GOOD);
+    writeFileSync(path.join(dir, 'other.csv'), GOOD);
+    const o = E(['challenge', 'submit', 'other.csv']);
+    assert.equal(o.status, 2);
+    assert.match(o.stderr, /submit the configured output file out\/pred\.csv/);
+    assert.equal(E(['challenge', 'submit', 'out/pred.csv']).status, 2);
+  } finally { done(); }
+});
+
+test('submit refuses outside a challenge', () => {
+  const { E, done } = env();
+  try {
+    assert.equal(E(['delivery', 'init', 'plain', '--type', 'feature', '--size', 'small']).status, 0);
+    assert.equal(E(['challenge', 'submit', 'x.csv']).status, 2);
+  } finally { done(); }
+});
+
+test('algorithmic submit needs a current passed run', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E(['challenge', 'start', 'Algo', '--deadline', '+3h', '--kind', 'algorithmic', '--metric', 'passed', '--output', 'sol.py', '--id', 'algo']).status, 0);
+    approveScope(dir, 'algo');
+    writeFileSync(path.join(dir, 'sol.py'), 'print(1)\n');
+    assert.equal(E(['challenge', 'submit', 'sol.py']).status, 2);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('passed: 37/40')]).status, 0);
+    writeFileSync(path.join(dir, 'sol.py'), 'print(2)\n');
+    const stale = E(['challenge', 'submit', 'sol.py']);
+    assert.equal(stale.status, 2);
+    assert.match(stale.stderr, /no score run matches the current files/);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('passed: 38/40')]).status, 0);
+    const ok = E(['challenge', 'submit', 'sol.py']);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.match(ok.stdout, /Submitted S-001 \(score 38\/40, best\)/);
+  } finally { done(); }
+});
+
+test('system submit needs a manual score after the last change', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E(['challenge', 'start', 'Sys', '--deadline', '+3h', '--kind', 'system', '--metric', 'checklist', '--id', 'sys']).status, 0);
+    approveScope(dir, 'sys');
+    writeFileSync(path.join(dir, 'app.js'), 'a\n');
+    assert.equal(E(['challenge', 'submit', 'app.js']).status, 2);
+    assert.equal(E(['score', 'record', '--value', '8', '--of', '10', '--note', 'demo checklist']).status, 0);
+    writeFileSync(path.join(dir, 'app.js'), 'b\n');
+    assert.equal(E(['challenge', 'submit', 'app.js']).status, 2);
+    assert.equal(E(['score', 'record', '--value', '9', '--of', '10', '--note', 'demo checklist again']).status, 0);
+    const ok = E(['challenge', 'submit', 'app.js']);
+    assert.equal(ok.status, 0, ok.stderr);
+    assert.match(ok.stdout, /Submitted S-001/);
+    assert.match(ok.stdout, /isn't fingerprinted/);
+  } finally { done(); }
+});
+
+test('submit refuses on an unwaived guard block', () => {
+  const { dir, E, done } = predEnv({ args: ['--hidden', 'grader/labels.csv'] });
+  try {
+    writeFileSync(path.join(dir, 'grader-labels.txt'), '');
+    mkdirSync(path.join(dir, 'grader'), { recursive: true });
+    writeFileSync(path.join(dir, 'grader', 'labels.csv'), 'id,p\n1,1\n2,0\n');
+    writeFileSync(path.join(dir, 'main.py'), 'import pandas as pd\ny = pd.read_csv("grader/labels.csv")\n');
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /honesty guard/i);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.length, 0);
+  } finally { done(); }
+});
+
+test('report lists the score timeline and the submitted attempt', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.83')]).status, 0);
+    writeOut(dir, 'id,p\n1,0.3\n2,0.9\n');
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.5')]).status, 0);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.81')]).status, 0);
+    assert.equal(E(['challenge', 'submit', 'out/pred.csv']).status, 0);
+    assert.equal(E(['challenge', 'deadline', '+5h', '--statement', 'extra time']).status, 0);
+    const r = E(['challenge', 'report']);
+    assert.equal(r.status, 0, r.stderr);
+    const md = readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8');
+    assert.match(md, /# Challenge report: Cup/);
+    assert.match(md, /EV-001 .*0\.83.*best/);
+    assert.match(md, /EV-002 .*0\.5/);
+    assert.match(md, /EV-003 .*0\.81/);
+    assert.match(md, /Dropped attempts[\s\S]*EV-002/);
+    assert.match(md, /S-001 .*EV-003.*not the best/);
+    assert.match(md, /extra time/);
+    assert.match(md, /Guard/);
+    assert.equal(E(['challenge', 'report']).status, 0);
+    assert.equal(readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8').length > 0, true);
   } finally { done(); }
 });

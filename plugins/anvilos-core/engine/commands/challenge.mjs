@@ -1,9 +1,18 @@
-// challenge: start, deadline, status, guard, waive
+// challenge: start, deadline, status, guard, waive, submit, report
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { EngineError, refuse } from '../lib/errors.mjs';
-import { normalizeGlob } from '../lib/paths.mjs';
-import { recordEvidence } from '../lib/evidence.mjs';
+import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
+import { findRecord } from '../lib/ids.mjs';
+import * as store from '../lib/store.mjs';
+import { approvalStatus } from '../lib/approvals.mjs';
+import { bestScore } from '../lib/score.mjs';
+import { checkSubmission } from '../lib/submission.mjs';
+import { renderChallengeReport, scoreText } from '../lib/challenge-report.mjs';
+import { recordSubmissionCheck, checkSummary } from './submission.mjs';
+import { recordEvidence, addArtifact } from '../lib/evidence.mjs';
 import { guardFiles, guardFingerprint, fileFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
-import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft } from '../lib/challenge.mjs';
+import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft, deadlineNote } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
 
@@ -66,23 +75,29 @@ function guardLine(f) {
   return `  ${f.id} ${f.severity === 'block' ? 'BLOCK' : 'warn '} ${f.rule} ${f.file}:${f.line} ${f.detail}${f.waived ? ' [waived]' : ''}`;
 }
 
+/** Scan, record review evidence (gate challenge-integrity) and return the summary. Runs inside a mutate callback. */
+function scanAndRecord(s, ctx, paths) {
+  const files = guardFiles(ctx.projectDir, s.challenge, { paths });
+  const cache = new Map();
+  const findings = scanSelected(ctx.projectDir, s.challenge, files)
+    .map(f => ({ ...f, waived: f.severity === 'block' && !!liveWaiver(s.challenge, f, ctx.projectDir, cache) }));
+  const blocks = findings.filter(f => f.severity === 'block');
+  const unwaived = blocks.filter(f => !f.waived).length;
+  const warnings = findings.length - blocks.length;
+  const summary = `Honesty guard${paths ? ` (partial: ${paths.join(', ')})` : ''}: ${files.scan.length} file(s) scanned, ${blocks.length} block(s) (${unwaived} unwaived), ${warnings} warning(s)`;
+  const e = recordEvidence(s, { kind: 'review', summary, producedBy: GUARD_PRODUCER, gate: GUARD_GATE, result: unwaived ? 'changes-requested' : 'reviewed', findings: findings.map(toEvidenceFinding) }, ctx);
+  e.guardScan = { partial: !!paths, paths: paths || ['**'], scanned: files.scan.length, skipped: files.skipped, ...(paths ? {} : { fingerprint: guardFingerprint(files) }) };
+  return { evidence: e.id, summary, partial: !!paths, scanned: files.scan.length, skipped: files.skipped, findings, blocks: blocks.length, unwaived, warnings };
+}
+
 /** challenge guard [<paths>…]: scan, record review evidence (gate challenge-integrity), exit 2 on unwaived blocks. */
 function guard(args, ctx) {
   requireChallenge(loadDelivery(ctx));
   const paths = args.length ? args.map(normalizeGlob) : null;
   const out = mutate(ctx, (s) => {
     requireChallenge(s);
-    const files = guardFiles(ctx.projectDir, s.challenge, { paths });
-    const cache = new Map();
-    const findings = scanSelected(ctx.projectDir, s.challenge, files)
-      .map(f => ({ ...f, waived: f.severity === 'block' && !!liveWaiver(s.challenge, f, ctx.projectDir, cache) }));
-    const blocks = findings.filter(f => f.severity === 'block');
-    const unwaived = blocks.filter(f => !f.waived).length;
-    const warnings = findings.length - blocks.length;
-    const summary = `Honesty guard${paths ? ` (partial: ${paths.join(', ')})` : ''}: ${files.scan.length} file(s) scanned, ${blocks.length} block(s) (${unwaived} unwaived), ${warnings} warning(s)`;
-    const e = recordEvidence(s, { kind: 'review', summary, producedBy: GUARD_PRODUCER, gate: GUARD_GATE, result: unwaived ? 'changes-requested' : 'reviewed', findings: findings.map(toEvidenceFinding) }, ctx);
-    e.guardScan = { partial: !!paths, paths: paths || ['**'], scanned: files.scan.length, skipped: files.skipped, ...(paths ? {} : { fingerprint: guardFingerprint(files) }) };
-    return { event: 'challenge.guard', ref: e.id, result: { evidence: e.id, summary, partial: !!paths, scanned: files.scan.length, skipped: files.skipped, findings, blocks: blocks.length, unwaived, warnings } };
+    const result = scanAndRecord(s, ctx, paths);
+    return { event: 'challenge.guard', ref: result.evidence, result };
   });
   print(ctx, out, (r) => [
     `${r.evidence}: ${r.summary}.`,
@@ -109,7 +124,86 @@ function waiveFinding(args, ctx) {
   return 0;
 }
 
-const ACTIONS = { start, deadline, status, guard, waive: waiveFinding };
+/** Score evidence still describing the current files: same fingerprint over its own globs. Newest first. */
+function currentScores(s, ctx, pick) {
+  const cache = new Map();
+  const matches = (e) => {
+    if (!e.fingerprint || !e.fingerprintGlobs) return false;
+    const key = e.fingerprintGlobs.join('\0');
+    if (!cache.has(key)) cache.set(key, fingerprint(ctx.projectDir, e.fingerprintGlobs));
+    return cache.get(key) === e.fingerprint;
+  };
+  return s.evidence.filter(e => pick(e) && matches(e)).reverse();
+}
+
+/** The attempt a submission carries: a parsed score run (prediction, algorithmic) or a manual score (system) that still matches the files. */
+function attachable(s, ctx) {
+  const system = s.challenge.kind === 'system';
+  const pick = (e) => system ? e.kind === 'manual' && e.score?.manual : e.kind === 'score' && e.score?.parsed;
+  return currentScores(s, ctx, pick)[0] || null;
+}
+
+function submissionCheckFor(s, ctx, file, sampleOverride) {
+  const samplePath = sampleOverride ?? s.challenge.sample;
+  if (!samplePath) throw refuse('RULE_CHALLENGE', 'no sample submission to check against; start the challenge with --sample <file>');
+  const read = (rel, what) => {
+    try { return readFileSync(path.resolve(ctx.projectDir, rel)); } catch (e) { throw new EngineError('USAGE', `cannot read ${what} ${rel}: ${e.message}`, 1); }
+  };
+  const result = checkSubmission(read(file, 'submission'), read(samplePath, 'sample'), { idColumn: optFlag(ctx, 'id-column') ?? undefined });
+  const ev = recordSubmissionCheck(s, ctx, { file, samplePath, result, summary: checkSummary(file, samplePath, result) });
+  return { result, ev };
+}
+
+/** challenge submit <file> [--task T-001]: guard, kind check, attach the matching score; never uploads. */
+function submit(args, ctx) {
+  const file = normalizeGlob(requireArg(args, 0, 'file'));
+  requireChallenge(loadDelivery(ctx));
+  const out = mutate(ctx, (s) => {
+    requireChallenge(s);
+    const c = s.challenge;
+    const scope = approvalStatus(s, { projectDir: ctx.projectDir }).find(g => g.gate === 'scope');
+    if (scope && scope.status !== 'approved') throw refuse('RULE_APPROVAL', `scope is not approved (${scope.status}); get the user's approval (\`approve scope --statement "…"\`) before submitting`);
+    const taskId = optFlag(ctx, 'task');
+    if (taskId) findRecord(s.tasks, taskId, 'task');
+    const abs = path.resolve(ctx.projectDir, file);
+    if (!existsSync(abs)) throw refuse('RULE_CHALLENGE', `output file not found: ${file}`);
+    if (c.output && normalizeGlob(c.output) !== file) throw refuse('RULE_CHALLENGE', `submit the configured output file ${c.output}`);
+    const scan = scanAndRecord(s, ctx, null);
+    if (scan.unwaived) return { event: 'challenge.submit', ref: scan.evidence, result: { refusal: `${scan.summary}; fix each block or waive it on the user's words (\`challenge waive <G-id> --statement "…"\`)` } };
+    if (c.kind === 'prediction') {
+      const { result, ev } = submissionCheckFor(s, ctx, file, null);
+      if (!result.ok) return { event: 'challenge.submit', ref: ev.id, result: { refusal: `${ev.summary}` } };
+    }
+    const attached = attachable(s, ctx);
+    if (!attached) {
+      const why = c.kind === 'system' ? 'no manual score matches the current files; record one with `score record` after the last change' : 'no score run matches the current files; run `score run` again';
+      return { event: 'challenge.submit', ref: scan.evidence, result: { refusal: why } };
+    }
+    const best = bestScore(s);
+    const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
+    c.submissions.push(rec);
+    addArtifact(s, { name: `Submission ${rec.id}`, type: 'other', path: file }, ctx);
+    return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output } };
+  });
+  if (out.refusal) throw refuse('RULE_CHALLENGE', out.refusal);
+  print(ctx, out, (r) => [
+    `Submitted ${r.id} (score ${r.score}, ${r.best ? 'best' : `best ${r.bestScore} from ${r.bestEvidence}`}). Nothing was uploaded.`,
+    ...(r.unfingerprinted ? ['No --output is configured, so the content of the submission file isn\'t fingerprinted.'] : []),
+    ...(r.note ? [r.note] : []),
+  ].join('\n'));
+  return 0;
+}
+
+/** challenge report: write reports/challenge.md under the delivery directory. */
+function report(_args, ctx) {
+  const s = loadDelivery(ctx);
+  requireChallenge(s);
+  const rel = store.writeDeliveryFile(ctx.projectDir, s.deliveryId, 'reports/challenge.md', renderChallengeReport(s, ctx.now(), ctx.projectDir));
+  print(ctx, { path: rel }, `Wrote ${rel}.`);
+  return 0;
+}
+
+const ACTIONS = { start, deadline, status, guard, waive: waiveFinding, submit, report };
 
 export default async function run(args, ctx) {
   const fn = ACTIONS[args[0]];
