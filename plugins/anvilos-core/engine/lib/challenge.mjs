@@ -56,7 +56,7 @@ export function startChallenge(state, opts, ctx) {
   }
   state.challenge = {
     kind: opts.kind,
-    startedAt: ctx.now(),
+    startedAt: state.createdAt,
     deadline: opts.deadline,
     deadlineHistory: [],
     metric: opts.metric ?? null,
