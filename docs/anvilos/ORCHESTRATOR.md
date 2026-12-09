@@ -114,7 +114,7 @@ Registering a design mockup adds the design gate, and so does importing a Claude
 ## Known limitations
 
 - **Approval records are an audit trail, not authentication.** The engine can't verify who typed a statement; it relies on the orchestrator passing the user's words honestly.
-- **Live model-behaviour evaluations have not been run.** The 16 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
+- **Live model-behaviour evaluations have not been run.** The 17 automated scenarios prove engine enforcement only ([evals/orchestration/RESULTS.md](../../evals/orchestration/RESULTS.md)).
 - **Claude Design canvases are read only through Claude's artifacts tools** (owner only). The engine works on local snapshots; fidelity is a checklist plus independent review, not pixel comparison.
 - **Installed-plugin discovery is best effort.** It walks `~/.claude/plugins` (depth 6), and its status is reported as unknown when that can't be read.
 - **Change-impact references are text matches** (`git grep`), not a language-aware call graph; the model must analyse them.

@@ -802,7 +802,7 @@ If you get extra time, say so in your words and Claude records it with `challeng
 
 ## 11. Known limitations
 
-- **Live model-behaviour evaluations haven't been run.** The 16 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
+- **Live model-behaviour evaluations haven't been run.** The 17 automated scenarios prove the engine's rules; whether Claude follows the skill perfectly depends on the model. Scripts are in `evals/orchestration/live/`.
 - **Approval records are an audit trail, not authentication.**
 - **Claude Design handoff limits:**
   - reading a canvas needs Claude's artifacts tools and only works for the canvas owner (otherwise use the manual route);
