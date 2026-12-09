@@ -1,8 +1,8 @@
 // challenge: start, deadline, status, guard, waive
 import { EngineError, refuse } from '../lib/errors.mjs';
-import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
+import { normalizeGlob } from '../lib/paths.mjs';
 import { recordEvidence } from '../lib/evidence.mjs';
-import { guardFiles, guardFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
+import { guardFiles, guardFingerprint, fileFingerprint, scanSelected, toEvidenceFinding, latestGuardScan, liveWaiver, waive as recordWaiver, GUARD_GATE, GUARD_PRODUCER } from '../lib/challenge-guard.mjs';
 import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
@@ -102,7 +102,7 @@ function waiveFinding(args, ctx) {
     const scan = latestGuardScan(s);
     const f = scan?.findings.find(x => x.guardId === gid);
     if (!f) throw new EngineError('NOT_FOUND', `finding '${gid}' is not in the latest guard scan${scan ? ` (${scan.id})` : ''}; run \`challenge guard\` and use an id it lists`, 1);
-    const rec = recordWaiver(s, f.key, optFlag(ctx, 'statement'), fingerprint(ctx.projectDir, [f.file]), ctx);
+    const rec = recordWaiver(s, f.key, optFlag(ctx, 'statement'), fileFingerprint(ctx.projectDir, f.file), ctx);
     return { event: 'challenge.waive', ref: gid, result: { id: gid, ...rec } };
   });
   print(ctx, w, (r) => `Waived ${r.id} (${r.rule} in ${r.file}: ${r.match}). The waiver lapses when ${r.file} changes.`);

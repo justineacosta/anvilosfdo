@@ -33,6 +33,8 @@ function check(args, ctx) {
   if (challenge) {
     const entry = mutate(ctx, (s) => {
       const e = recordEvidence(s, { kind: 'artifact-check', summary, result: result.ok ? 'checked' : 'failed', path: file, fingerprint: fingerprint(ctx.projectDir, ['**']), fingerprintGlobs: ['**'] }, ctx);
+      // The marker tells the challenge-integrity gate this came from `submission check`; `evidence record` cannot set it.
+      e.submissionCheck = { file, sample: samplePath, ok: result.ok, problems: result.problems };
       return { event: 'evidence.recorded', ref: e.id, result: e };
     }, id);
     evidence = entry.id;

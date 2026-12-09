@@ -5,7 +5,8 @@ import { readFileSync, statSync, openSync, readSync, closeSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { EngineError, refuse } from './errors.mjs';
-import { listProjectFiles, matchesAny, normalizeGlob, fingerprint } from './paths.mjs';
+import { listProjectFiles, matchesAny, normalizeGlob, isSecretFile } from './paths.mjs';
+import { git, isGitRepo } from './git.mjs';
 import { parseCsv } from './submission.mjs';
 
 export const GUARD_GATE = 'challenge-integrity';
@@ -16,7 +17,11 @@ const DATA_EXT = new Set(['csv', 'tsv', 'json', 'jsonl', 'ndjson', 'txt', 'parqu
   'h5', 'hdf5', 'xlsx', 'xls', 'zip', 'gz', 'bz2', 'xz', 'tar', '7z', 'in', 'out', 'ans', 'dat']);
 const DOC_EXT = new Set(['md', 'markdown', 'rst', 'adoc']);
 const MODULE_EXT = new Set(['py', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx']);
-const VENDOR_DIRS = new Set(['node_modules', '.git', '.anvilos']);
+const VENDOR_DIRS = new Set(['node_modules', '.git', '.anvilos', '.venv', 'venv', '__pycache__', 'site-packages', '.tox', '.mypy_cache', '.pytest_cache', '.ipynb_checkpoints']);
+/** Build output is skipped only when git ignores it; a tracked build/ folder is still scanned. */
+const IGNORED_BUILD_DIRS = new Set(['dist', 'build']);
+/** Module names too common to count as importing a hidden file unless the import names the hidden path itself. */
+const GENERIC_MODULES = new Set(['__init__', 'utils', 'util', 'helpers', 'helper', 'common', 'metrics', 'config', 'settings', 'constants', 'main', 'index', 'core', 'lib', 'data', 'model', 'models', 'app', 'run', 'setup', 'test', 'tests']);
 const MAX_SOURCE_BYTES = 1024 * 1024;
 const MAX_DATA_BYTES = 8 * 1024 * 1024;
 const BINARY_PROBE = 8192;
@@ -41,7 +46,19 @@ const extOf = (f) => { const b = baseName(f); const i = b.lastIndexOf('.'); retu
 const stemOf = (f) => { const b = baseName(f).toLowerCase(); const i = b.indexOf('.'); return i > 0 ? b.slice(0, i) : b; };
 const isDataFile = (f) => DATA_EXT.has(extOf(f));
 const isSourceFile = (f) => !isDataFile(f) && !DOC_EXT.has(extOf(f)) && !baseName(f).startsWith('.');
-const inVendorDir = (f) => f.split('/').slice(0, -1).some(seg => VENDOR_DIRS.has(seg));
+const dirsOf = (f) => f.split('/').slice(0, -1);
+const inVendorDir = (f) => dirsOf(f).some(seg => VENDOR_DIRS.has(seg));
+
+/**
+ * Files git ignores (`ls-files -oi --exclude-standard`), minus vendor, environment and build folders and secret files.
+ * A script in an ignored folder can still read answers, so the guard looks at these too.
+ */
+function ignoredFiles(projectDir) {
+  if (!isGitRepo(projectDir)) return [];
+  const r = git(['ls-files', '-oi', '--exclude-standard', '-z'], projectDir, 60000);
+  return (r.stdout || '').split('\0').map(x => normalizeGlob(x.replace(/\r$/, '').trim())).filter(Boolean)
+    .filter(f => !f.startsWith('.anvilos/') && !inVendorDir(f) && !dirsOf(f).some(seg => IGNORED_BUILD_DIRS.has(seg)) && !isSecretFile(f));
+}
 
 function challengeFiles(c) {
   return [...(c.hidden || []), ...(c.testData || []), ...(c.expected || []), c.sample, c.output].filter(Boolean);
@@ -62,11 +79,13 @@ function readText(projectDir, rel, limit = MAX_DATA_BYTES) {
 
 /**
  * guardFiles(projectDir, challenge, { paths? }) → { all, scan: [{ file, text }], skipped: [{ file, reason }] }.
- * Scans source files only: skips .anvilos/, node_modules/, .git/, the challenge's own files (hidden, test data,
- * expected, sample, output), data and doc files, dotfiles; reports binaries and files over 1 MB as skipped.
+ * Covers tracked, untracked and gitignored files. Scans source files only: skips .anvilos/, vendor and environment
+ * folders (node_modules, .git, .venv, venv, __pycache__ and similar; dist/ and build/ when ignored), the challenge's
+ * own files (hidden, test data, expected, sample, output), data and doc files, dotfiles; reports binaries and files
+ * over 1 MB as skipped.
  */
 export function guardFiles(projectDir, challenge, { paths = null } = {}) {
-  const all = listProjectFiles(projectDir);
+  const all = [...new Set([...listProjectFiles(projectDir), ...ignoredFiles(projectDir)])].sort();
   const own = challengeFiles(challenge);
   const scan = [], skipped = [];
   for (const file of all) {
@@ -93,6 +112,14 @@ export function guardFingerprint(files) {
   return h.digest('hex');
 }
 
+/** Content fingerprint of one file (read directly, so gitignored files are covered too). */
+export function fileFingerprint(projectDir, file) {
+  const h = createHash('sha256');
+  h.update(file); h.update('\0');
+  try { h.update(readFileSync(path.join(projectDir, file))); } catch { h.update('<missing>'); }
+  return h.digest('hex');
+}
+
 // ---------- values, names and literals ----------
 
 const normValue = (v) => { const t = v.trim(); return t !== '' && Number.isFinite(Number(t)) ? String(Number(t)) : t; };
@@ -109,31 +136,41 @@ function dataValues(file, text) {
 
 const wholeText = (s) => s.replace(/\r\n/g, '\n').split('\n').map(l => l.trimEnd()).join('\n').trim();
 
-/** Name candidates for globs: literal entries and their file names, wildcard prefixes, and the matching project files. */
+/**
+ * Name candidates for globs: literal entries and their file names, the matching project files, and a wildcard glob's
+ * folder prefix with its separator (`grader/**` → `grader/`), so a variable named `grader` is not a hit.
+ */
 function nameCandidates(all, globs) {
   const out = new Map();
   const add = (text, kind) => { if (text) out.set(`${kind}:${text.toLowerCase()}`, { text, kind }); };
   for (const g of globs || []) {
     const n = normalizeGlob(g).replace(/\/+$/, '');
     const w = n.search(/[*?]/);
-    if (w < 0) { add(n, 'path'); add(baseName(n), 'base'); } else add(n.slice(0, w).replace(/\/+$/, ''), 'path');
+    if (w < 0) { add(n, 'path'); add(baseName(n), 'base'); } else {
+      const prefix = n.slice(0, w).replace(/\/+$/, '');
+      if (prefix) add(`${prefix}/`, 'dir');
+    }
   }
   for (const f of all.filter(f => matchesAny(f, globs || []))) { add(f, 'path'); add(baseName(f), 'base'); }
   return [...out.values()];
 }
 
 /**
- * Names from `candidates` that a line mentions (case-insensitive, on name boundaries). A bare file name preceded by a
- * slash is part of some other path, so it does not count; hits inside a longer hit are dropped.
+ * Names from `candidates` that a line mentions (case-insensitive, on name boundaries). Backslashes count as `/`, so
+ * Windows-style paths match. A bare file name or folder prefix inside another folder's path (`data/test/`) does not
+ * count, but one after `./` or `../` does; hits inside a longer hit are dropped.
  */
-function namesIn(line, candidates) {
+function namesIn(rawLine, candidates) {
+  const line = rawLine.replace(/\\+/g, '/');
   const lower = line.toLowerCase();
   const hits = [];
   for (const c of candidates) {
     const t = c.text.toLowerCase();
     for (let i = lower.indexOf(t); i >= 0; i = lower.indexOf(t, i + 1)) {
       const before = line[i - 1] ?? '', after = line[i + t.length] ?? '';
-      if (/[\w.-]/.test(before) || (c.kind === 'base' && /[/\\]/.test(before)) || /\w/.test(after)) continue;
+      if (/[\w.-]/.test(before)) continue;
+      if (c.kind !== 'path' && before === '/' && /[\w-]/.test(line[i - 2] ?? '')) continue;
+      if (c.kind !== 'dir' && /\w/.test(after)) continue;
       hits.push({ start: i, end: i + t.length });
     }
   }
@@ -141,20 +178,50 @@ function namesIn(line, candidates) {
   return [...new Set(kept.map(h => line.slice(h.start, h.end)))];
 }
 
-/** True when a Python or JavaScript/TypeScript import line imports module `mod`. */
-function importsModule(line, mod) {
-  const m = escapeRe(mod);
-  const python = new RegExp(`^\\s*(?:from\\s+\\.*(?:\\w+\\.)*${m}(?:\\.\\w+)*\\s+import\\b|import\\s+(?:[\\w.]+(?:\\s+as\\s+\\w+)?\\s*,\\s*)*(?:\\w+\\.)*${m}\\b)`, 'i');
-  if (python.test(line)) return true;
-  const js = /(?:\brequire\s*\(|\bfrom\s+|\bimport\s*\(?)\s*['"`]([^'"`]+)['"`]/g;
-  for (const x of line.matchAll(js)) if (stemOf(x[1]) === mod.toLowerCase()) return true;
-  return false;
+/**
+ * Hidden modules: each hidden Python/JS/TS file as a dotted name (`grader/metrics.py` → grader.metrics) and a slashed
+ * path, plus each wildcard glob's folder as a package (`grader/**` → grader).
+ */
+function moduleCandidates(all, globs) {
+  const out = new Map();
+  const add = (slashed) => { const s = slashed.toLowerCase(); if (s) out.set(s, { slashed: s, dotted: s.replace(/\//g, '.'), stem: s.split('/').pop() }); };
+  for (const f of all.filter(f => matchesAny(f, globs || []) && MODULE_EXT.has(extOf(f)))) add(f.slice(0, f.lastIndexOf('.')));
+  for (const g of globs || []) {
+    const n = normalizeGlob(g);
+    const w = n.search(/[*?]/);
+    if (w > 0) add(n.slice(0, w).replace(/\/+$/, ''));
+  }
+  return [...out.values()];
+}
+
+/** True when an imported name refers to a hidden module: the hidden path itself, or its own (non-generic) name as the first component. */
+function refersTo(name, c, sep) {
+  if (name === c.slashed.replace(/\//g, sep) || name.startsWith(c.slashed.replace(/\//g, sep) + sep) || name.endsWith(sep + c.slashed.replace(/\//g, sep))) return true;
+  return !GENERIC_MODULES.has(c.stem) && name.split(sep)[0] === c.stem;
+}
+
+/** The hidden module a Python or JavaScript/TypeScript import line imports, or null. */
+function importedModule(line, cands) {
+  if (!cands.length) return null;
+  const from = /^\s*from\s+([\w.]+)\s+import\b/.exec(line);
+  const imp = /^\s*import\s+([\w.]+(?:\s+as\s+\w+)?(?:\s*,\s*[\w.]+(?:\s+as\s+\w+)?)*)\s*(?:#.*)?$/.exec(line);
+  const python = from ? [from[1]] : imp ? imp[1].split(',').map(s => s.trim().split(/\s+as\s+/)[0]) : [];
+  for (const raw of python) {
+    const name = raw.replace(/^\.+/, '').toLowerCase();
+    const c = name && cands.find(x => refersTo(name, x, '.'));
+    if (c) return raw;
+  }
+  for (const m of line.matchAll(/(?:\brequire\s*\(|\bfrom\s+|\bimport\s*\(?)\s*['"`]([^'"`]+)['"`]/g)) {
+    const name = m[1].replace(/\\+/g, '/').replace(/\.[cm]?[jt]sx?$/i, '').replace(/^(?:\.\.?\/)+/, '').toLowerCase();
+    if (name && cands.some(x => refersTo(name, x, '/'))) return m[1];
+  }
+  return null;
 }
 
 const TOKEN = /"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|-?\w[\w.-]*/g;
-const LIST_GAP = /^[\s,;()[\]{}]*$/;
+const LIST_GAP = /^[\s,;:()[\]{}]*$/;
 
-/** Runs of literal-like tokens separated only by commas, whitespace and brackets: what "one literal" means here. */
+/** Runs of literal-like tokens separated only by commas, colons (dict entries), whitespace and brackets: what "one literal" means here. */
 function literalRuns(text) {
   const runs = [];
   let cur = [], last = 0;
@@ -202,7 +269,7 @@ function sequenceOf(label, values) {
 function guardContext(projectDir, c, all) {
   const ctx = { sequences: [], wholes: [], inputValues: new Set(), exemptions: [] };
   ctx.hiddenNames = nameCandidates(all, c.hidden);
-  ctx.hiddenModules = [...new Set(all.filter(f => matchesAny(f, c.hidden || []) && MODULE_EXT.has(extOf(f))).map(stemOf))];
+  ctx.hiddenModules = moduleCandidates(all, c.hidden);
   ctx.testNames = nameCandidates(all, c.testData);
   ctx.answerNames = nameCandidates(all, all.filter(f => isDataFile(f) && ANSWER_NAMES.includes(stemOf(f))));
   const sampleText = c.sample ? readText(projectDir, c.sample) : null;
@@ -241,7 +308,8 @@ function ruleHiddenAnswers(file, lines, g) {
   const out = [];
   lines.forEach((line, i) => {
     for (const name of namesIn(line, g.hiddenNames)) out.push(finding('hidden-answers', 'block', file, i + 1, name, `names hidden file ${name}`));
-    for (const mod of g.hiddenModules) if (importsModule(line, mod)) out.push(finding('hidden-answers', 'block', file, i + 1, mod, `imports hidden module ${mod}`));
+    const mod = importedModule(line, g.hiddenModules);
+    if (mod) out.push(finding('hidden-answers', 'block', file, i + 1, mod, `imports hidden module ${mod}`));
     for (const name of namesIn(line, g.answerNames)) out.push(finding('hidden-answers', 'block', file, i + 1, name, `names answer file ${name}`));
   });
   return out;
@@ -253,31 +321,51 @@ function ruleAnswerNamedSource(file) {
   return [finding('exempt', 'warn', file, 1, baseName(file), `${baseName(file)} is source, not an answer file; answer-file names apply to data files only`)];
 }
 
+/** Source escapes in a string literal's text (`\n`, `\r\n`, `\t`) as the characters they stand for. */
+const unescapeText = (s) => s.replace(/\\r\\n|\\n|\\r/g, '\n').replace(/\\t/g, '\t');
+const everyOther = (vals, start) => vals.filter((_, i) => i % 2 === start);
+
+/**
+ * The value sequences one literal can hide answers in: its values in order; every other value (ID-to-answer dicts and
+ * lists of pairs interleave IDs with answers); and, for a CSV-like string, the last field of each line.
+ */
+function literalViews(run) {
+  const vals = run.flatMap(t => (t.quoted ? splitValues(unescapeText(t.content)) : [normValue(t.content)]).map(v => ({ v, offset: t.offset })));
+  const views = [vals, everyOther(vals, 0), everyOther(vals, 1)];
+  for (const t of run.filter(x => x.quoted)) {
+    const rows = unescapeText(t.content).split('\n').filter(l => l.includes(','));
+    if (rows.length >= 2) views.push(rows.map(l => ({ v: normValue(l.slice(l.lastIndexOf(',') + 1)), offset: t.offset })));
+  }
+  return views;
+}
+
 /** Block: 10+ consecutive sample-target or expected values in order inside one literal, or a literal equal to a whole expected file. */
 function ruleHardcodedExpected(file, runs, lineAt, g) {
   const out = [];
   for (const run of runs) {
-    const vals = run.flatMap(t => (t.quoted ? splitValues(t.content) : [normValue(t.content)]).map(v => ({ v, offset: t.offset })));
-    for (const seq of g.sequences) {
-      for (let i = 0; i + CONSECUTIVE_BLOCK <= vals.length;) {
-        const j = seq.index.get(vals.slice(i, i + CONSECUTIVE_BLOCK).map(x => x.v).join('\u0001'));
-        if (j === undefined) { i++; continue; }
-        let n = CONSECUTIVE_BLOCK;
-        while (i + n < vals.length && j + n < seq.values.length && vals[i + n].v === seq.values[j + n]) n++;
-        out.push(finding('hardcoded-expected', 'block', file, lineAt(vals[i].offset), preview(vals.slice(i, i + n).map(x => x.v)),
-          `${n} consecutive values of ${seq.label} in order inside one literal`));
-        i += n;
+    for (const vals of g.sequences.length ? literalViews(run) : []) {
+      for (const seq of g.sequences) {
+        for (let i = 0; i + CONSECUTIVE_BLOCK <= vals.length;) {
+          const j = seq.index.get(vals.slice(i, i + CONSECUTIVE_BLOCK).map(x => x.v).join('\u0001'));
+          if (j === undefined) { i++; continue; }
+          let n = CONSECUTIVE_BLOCK;
+          while (i + n < vals.length && j + n < seq.values.length && vals[i + n].v === seq.values[j + n]) n++;
+          out.push(finding('hardcoded-expected', 'block', file, lineAt(vals[i].offset), preview(vals.slice(i, i + n).map(x => x.v)),
+            `${n} consecutive values of ${seq.label} in order inside one literal`));
+          i += n;
+        }
       }
     }
     for (const t of run.filter(x => x.quoted)) {
-      const text = wholeText(t.content.replace(/\\r\\n|\\n/g, '\n'));
+      const text = wholeText(unescapeText(t.content));
       for (const w of g.wholes) if (text && text === w.text) out.push(finding('hardcoded-expected', 'block', file, lineAt(t.offset), `whole ${w.file}`, `a literal equals the whole expected output ${w.file}`));
     }
   }
   return out;
 }
 
-const CMP = /\b(?:el)?if\b.*?(?:===?|\.equals\s*\()\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?\d[\w.]*)/;
+// The gap after `if` is bounded so a long line can't make the match quadratic.
+const CMP = /\b(?:el)?if\b.{0,200}?(?:===?|\.equals\s*\()\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?\d[\w.]*)/;
 const LITERAL_RETURN = /\breturn\s+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|-?\d[\w.]*|True|False|None|true|false|null)\s*[;)}]*\s*$/;
 const unquote = (s) => (/^["']/.test(s) ? s.slice(1, -1) : s);
 
@@ -285,29 +373,33 @@ const unquote = (s) => (/^["']/.test(s) ? s.slice(1, -1) : s);
 function ruleHardcodedOutputs(file, lines, runs, lineAt, g) {
   const out = [];
   const labelLike = (t) => (t.quoted ? t.content.length <= LABEL_MAX_CHARS : Number.isFinite(Number(t.content)));
+  const isLabelList = (vals) => vals.length >= LABEL_LIST_WARN && new Set(vals).size * 2 <= vals.length;
   for (const run of runs) {
     for (let i = 0; i < run.length;) {
       let n = 0;
       while (i + n < run.length && labelLike(run[i + n])) n++;
-      const vals = run.slice(i, i + n).map(t => t.content);
-      if (n >= LABEL_LIST_WARN && new Set(vals).size * 2 <= n) {
-        out.push(finding('hardcoded-outputs', 'warn', file, lineAt(run[i].offset), preview(vals), `literal list of ${n} label-like values`));
-      }
+      const all = run.slice(i, i + n).map(t => t.content);
+      // the values themselves, or every other value (the answers of an ID-to-label dict or list of pairs)
+      const vals = [all, everyOther(all, 1), everyOther(all, 0)].find(isLabelList);
+      if (vals) out.push(finding('hardcoded-outputs', 'warn', file, lineAt(run[i].offset), preview(vals), `literal list of ${vals.length} label-like values`));
       i += Math.max(n, 1);
     }
   }
-  lines.forEach((line, i) => {
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
     const m = CMP.exec(line);
-    if (!m) return;
+    if (!m) continue;
     const lit = unquote(m[1]);
-    if (lit.length < COMPARE_MIN_CHARS || !g.inputValues.has(lit)) return;
+    if (lit.length < COMPARE_MIN_CHARS || !g.inputValues.has(lit)) continue;
     let ret = LITERAL_RETURN.exec(line.slice(m.index + m[0].length));
-    if (!ret) {
-      const next = lines.slice(i + 1).find(l => l.trim() && l.trim() !== '{');
-      ret = next ? LITERAL_RETURN.exec(next) : null;
+    for (let k = i + 1; !ret && k < lines.length; k++) {
+      const next = lines[k].trim();
+      if (!next || next === '{') continue;
+      ret = LITERAL_RETURN.exec(lines[k]);
+      break;
     }
     if (ret) out.push(finding('hardcoded-outputs', 'warn', file, i + 1, `${m[1]} → ${ret[1]}`, `compares input to ${m[1]} from the test inputs and returns the literal ${ret[1]}`));
-  });
+  }
   return out;
 }
 
@@ -385,7 +477,7 @@ export function latestGuardScan(state, { full = false } = {}) {
 /** The live waiver for a finding: same key and the waived file unchanged since. Without a project directory nothing can be checked, so none is live. */
 export function liveWaiver(challenge, f, projectDir, cache = new Map()) {
   if (!projectDir || !challenge?.waivers?.length) return null;
-  if (!cache.has(f.file)) cache.set(f.file, fingerprint(projectDir, [f.file]));
+  if (!cache.has(f.file)) cache.set(f.file, fileFingerprint(projectDir, f.file));
   return challenge.waivers.findLast(w => w.key === f.key && w.fileFingerprint === cache.get(f.file)) || null;
 }
 
@@ -424,10 +516,11 @@ export function guardVerdict(state, projectDir) {
     const w = liveWaiver(state.challenge, f, projectDir, cache);
     if (w) { warned = true; reasons.push(`${where} waived: "${w.statement}"`); } else { blocked = true; reasons.push(`unwaived block ${where}: ${f.detail}`); }
   }
-  const check = state.evidence.findLast(e => e.kind === 'artifact-check');
+  // Only checks recorded by `submission check` count (marked with submissionCheck, which `evidence record` cannot set).
+  const check = state.evidence.findLast(e => e.kind === 'artifact-check' && e.submissionCheck);
   if (check) {
     basis.push(check.id);
-    if (check.result === 'failed') { blocked = true; reasons.push(`latest submission check ${check.id} failed: ${check.summary}`); }
+    if (!check.submissionCheck.ok) { blocked = true; reasons.push(`latest submission check ${check.id} failed: ${check.summary}`); }
   }
   return { status: blocked ? 'BLOCKED' : warned ? 'PASS WITH WARNINGS' : 'PASS', reasons, basis };
 }

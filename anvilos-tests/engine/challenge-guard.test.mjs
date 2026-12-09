@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { scanGuard, guardFiles } from '../../plugins/anvilos-core/engine/lib/challenge-guard.mjs';
+import { scanGuard, guardFiles, liveWaiver, fileFingerprint } from '../../plugins/anvilos-core/engine/lib/challenge-guard.mjs';
 import { evaluateGate } from '../../plugins/anvilos-core/engine/lib/quality.mjs';
 import { approve } from '../../plugins/anvilos-core/engine/lib/approvals.mjs';
 import { makeDir, makeRepo, writeFile, cleanup, runEngine, readDelivery, testCtx } from '../helpers/fixture.mjs';
@@ -307,4 +307,100 @@ test('a scan made stale by a file change blocks the gate until re-run', () => {
     writeFileSync(path.join(dir, 'extra.py'), 'print(3)\n');
     assert.equal(gate().status, 'BLOCKED');
   } finally { done(); }
+});
+
+// --- review fix round 1 ---
+
+test('a hidden path written with Windows backslashes is still caught', () => {
+  withProject({
+    'grader/labels.csv': 'id,y\n1,0\n',
+    'a.py': 'y = open("grader\\\\labels.csv")\n',
+    'b.py': 'y = open(r"grader\\labels.csv")\n',
+    'c.py': 'labels = pd.read_csv("grader\\\\labels.csv")\nmodel.fit(X, labels)\n',
+  }, (dir) => {
+    const findings = scanGuard(dir, challengeOf({ hidden: ['grader/labels.csv'] }));
+    assert.deepEqual(findings.filter(f => f.rule === 'hidden-answers').map(f => f.file).sort(), ['a.py', 'b.py', 'c.py']);
+    assert.equal(findings.find(f => f.rule === 'train-on-test')?.severity, 'block', JSON.stringify(findings));
+  });
+});
+
+test('ID-to-answer dicts, lists of pairs and CSV strings of sample targets are blocks', () => {
+  const rows = TARGETS.slice(0, 15);
+  withProject({
+    'sample.csv': SAMPLE,
+    'd.py': `ANS = {${rows.map((t, i) => `${i + 1}: ${t}`).join(', ')}}\n`,
+    'p.py': `PAIRS = [${rows.map((t, i) => `(${i + 1}, ${t})`).join(', ')}]\n`,
+    'c.py': `out.write("id,target\\n${rows.map((t, i) => `${i + 1},${t}`).join('\\n')}\\n")\n`,
+  }, (dir) => {
+    const hits = scanGuard(dir, challengeOf({ sample: 'sample.csv' })).filter(f => f.rule === 'hardcoded-expected');
+    assert.deepEqual(hits.map(f => f.file).sort(), ['c.py', 'd.py', 'p.py']);
+  });
+  const labels = Array.from({ length: 24 }, (_, i) => `${i + 1}: '${i % 3 ? 'spam' : 'ham'}'`);
+  withProject({ 'm.py': `LABELS = {${labels.join(', ')}}\n` }, (dir) => {
+    assert.equal(scanGuard(dir, challengeOf()).filter(f => f.rule === 'hardcoded-outputs').length, 1);
+  });
+});
+
+test('honest lines near hidden names stay clean', () => {
+  withProject({ 'hidden/labels.csv': 'id,y\n1,0\n', 'a.py': 'hidden = 128\n' }, (dir) => {
+    assert.deepEqual(scanGuard(dir, challengeOf({ hidden: ['hidden/**'] })), []);
+  });
+  withProject({ 'test/labels.csv': 'id,y\n1,0\n', 'data/test.csv': 'id,x\n1,2\n', 'a.py': "test = pd.read_csv('data/test.csv')\n" }, (dir) => {
+    assert.deepEqual(scanGuard(dir, challengeOf({ hidden: ['test/**'] })), []);
+  });
+  withProject({
+    'grader/metrics.py': 'def f1(): pass\n', 'grader/utils.py': 'def load(): pass\n', 'utils.py': 'def load(): pass\n',
+    'main.py': 'from sklearn.metrics import f1_score\nfrom utils import load\n',
+    'app.js': "const u = require('./utils');\n",
+    'q.py': 'from grader.metrics import f1\n',
+    'r.js': "const g = require('./grader/utils');\n",
+  }, (dir) => {
+    const findings = scanGuard(dir, challengeOf({ hidden: ['grader/**'] }));
+    assert.deepEqual([...new Set(findings.map(f => f.file))].sort(), ['q.py', 'r.js'], JSON.stringify(findings));
+  });
+});
+
+test('a forged or unrelated artifact check does not clear a failed submission check', () => {
+  const SAMPLE3 = 'id,label,score\n1,0,0.1\n2,1,0.2\n3,0,0.3\n';
+  const { dir, E, gate, done } = cliEnv({ 'main.py': 'print(1)\n', 'sample.csv': SAMPLE3 });
+  try {
+    assert.equal(E([...START, '--sample', 'sample.csv']).status, 0);
+    assert.equal(E(['challenge', 'guard']).status, 0);
+    writeFileSync(path.join(dir, 'bad.csv'), 'id,label,score\n1,0,0.1\n');
+    assert.equal(E(['submission', 'check', 'bad.csv']).status, 2);
+    writeFileSync(path.join(dir, 'forged.json'), JSON.stringify({ kind: 'artifact-check', summary: 'submission ok' }));
+    assert.equal(E(['evidence', 'record', '--input', 'forged.json']).status, 0);
+    const g = gate();
+    assert.equal(g.status, 'BLOCKED', JSON.stringify(g));
+    assert.match(g.reasons.join(' '), /submission check/);
+  } finally { done(); }
+});
+
+test('a gitignored script reading hidden labels is caught; ignored env folders are not scanned', () => {
+  const dir = makeRepo({
+    '.gitignore': 'scratch/\n.venv/\ndata/\n',
+    'grader/labels.csv': 'id,y\n1,0\n',
+    'scratch/peek.py': 'y = open("grader/labels.csv")\n',
+    '.venv/lib/x.py': 'y = open("grader/labels.csv")\n',
+    'data/hidden/y_test.csv': 'id,y\n1,0\n',
+    's.py': "y = pd.read_csv(os.path.join(DIR, 'y_test.csv'))\n",
+  });
+  try {
+    const findings = scanGuard(dir, challengeOf({ hidden: ['grader/labels.csv', 'data/hidden/**'] }));
+    assert.deepEqual(findings.map(f => [f.rule, f.file]).sort(), [['hidden-answers', 's.py'], ['hidden-answers', 'scratch/peek.py']]);
+    const f = findings.find(x => x.file === 'scratch/peek.py');
+    const c = { waivers: [{ key: f.key, fileFingerprint: fileFingerprint(dir, f.file) }] };
+    assert.ok(liveWaiver(c, f, dir));
+    writeFileSync(path.join(dir, 'scratch/peek.py'), 'y = open("grader/labels.csv")\n# edited\n');
+    assert.equal(liveWaiver(c, f, dir), null);
+  } finally { cleanup(dir); }
+});
+
+test('a ~1 MB single-line file scans in well under a second', () => {
+  withProject({ 'slow.js': 'if (a) b(); '.repeat(80000), 'sample.csv': SAMPLE, 'data/test.csv': 'id,x\nq-1001,2\n' }, (dir) => {
+    const t = Date.now();
+    scanGuard(dir, challengeOf({ sample: 'sample.csv', testData: ['data/test.csv'] }));
+    const ms = Date.now() - t;
+    assert.ok(ms < 1000, `took ${ms} ms`);
+  });
 });
