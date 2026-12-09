@@ -1,6 +1,6 @@
 // challenge: start, deadline, status
 import { EngineError } from '../lib/errors.mjs';
-import { parseDeadline, clockPhase, startChallenge, moveDeadline } from '../lib/challenge.mjs';
+import { parseDeadline, clockPhase, startChallenge, moveDeadline, fmtLeft } from '../lib/challenge.mjs';
 import { createDelivery } from './delivery.mjs';
 import { requireArg, requireFlag, optFlag, csvFlag, mutate, loadDelivery, print } from './_shared.mjs';
 
@@ -12,12 +12,6 @@ function slug(title) {
 function clockView(c, now) {
   const clock = clockPhase(c, now);
   return { ...clock, deadlinePassed: clock.phase === 'over' };
-}
-
-function fmtLeft(ms) {
-  const abs = Math.abs(ms);
-  const h = Math.floor(abs / 3600000), m = Math.floor((abs % 3600000) / 60000);
-  return `${ms < 0 ? '-' : ''}${h}h ${String(m).padStart(2, '0')}m`;
 }
 
 function start(args, ctx) {

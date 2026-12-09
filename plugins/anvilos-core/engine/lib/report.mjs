@@ -10,11 +10,16 @@ import { findCapability } from './registry.mjs';
 import { commandKey, EXEC_KINDS } from './evidence.mjs';
 import { replaceGenerated } from './markers.mjs';
 import { readDeliveryFile, writeDeliveryFile, paths } from './store.mjs';
+import { challengeSummary, fmtLeft, SECURE_ACTION } from './challenge.mjs';
 import { existsSync, readdirSync } from 'node:fs';
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
 export function status(state, _ctx) {
+  const nowIso = _ctx?.now ? _ctx.now() : new Date().toISOString();
+  const challenge = challengeSummary(state, nowIso);
+  // Derived, never persisted: a challenge in its last stretch without a submission.
+  const derived = challenge && !challenge.submitted && ['secure', 'submit-now'].includes(challenge.phase) ? [SECURE_ACTION] : [];
   const counts = Object.fromEntries(TASK_STATUSES.map(s => [s, 0]));
   for (const t of state.tasks) counts[t.status]++;
   return {
@@ -24,7 +29,8 @@ export function status(state, _ctx) {
     contract: { missing: missing(state, QUESTION_IDS), stale: contractStatus(state).filter(c => c.stale).map(c => c.q) },
     tasks: { counts, ready: readyTasks(state).map(t => t.id), inProgress: state.tasks.filter(t => t.status === 'in_progress').map(t => t.id) },
     readiness: state.acceptance.releaseReadiness, acceptance: state.acceptance,
-    risks: riskSummary(state), budget: state.budget, issues: state.issues, nextActions: state.nextActions,
+    risks: riskSummary(state), budget: state.budget, issues: state.issues, nextActions: [...derived, ...state.nextActions],
+    ...(challenge ? { challenge } : {}),
     updatedAt: state.updatedAt,
   };
 }
@@ -42,6 +48,10 @@ export function briefStatus(state, ctx) {
     `Release readiness: ${s.readiness} · risks open ${s.risks.open} (unmitigated high/critical: ${s.risks.unmitigatedHighOrCritical.join(', ') || 'none'})`,
     `Budget: dispatches ${s.budget.used.agentDispatches}/${s.budget.limits.agentDispatches}`,
   ];
+  if (s.challenge) {
+    const ch = s.challenge, last = state.challenge.submissions.at(-1);
+    lines.push(`Challenge: ${fmtLeft(Math.max(0, ch.msLeft))} left · phase ${ch.phase} · best ${ch.best ? ch.best.value : 'none'} · target ${ch.target ?? 'none'} · submission ${last ? last.id : 'none'}`);
+  }
   if (state.design) {
     const pending = state.design.changes.filter(c => c.status === 'pending').length;
     lines.push(`Design: ${state.design.source.title} · ${state.design.screens.filter(x => !x.retired).length} screens · ${pending} pending change(s)`);

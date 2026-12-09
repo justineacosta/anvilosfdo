@@ -5,6 +5,7 @@ import { TASK_KINDS } from './schema.mjs';
 import { globsOverlap, matchesAny, normalizeGlob } from './paths.mjs';
 import { verificationStatus } from './verification.mjs';
 import { autoAdvance } from './phases.mjs';
+import { clockPhase } from './challenge.mjs';
 
 const EDITABLE = ['title', 'purpose', 'description', 'inputs', 'dependsOn', 'owner', 'kind', 'ownedPaths', 'isolation', 'requirements', 'expectedOutput', 'acceptance', 'verification'];
 const NO_COMMAND_KINDS = ['analysis', 'design', 'docs', 'review'];
@@ -137,6 +138,9 @@ export function startTask(state, id, opts, ctx) {
   t.status = 'in_progress';
   if (['implementation', 'test'].includes(t.kind)) autoAdvance(state, '05-planning', '06-implementation', ctx);
   t.startedAt = ctx.now();
+  const phase = state.challenge ? clockPhase(state.challenge, ctx.now()).phase : null;
+  if (phase === 'secure' || phase === 'submit-now') process.stderr.write(`Anvilos: challenge clock is in the ${phase} phase; securing a checked submission comes before new exploration.
+`);
   return state;
 }
 

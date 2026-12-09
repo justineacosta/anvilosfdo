@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRepo, cleanup, runEngine, readDelivery } from '../helpers/fixture.mjs';
 import { requiredQualityGates, evaluateGate } from '../../plugins/anvilos-core/engine/lib/quality.mjs';
+import { writeJson } from '../helpers/fixture.mjs';
+import { status as statusView } from '../../plugins/anvilos-core/engine/lib/report.mjs';
+import { deadlineNote } from '../../plugins/anvilos-core/engine/lib/challenge.mjs';
 
 const START = ['challenge', 'start', 'Churn Prediction Cup', '--deadline', '+3h', '--kind', 'prediction', '--metric', 'f1', '--target', '0.8'];
 
@@ -88,5 +91,69 @@ test('delivery init --type challenge is refused with a pointer to challenge star
       assert.match(r.stderr, /challenge start/, args.join(' '));
     }
     assert.throws(() => readDelivery(dir, 'x'));
+  } finally { done(); }
+});
+
+function setClock(dir, id, startedAt, deadline) {
+  const s = readDelivery(dir, id);
+  s.challenge.startedAt = startedAt;
+  s.challenge.deadline = deadline;
+  writeJson(dir, `.anvilos/deliveries/${id}/delivery.json`, s);
+}
+
+test('status --brief shows time left, phase and submission state for a challenge', () => {
+  const { E, done } = env();
+  try {
+    assert.equal(E([...START, '--target', '0.85', '--id', 'c1']).status, 0);
+    const r = E(['status', '--brief']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^Challenge: .* left · phase explore · best none · target 0\.85 · submission none$/m);
+  } finally { done(); }
+});
+
+test('entering secure without a submission adds a next action', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--id', 'c1']).status, 0);
+    const s = readDelivery(dir, 'c1');
+    s.challenge.startedAt = '2026-12-09T10:00:00.000Z';
+    s.challenge.deadline = '2026-12-09T20:00:00.000Z';
+    const view = statusView(s, { now: () => '2026-12-09T18:10:00.000Z' });
+    assert.match(view.nextActions[0], /produce a checked submission from the best attempt/);
+    assert.equal(s.nextActions.length, 0, 'not persisted');
+    const early = statusView(s, { now: () => '2026-12-09T12:00:00.000Z' });
+    assert.ok(!early.nextActions.some(a => /checked submission/.test(a)));
+    s.challenge.submissions.push({ id: 'S-001' });
+    assert.ok(!statusView(s, { now: () => '2026-12-09T18:10:00.000Z' }).nextActions.some(a => /checked submission/.test(a)));
+  } finally { done(); }
+});
+
+test('task start of an analysis task in secure warns but succeeds', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--id', 'c1']).status, 0);
+    const now = Date.now();
+    setClock(dir, 'c1', new Date(now - 85 * 60000).toISOString(), new Date(now + 15 * 60000).toISOString());
+    writeJson(dir, 't.json', { title: 'Explore more features', owner: 'x', kind: 'analysis', acceptance: ['a'], verification: [] });
+    assert.equal(E(['task', 'add', '--input', 't.json']).status, 0);
+    const r = E(['task', 'start', 'T-001']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /secure phase/);
+    assert.equal(readDelivery(dir, 'c1').tasks[0].status, 'in_progress');
+  } finally { done(); }
+});
+
+test('past the deadline, the clock says "deadline passed" and challenge status still works', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--id', 'c1']).status, 0);
+    setClock(dir, 'c1', '2026-01-09T10:00:00.000Z', '2026-01-09T20:00:00.000Z');
+    const s = readDelivery(dir, 'c1');
+    assert.equal(deadlineNote(s, '2026-01-09T19:00:00.000Z'), null);
+    assert.equal(deadlineNote(s, '2026-01-09T20:30:00.000Z'), 'deadline passed 2026-01-09T20:00:00.000Z');
+    const r = E(['challenge', 'status']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /: over,/);
+    assert.match(E(['status', '--brief']).stdout, /^Challenge: .* left · phase over/m);
   } finally { done(); }
 });

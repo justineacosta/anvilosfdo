@@ -88,3 +88,27 @@ export function moveDeadline(state, value, statement, ctx) {
   state.challenge.deadline = to;
   return state;
 }
+
+/** "2h 14m" (negative values keep a leading minus). */
+export function fmtLeft(ms) {
+  const abs = Math.abs(ms);
+  const h = Math.floor(abs / 3600000), m = Math.floor((abs % 3600000) / 60000);
+  return `${ms < 0 ? '-' : ''}${h}h ${String(m).padStart(2, '0')}m`;
+}
+
+/** challengeSummary(state, nowIso) → { phase, msLeft, best, target, submitted } or null for a non-challenge delivery. best is filled in by scoring (Task 3). */
+export function challengeSummary(state, nowIso) {
+  const c = state.challenge;
+  if (!c) return null;
+  const { phase, msLeft } = clockPhase(c, nowIso);
+  return { phase, msLeft, best: null, target: c.target, submitted: c.submissions.length > 0 };
+}
+
+/** deadlineNote(state, nowIso) → "deadline passed <ISO>" once the clock is over, else null. Score and submit still work; they print this. */
+export function deadlineNote(state, nowIso) {
+  const c = state.challenge;
+  if (!c || clockPhase(c, nowIso).phase !== 'over') return null;
+  return `deadline passed ${c.deadline}`;
+}
+
+export const SECURE_ACTION = 'Challenge clock is in the secure phase: produce a checked submission from the best attempt now (`challenge submit`) before exploring further.';
