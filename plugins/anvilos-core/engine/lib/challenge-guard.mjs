@@ -16,6 +16,8 @@ export const ANSWER_NAMES = ['test_labels', 'solution', 'answers', 'expected_out
 const DATA_EXT = new Set(['csv', 'tsv', 'json', 'jsonl', 'ndjson', 'txt', 'parquet', 'feather', 'arrow', 'npy', 'npz', 'pkl', 'pickle', 'joblib',
   'h5', 'hdf5', 'xlsx', 'xls', 'zip', 'gz', 'bz2', 'xz', 'tar', '7z', 'in', 'out', 'ans', 'dat']);
 const DOC_EXT = new Set(['md', 'markdown', 'rst', 'adoc']);
+/** Hidden data files whose values are compared with source literals (text tables and answer lists, up to 8 MB). */
+const HIDDEN_COMPARE_EXT = new Set(['csv', 'tsv', 'txt', 'out', 'ans', 'dat']);
 const MODULE_EXT = new Set(['py', 'js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx']);
 const VENDOR_DIRS = new Set(['node_modules', '.git', '.anvilos', '.venv', 'venv', '__pycache__', 'site-packages', '.tox', '.mypy_cache', '.pytest_cache', '.ipynb_checkpoints']);
 /** Build output is skipped only when git ignores it; a tracked build/ folder is still scanned. */
@@ -126,9 +128,15 @@ const normValue = (v) => { const t = v.trim(); return t !== '' && Number.isFinit
 const splitValues = (s) => s.split(/[\s,;]+/).filter(Boolean).map(normValue);
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Values of a data file: the last column of a 2+ column CSV (header skipped), else every cell or token. */
+/** Values of a data file: the last column of a 2+ column CSV or TSV (header skipped), else every cell or token. */
 function dataValues(file, text) {
-  if (extOf(file) !== 'csv') return splitValues(text);
+  const ext = extOf(file);
+  if (ext === 'tsv') {
+    const rows = text.split(/\r?\n/).filter(l => l.trim()).map(l => l.split('\t'));
+    if (rows.length && rows[0].length >= 2) return rows.slice(1).flatMap(r => splitValues(r.at(-1) ?? ''));
+    return splitValues(text);
+  }
+  if (ext !== 'csv') return splitValues(text);
   const rows = parseCsv(text);
   if (rows.length && rows[0].length >= 2) return rows.slice(1).flatMap(r => splitValues(r.at(-1) ?? ''));
   return rows.flat().flatMap(splitValues);
@@ -257,10 +265,13 @@ function finding(rule, severity, file, line, match, detail) {
 
 // ---------- context from the challenge's files ----------
 
-function sequenceOf(label, values) {
+/** Index of every 10-value window; with skipConstant, windows of a single repeated value are left out (honest code has those). */
+function sequenceOf(label, values, { skipConstant = false } = {}) {
   const index = new Map();
   for (let j = 0; j + CONSECUTIVE_BLOCK <= values.length; j++) {
-    const k = values.slice(j, j + CONSECUTIVE_BLOCK).join('\u0001');
+    const win = values.slice(j, j + CONSECUTIVE_BLOCK);
+    if (skipConstant && win.every(v => v === win[0])) continue;
+    const k = win.join('\u0001');
     if (!index.has(k)) index.set(k, j);
   }
   return { label, values, index };
@@ -291,6 +302,15 @@ function guardContext(projectDir, c, all) {
     if (text === null) continue;
     ctx.sequences.push(sequenceOf(`expected output ${f}`, dataValues(f, text)));
     if (text.split(/\r?\n/).filter(l => l.trim()).length >= 2) ctx.wholes.push({ file: f, text: wholeText(text) });
+  }
+  // Hidden label files: answers pasted into source block even when the sample's target column is a placeholder.
+  for (const f of all.filter(f => matchesAny(f, c.hidden || []) && HIDDEN_COMPARE_EXT.has(extOf(f)))) {
+    let size;
+    try { size = statSync(path.join(projectDir, f)).size; } catch { continue; }
+    if (size > MAX_DATA_BYTES) continue;
+    const text = readText(projectDir, f);
+    if (text === null) continue;
+    ctx.sequences.push(sequenceOf(`hidden file ${f}`, dataValues(f, text), { skipConstant: true }));
   }
   for (const f of all.filter(f => matchesAny(f, c.testData || []))) {
     const text = readText(projectDir, f);

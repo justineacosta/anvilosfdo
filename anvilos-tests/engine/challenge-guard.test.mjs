@@ -396,6 +396,36 @@ test('a gitignored script reading hidden labels is caught; ignored env folders a
   } finally { cleanup(dir); }
 });
 
+// --- final review fixes ---
+
+const ANIMALS = ['dog', 'bird', 'cat', 'fish', 'cow'];
+const HIDDEN_LABELS = Array.from({ length: 30 }, (_, i) => ANIMALS[(i * 7 + i * i) % 5]);
+
+test('hidden test labels pasted into source are a block, even with a placeholder sample', () => {
+  withProject({
+    'data/sample.csv': 'id,label\n' + HIDDEN_LABELS.map((_, i) => `${i + 1},dog`).join('\n') + '\n',
+    'grader/labels.csv': 'id,label\n' + HIDDEN_LABELS.map((l, i) => `${i + 1},${l}`).join('\n') + '\n',
+    'grader/y.tsv': 'id\ty\n' + TARGETS.map((t, i) => `${i + 1}\t${t}`).join('\n') + '\n',
+    'predict.py': `LABELS = [${HIDDEN_LABELS.map(l => `'${l}'`).join(', ')}]\n`,
+    'tsv.py': `Y = [${TARGETS.slice(3, 15).join(', ')}]\n`,
+  }, (dir) => {
+    const findings = scanGuard(dir, challengeOf({ sample: 'data/sample.csv', hidden: ['grader/**'] }));
+    const blocks = findings.filter(f => f.rule === 'hardcoded-expected' && f.severity === 'block');
+    assert.deepEqual(blocks.map(f => f.file).sort(), ['predict.py', 'tsv.py'], JSON.stringify(findings));
+    assert.match(blocks.find(f => f.file === 'predict.py').detail, /hidden file grader\/labels\.csv/);
+  });
+});
+
+test('a constant run inside hidden labels does not make an honest constant list a block', () => {
+  const labels = [...Array(12).fill(0), ...TARGETS.slice(0, 20)];
+  withProject({
+    'grader/labels.csv': 'id,y\n' + labels.map((l, i) => `${i + 1},${l}`).join('\n') + '\n',
+    'main.py': `zeros = [${Array(12).fill(0).join(', ')}]\n`,
+  }, (dir) => {
+    assert.deepEqual(scanGuard(dir, challengeOf({ hidden: ['grader/labels.csv'] })), []);
+  });
+});
+
 test('a ~1 MB single-line file scans in well under a second', () => {
   withProject({ 'slow.js': 'if (a) b(); '.repeat(80000), 'sample.csv': SAMPLE, 'data/test.csv': 'id,x\nq-1001,2\n' }, (dir) => {
     const t = Date.now();
