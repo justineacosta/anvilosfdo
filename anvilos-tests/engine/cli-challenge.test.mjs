@@ -566,6 +566,63 @@ test('metrics: prediction needs --metric, algorithmic defaults to passed, system
   } finally { done(); }
 });
 
+test('a submission tied with the best is labelled the best', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    writeOut(dir, 'id,p\n1,0.3\n2,0.9\n');
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1: 4/5')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /\(score 4\/5, best\)/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions[0].best, true);
+    assert.equal(E(['challenge', 'report']).status, 0);
+    assert.match(readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8'), /Current submission: S-001, the best attempt\./);
+  } finally { done(); }
+});
+
+test('a refused submit is logged as challenge.submit-refused with the reason', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    const h = readDelivery(dir, 'cup').history;
+    assert.ok(!h.some(x => x.event === 'challenge.submit'), JSON.stringify(h.slice(-3)));
+    const refused = h.findLast(x => x.event === 'challenge.submit-refused');
+    assert.ok(refused, JSON.stringify(h.slice(-3)));
+    assert.match(refused.note, /no score run matches the current files/);
+  } finally { done(); }
+});
+
+test('challenge start refuses a deadline that is not in the future', () => {
+  const { dir, E, done } = env();
+  try {
+    const r = E(['challenge', 'start', 'Late', '--deadline', '2020-01-01T00:00:00Z', '--kind', 'algorithmic', '--id', 'late']);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /deadline 2020-01-01T00:00:00\.000Z is not in the future/);
+    assert.equal(E(['challenge', 'start', 'Now', '--deadline', '+0m', '--kind', 'algorithmic', '--id', 'now']).status, 1);
+    assert.throws(() => readDelivery(dir, 'late'));
+    assert.equal(E(['challenge', 'start', 'Ok', '--deadline', '+1h', '--kind', 'algorithmic', '--id', 'ok']).status, 0);
+  } finally { done(); }
+});
+
+test('submit refuses when no scope gate is found', () => {
+  const { dir, E, done } = predEnv({ approve: false });
+  try {
+    const s = readDelivery(dir, 'cup');
+    s.gates = [];
+    writeJson(dir, '.anvilos/deliveries/cup/delivery.json', s);
+    writeOut(dir, GOOD);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stderr, /no scope gate/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.length, 0);
+  } finally { done(); }
+});
+
 test('a score run goes stale when code outside the task\'s owned paths changes', () => {
   const { dir, E, done } = predEnv();
   try {

@@ -6,7 +6,7 @@ import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
 import { findRecord } from '../lib/ids.mjs';
 import * as store from '../lib/store.mjs';
 import { approvalStatus } from '../lib/approvals.mjs';
-import { bestScore, outputHash } from '../lib/score.mjs';
+import { bestScore, rankValue, outputHash } from '../lib/score.mjs';
 import { checkSubmission } from '../lib/submission.mjs';
 import { renderChallengeReport, scoreText, commandText } from '../lib/challenge-report.mjs';
 import { recordSubmissionCheck, checkSummary } from './submission.mjs';
@@ -29,6 +29,7 @@ function clockView(c, now) {
 function start(args, ctx) {
   const title = requireArg(args, 0, 'title');
   const deadline = parseDeadline(requireFlag(ctx, 'deadline', 'ISO time, +<n>h or +<n>m'), ctx.now());
+  if (Date.parse(deadline) <= Date.parse(ctx.now())) throw new EngineError('USAGE', `deadline ${deadline} is not in the future; give a later ISO time, +<n>h or +<n>m (\`challenge deadline\` changes it later)`, 1);
   const kind = requireFlag(ctx, 'kind', 'prediction|algorithmic|system');
   const id = optFlag(ctx, 'id', slug(title));
   const opts = {
@@ -163,25 +164,31 @@ function submit(args, ctx) {
     requireChallenge(s);
     const c = s.challenge;
     const scope = approvalStatus(s, { projectDir: ctx.projectDir }).find(g => g.gate === 'scope');
-    if (scope && scope.status !== 'approved') throw refuse('RULE_APPROVAL', `scope is not approved (${scope.status}); get the user's approval (\`approve scope --statement "…"\`) before submitting`);
+    // Fail closed: a missing or not-required scope gate means the user's approval can't be checked.
+    if (!scope || scope.status === 'not-required') throw refuse('RULE_APPROVAL', 'no scope gate is recorded for this challenge, so the user\'s scope approval cannot be checked; submit refused');
+    if (scope.status !== 'approved') throw refuse('RULE_APPROVAL', `scope is not approved (${scope.status}); get the user's approval (\`approve scope --statement "…"\`) before submitting`);
     const taskId = optFlag(ctx, 'task');
     if (taskId) findRecord(s.tasks, taskId, 'task');
     const abs = path.resolve(ctx.projectDir, file);
     if (!existsSync(abs)) throw refuse('RULE_CHALLENGE', `output file not found: ${file}`);
     if (c.output && normalizeGlob(c.output) !== file) throw refuse('RULE_CHALLENGE', `submit the configured output file ${c.output}`);
+    // A refusal still saves the guard scan and submission check it recorded; the history says why it was refused.
+    const refused = (ref, refusal) => ({ event: 'challenge.submit-refused', ref, note: refusal, result: { refusal } });
     const scan = scanAndRecord(s, ctx, null);
-    if (scan.unwaived) return { event: 'challenge.submit', ref: scan.evidence, result: { refusal: `${scan.summary}; fix each block or waive it on the user's words (\`challenge waive <G-id> --statement "…"\`)` } };
+    if (scan.unwaived) return refused(scan.evidence, `${scan.summary}; fix each block or waive it on the user's words (\`challenge waive <G-id> --statement "…"\`)`);
     if (c.kind === 'prediction') {
       const { result, ev } = submissionCheckFor(s, ctx, file, null);
-      if (!result.ok) return { event: 'challenge.submit', ref: ev.id, result: { refusal: `${ev.summary}` } };
+      if (!result.ok) return refused(ev.id, ev.summary);
     }
     const attached = attachable(s, ctx);
     if (!attached) {
       const why = c.kind === 'system' ? 'no manual score matches the current files; record one with `score record` after the last change' : 'no score run matches the current files; run `score run` again';
-      return { event: 'challenge.submit', ref: scan.evidence, result: { refusal: why } };
+      return refused(scan.evidence, why);
     }
     const best = bestScore(s);
-    const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, sha256: outputHash(ctx.projectDir, file), evidence: attached.id, best: best?.id === attached.id, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
+    // A tie with the best is the best: compare rank values, not evidence ids.
+    const isBest = !!best && rankValue(attached) === rankValue(best);
+    const rec = { id: `S-${String(c.submissions.length + 1).padStart(3, '0')}`, file, sha256: outputHash(ctx.projectDir, file), evidence: attached.id, best: isBest, at: ctx.now(), ...(taskId ? { task: taskId } : {}) };
     c.submissions.push(rec);
     addArtifact(s, { name: `Submission ${rec.id}`, type: 'other', path: file }, ctx);
     return { event: 'challenge.submit', ref: rec.id, result: { ...rec, score: scoreText(attached), bestEvidence: best?.id ?? null, bestScore: best ? scoreText(best) : null, note: deadlineNote(s, ctx.now()), unfingerprinted: !c.output, notScanned: scan.skipped, command: commandText(attached), outputNotWritten: attached.outputWritten === false ? c.output : null } };
