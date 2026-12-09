@@ -6,7 +6,7 @@ import { normalizeGlob, fingerprint } from '../lib/paths.mjs';
 import { findRecord } from '../lib/ids.mjs';
 import * as store from '../lib/store.mjs';
 import { approvalStatus } from '../lib/approvals.mjs';
-import { bestScore } from '../lib/score.mjs';
+import { bestScore, outputHash } from '../lib/score.mjs';
 import { checkSubmission } from '../lib/submission.mjs';
 import { renderChallengeReport, scoreText } from '../lib/challenge-report.mjs';
 import { recordSubmissionCheck, checkSummary } from './submission.mjs';
@@ -140,7 +140,9 @@ function currentScores(s, ctx, pick) {
 function attachable(s, ctx) {
   const system = s.challenge.kind === 'system';
   const pick = (e) => system ? e.kind === 'manual' && e.score?.manual : e.kind === 'score' && e.score?.parsed;
-  return currentScores(s, ctx, pick)[0] || null;
+  // With an output configured, the attempt must also have been scored on the very bytes being submitted (gitignored files included).
+  const current = outputHash(ctx.projectDir, s.challenge.output);
+  return currentScores(s, ctx, e => pick(e) && (!s.challenge.output || (e.outputHash != null && e.outputHash === current)))[0] || null;
 }
 
 function submissionCheckFor(s, ctx, file, sampleOverride) {
@@ -188,7 +190,7 @@ function submit(args, ctx) {
   if (out.refusal) throw refuse('RULE_CHALLENGE', out.refusal);
   print(ctx, out, (r) => [
     `Submitted ${r.id} (score ${r.score}, ${r.best ? 'best' : `best ${r.bestScore} from ${r.bestEvidence}`}). Nothing was uploaded.`,
-    ...(r.unfingerprinted ? ['No --output is configured, so the content of the submission file isn\'t fingerprinted.'] : []),
+    ...(r.unfingerprinted ? ['No output file is configured, so the submitted file\'s content isn\'t tied to the score.'] : []),
     ...(r.note ? [r.note] : []),
   ].join('\n'));
   return 0;

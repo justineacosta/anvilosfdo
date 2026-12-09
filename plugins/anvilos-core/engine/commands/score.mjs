@@ -4,7 +4,7 @@ import * as store from '../lib/store.mjs';
 import { findRecord } from '../lib/ids.mjs';
 import { fingerprint } from '../lib/paths.mjs';
 import { prepareRun, recordRun, recordEvidence } from '../lib/evidence.mjs';
-import { parseScore, rankValue, bestScore } from '../lib/score.mjs';
+import { parseScore, rankValue, bestScore, outputHash } from '../lib/score.mjs';
 import { deadlineNote } from '../lib/challenge.mjs';
 import { requireFlag, optFlag, mutate, loadDelivery, print, resolveDeliveryId } from './_shared.mjs';
 
@@ -31,7 +31,7 @@ function run(ctx) {
   const pattern = optFlag(ctx, 'pattern');
   if (pattern) { try { new RegExp(pattern); } catch { throw new EngineError('USAGE', '--pattern is not a valid regular expression', 1); } }
   const timeout = Number(optFlag(ctx, 'timeout', '600000'));
-  const globs = [...new Set([...(task?.ownedPaths?.length ? task.ownedPaths : ['**']), ...(before.challenge.output ? [before.challenge.output] : [])])];
+  const globs = [...new Set(['**', ...(before.challenge.output ? [before.challenge.output] : [])])];
   const prepared = prepareRun(ctx.projectDir, task, argv, Number.isFinite(timeout) && timeout > 0 ? timeout : 600000, 'score', globs);
   // The score describes what the command produced, so fingerprint after it ran.
   prepared.fingerprintValue = fingerprint(ctx.projectDir, globs);
@@ -40,10 +40,12 @@ function run(ctx) {
   const body = prepared.run.output.startsWith(header) ? prepared.run.output.slice(header.length) : prepared.run.output;
   const parsed = parseScore(body, { metric, pattern });
   const score = parsed ? { metric, value: parsed.value, of: parsed.of, parsed: true } : { metric, parsed: false };
+  const producedHash = outputHash(ctx.projectDir, before.challenge.output);
   let entry, state;
   state = mutate(ctx, (s) => {
     entry = recordRun(s, { argv, kind: 'score', task: taskId, ...prepared, score, resultOverride: parsed ? 'executed-passed' : 'executed-failed' }, ctx,
       (rel, text) => store.writeDeliveryFile(ctx.projectDir, id, rel, text));
+    entry.outputHash = producedHash;
     return { event: 'evidence.recorded', ref: entry.id };
   }, id);
   const note = deadlineNote(state, ctx.now());
@@ -62,6 +64,7 @@ function record(ctx) {
     const globs = [...new Set(['**', ...(s.challenge.output ? [s.challenge.output] : [])])];
     entry = recordEvidence(s, { kind: 'manual', summary: note, fingerprint: fingerprint(ctx.projectDir, globs), fingerprintGlobs: globs }, ctx);
     entry.score = { metric: s.challenge.metric, value, of, manual: true };
+    entry.outputHash = outputHash(ctx.projectDir, s.challenge.output);
     return { event: 'evidence.recorded', ref: entry.id };
   });
   const msg = deadlineNote(state, ctx.now());

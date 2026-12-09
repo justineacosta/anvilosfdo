@@ -396,7 +396,7 @@ test('system submit needs a manual score after the last change', () => {
     const ok = E(['challenge', 'submit', 'app.js']);
     assert.equal(ok.status, 0, ok.stderr);
     assert.match(ok.stdout, /Submitted S-001/);
-    assert.match(ok.stdout, /isn't fingerprinted/);
+    assert.match(ok.stdout, /isn't tied to the score/);
   } finally { done(); }
 });
 
@@ -439,5 +439,41 @@ test('report lists the score timeline and the submitted attempt', () => {
     assert.match(md, /Guard/);
     assert.equal(E(['challenge', 'report']).status, 0);
     assert.equal(readFileSync(path.join(dir, '.anvilos', 'deliveries', 'cup', 'reports', 'challenge.md'), 'utf8').length > 0, true);
+  } finally { done(); }
+});
+
+test('submit refuses when a gitignored output changed after the score run', () => {
+  const dir = makeRepo({ 'package.json': '{"name":"app"}', '.gitignore': 'out/\n', 'sample.csv': SAMPLE });
+  const E = (args) => runEngine(args, { cwd: dir });
+  try {
+    assert.equal(E(PRED).status, 0);
+    approveScope(dir);
+    writeFileSync(path.join(dir, 'make.js'), "const fs = require('fs'); fs.mkdirSync('out', { recursive: true }); fs.writeFileSync('out/pred.csv', 'id,p\\n1,0.2\\n2,0.9\\n'); console.log('f1=0.8');");
+    assert.equal(E(['score', 'run', '--', 'node', 'make.js']).status, 0);
+    assert.equal(E(['challenge', 'submit', 'out/pred.csv']).status, 0);
+    writeOut(dir, 'id,p\n1,0.7\n2,0.1\n');
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /no score run matches the current files; run `score run` again/);
+    assert.equal(readDelivery(dir, 'cup').challenge.submissions.length, 1);
+  } finally { cleanup(dir); }
+});
+
+test('a score run goes stale when code outside the task\'s owned paths changes', () => {
+  const { dir, E, done } = predEnv();
+  try {
+    writeOut(dir, GOOD);
+    writeJson(dir, 't.json', { title: 'Model A', owner: 'x', kind: 'analysis', ownedPaths: ['src/a/**'], acceptance: ['a'], verification: [] });
+    assert.equal(E(['task', 'add', '--input', 't.json']).status, 0);
+    writeFileSync(path.join(dir, 'x.js'), '');
+    mkdirSync(path.join(dir, 'src', 'b'), { recursive: true });
+    writeFileSync(path.join(dir, 'src', 'b', 'x.js'), 'one\n');
+    assert.equal(E(['score', 'run', '--task', 'T-001', '--', ...SCORE_CMD('f1=0.8')]).status, 0);
+    const ev = readDelivery(dir, 'cup').evidence[0];
+    assert.ok(ev.fingerprintGlobs.includes('**'));
+    writeFileSync(path.join(dir, 'src', 'b', 'x.js'), 'two\n');
+    const r = E(['challenge', 'submit', 'out/pred.csv']);
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /no score run matches the current files/);
   } finally { done(); }
 });

@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 // Challenge scores: parse a metric from command output, rank attempts, find the best. Pure functions.
 
 const NUM = '(-?\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)';
@@ -49,4 +52,10 @@ export function bestScore(state) {
     if (better) best = e;
   }
   return best;
+}
+
+/** sha256 hex of the configured output file's bytes, read directly (gitignored files count); null when unset or missing. */
+export function outputHash(projectDir, output) {
+  if (!output) return null;
+  try { return createHash('sha256').update(readFileSync(path.resolve(projectDir, output))).digest('hex'); } catch { return null; }
 }
