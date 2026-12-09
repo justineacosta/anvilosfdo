@@ -5,7 +5,7 @@
     "commands": 8,
     "workflows": 5,
     "engine": {
-      "modules": 31,
+      "modules": 32,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",

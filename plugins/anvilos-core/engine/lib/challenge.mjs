@@ -1,6 +1,7 @@
 // Challenge mode: settings, deadline parsing and the clock (design: docs/superpowers/specs/2026-12-09-challenge-mode-design.md).
 import { EngineError, refuse } from './errors.mjs';
 import { addRequirement } from './requirements.mjs';
+import { bestScore } from './score.mjs';
 
 export const KINDS = ['prediction', 'algorithmic', 'system'];
 export const DIRECTIONS = ['max', 'min'];
@@ -96,12 +97,17 @@ export function fmtLeft(ms) {
   return `${ms < 0 ? '-' : ''}${h}h ${String(m).padStart(2, '0')}m`;
 }
 
-/** challengeSummary(state, nowIso) → { phase, msLeft, best, target, submitted } or null for a non-challenge delivery. best is filled in by scoring (Task 3). */
+function bestOf(state) {
+  const e = bestScore(state);
+  return e ? { id: e.id, value: e.score.value, of: e.score.of ?? null } : null;
+}
+
+/** challengeSummary(state, nowIso) → { phase, msLeft, best, target, submitted } or null for a non-challenge delivery. */
 export function challengeSummary(state, nowIso) {
   const c = state.challenge;
   if (!c) return null;
   const { phase, msLeft } = clockPhase(c, nowIso);
-  return { phase, msLeft, best: null, target: c.target, submitted: c.submissions.length > 0 };
+  return { phase, msLeft, best: bestOf(state), target: c.target, submitted: c.submissions.length > 0 };
 }
 
 /** deadlineNote(state, nowIso) → "deadline passed <ISO>" once the clock is over, else null. Score and submit still work; they print this. */

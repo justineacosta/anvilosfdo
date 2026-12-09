@@ -13,7 +13,7 @@ export function commandKey(cmd) {
 
 export const LOG_CAP = 65536;
 const TRUNCATED = '\n[anvilos: log truncated at 64 KB]\n';
-export const EXEC_KINDS = ['test', 'build', 'lint', 'typecheck', 'command', 'scan'];
+export const EXEC_KINDS = ['test', 'build', 'lint', 'typecheck', 'command', 'scan', 'score'];
 export const REVIEW_RESULTS = ['reviewed', 'approved', 'changes-requested', 'rejected'];
 export const RECORD_KINDS = ['review', 'manual', 'written', 'not-applicable', 'artifact-check'];
 export const ARTIFACT_TYPES = ['design-mockup', 'design-spec', 'requirements-spec', 'architecture', 'adr', 'api-spec', 'test-report', 'security-report', 'release-report', 'retrospective', 'board', 'discovery-report', 'other'];
@@ -49,7 +49,7 @@ function checkRelated(state, ids) {
  * Record an executed command (from executeCommand) as evidence. `fingerprintValue` is computed by the caller
  * before execution (files as tested). Writes the redacted, capped log via writeLog(relPath, text).
  */
-export function recordRun(state, { argv, kind = 'command', task = null, requirements = [], gate = null, run, fingerprintValue = null, fingerprintGlobs = null, head = null }, ctx, writeLog) {
+export function recordRun(state, { argv, kind = 'command', task = null, requirements = [], gate = null, run, fingerprintValue = null, fingerprintGlobs = null, head = null, score = null, resultOverride = null }, ctx, writeLog) {
   if (!EXEC_KINDS.includes(kind)) throw new EngineError('USAGE', `--kind must be one of ${EXEC_KINDS.join(', ')}`, 1);
   const notReq = requirements.filter(r => !/^REQ-\d+$/.test(r));
   if (notReq.length) throw new EngineError('USAGE', `--req accepts requirement ids only (got ${notReq.join(', ')}); link tasks with --task so the evidence is fingerprinted`, 1);
@@ -60,19 +60,20 @@ export function recordRun(state, { argv, kind = 'command', task = null, requirem
   writeLog(log, capLog(redact(run.output)));
   const entry = {
     id, kind, command: argv.map(a => redact(a)), verificationKey: commandKey(argv.map(a => redact(a))), exitCode: run.exitCode, durationMs: run.durationMs,
-    timedOut: run.timedOut, result: run.exitCode === 0 ? 'executed-passed' : 'executed-failed', log,
+    timedOut: run.timedOut, result: resultOverride || (run.exitCode === 0 ? 'executed-passed' : 'executed-failed'), log,
     producedBy: ctx.actor, gitHead: head, fingerprint: fingerprintValue, ...(fingerprintGlobs ? { fingerprintGlobs } : {}), relatesTo, at: ctx.now(),
   };
   if (gate) entry.gate = gate;
+  if (score) entry.score = score;
   state.evidence.push(entry);
   if (task) findRecord(state.tasks, task, 'task').evidence.push(id);
   return entry;
 }
 
 /** Convenience used by the CLI: fingerprint, execute (outside any lock), then return data for recordRun. */
-export function prepareRun(projectDir, task, argv, timeoutMs, kind = 'command') {
+export function prepareRun(projectDir, task, argv, timeoutMs, kind = 'command', globsOverride = null) {
   // Task evidence covers the task's owned files; build/typecheck evidence covers the whole project.
-  const globs = task ? (task.ownedPaths.length ? task.ownedPaths : ['**']) : (['build', 'typecheck'].includes(kind) ? ['**'] : null);
+  const globs = globsOverride || (task ? (task.ownedPaths.length ? task.ownedPaths : ['**']) : (['build', 'typecheck'].includes(kind) ? ['**'] : null));
   const fingerprintValue = globs ? fingerprint(projectDir, globs) : null;
   const head = gitHead(projectDir);
   const run = executeCommand(projectDir, argv, timeoutMs);

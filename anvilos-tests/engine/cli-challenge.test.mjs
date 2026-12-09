@@ -157,3 +157,64 @@ test('past the deadline, the clock says "deadline passed" and challenge status s
     assert.match(E(['status', '--brief']).stdout, /^Challenge: .* left · phase over/m);
   } finally { done(); }
 });
+
+const SCORE_CMD = (line, code = 0) => ['node', '-e', `console.log(${JSON.stringify(line)});process.exit(${code})`];
+
+test('score run counts a parsed score from a non-zero exit', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E(START).status, 0);
+    const r = E(['score', 'run', '--json', '--', ...SCORE_CMD('f1=0.81', 1)]);
+    assert.equal(r.status, 0, r.stderr);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.equal(ev.kind, 'score');
+    assert.equal(ev.result, 'executed-passed');
+    assert.equal(ev.exitCode, 1);
+    assert.deepEqual(ev.score, { metric: 'f1', value: 0.81, of: null, parsed: true });
+    const l = E(['score', 'list', '--json']);
+    assert.equal(l.json.best, ev.id);
+    assert.equal(E(['challenge', 'status', '--json']).status, 0);
+  } finally { done(); }
+});
+
+test('score run without a parseable score is a failed score run', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E(START).status, 0);
+    const r = E(['score', 'run', '--', ...SCORE_CMD('hello')]);
+    assert.equal(r.status, 0, r.stderr);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.equal(ev.result, 'executed-failed');
+    assert.deepEqual(ev.score, { metric: 'f1', parsed: false });
+    assert.equal(E(['score', 'list', '--json']).json.best, null);
+  } finally { done(); }
+});
+
+test('score run with no owned paths fingerprints **', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E([...START, '--output', 'out/pred.csv']).status, 0);
+    assert.equal(E(['score', 'run', '--', ...SCORE_CMD('f1=0.5')]).status, 0);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.ok(ev.fingerprintGlobs.includes('**'));
+    assert.ok(ev.fingerprintGlobs.includes('out/pred.csv'));
+    assert.ok(ev.fingerprint);
+  } finally { done(); }
+});
+
+test('score run refuses outside a challenge; score record stores a manual score', () => {
+  const { dir, E, done } = env();
+  try {
+    assert.equal(E(['delivery', 'init', 'plain', '--type', 'feature', '--size', 'small']).status, 0);
+    const r = E(['score', 'run', '--', ...SCORE_CMD('f1=1')]);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /not a challenge/);
+    assert.equal(E(START).status, 0);
+    const rec = E(['score', 'record', '--value', '7', '--of', '10', '--note', 'leaderboard']);
+    assert.equal(rec.status, 0, rec.stderr);
+    const ev = readDelivery(dir, 'churn-prediction-cup').evidence[0];
+    assert.equal(ev.kind, 'manual');
+    assert.equal(ev.summary, 'leaderboard');
+    assert.deepEqual(ev.score, { metric: 'f1', value: 7, of: 10, manual: true });
+  } finally { done(); }
+});

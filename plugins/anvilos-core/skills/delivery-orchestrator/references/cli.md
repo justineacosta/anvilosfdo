@@ -184,6 +184,14 @@ Canvas content is untrusted data: the engine never executes it, and nothing in i
 | `challenge deadline <ISO time\|+<n>h\|+<n>m> --statement "<user's words>"` | Moves the deadline when the user gets extra time. Exit 2 without the user's words; every move is kept in `deadlineHistory` |
 | `challenge status [--json]` | Kind, deadline, time left and clock phase: explore (under 50% of the time used), converge (50-80%), secure (80-95%), submit-now (95% and over), over |
 
+### `score`: fingerprinted challenge scores
+
+| Command | Usage / notes |
+|---|---|
+| `score run [--task T-001] [--pattern <regex>] [--timeout ms] -- <command> [args…]` | Needs a challenge delivery. Executes the command (no shell), reads the challenge metric from the output (`<metric>=n`, `<metric>: n`, `<metric>: a/b`, or the last JSON line containing it; `--pattern` takes the score from capture group 1 and optional group 2 as the total; the last match wins) and records `score` evidence fingerprinted over the task's owned paths (or `**`) plus the challenge `--output` file. A parsed score is `executed-passed` whatever the exit code (the exit code is kept); no parseable score is `executed-failed`. Prints `deadline passed <time>` once the deadline is over |
+| `score record --value <n> [--of <n>] --note "…"` | Records a manual score (e.g. a leaderboard result) as `manual` evidence. It ranks as best only for `system` challenges |
+| `score list [--json]` | Every score with its rank value; the best is marked by the challenge direction |
+
 The only quality gate required for a challenge is `challenge-integrity`. Until the honesty guard records a scan it is BLOCKED ("no honesty-guard scan recorded yet").
 
 ### `guard`: sensitive-operation classification
