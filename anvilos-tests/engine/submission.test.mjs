@@ -98,3 +98,11 @@ test('submission check without a challenge runs but records nothing', () => {
     assert.match(r.stdout + r.stderr, /no active challenge/i);
   } finally { cleanup(dir); }
 });
+
+test('checkSubmission reports rows with too many or too few cells', () => {
+  const r = checkSubmission('id,label,score\n1,0,0.5,extra\n2,1\n3,0,0.3\n', SAMPLE, {});
+  assert.equal(r.ok, false);
+  const text = r.problems.join('\n');
+  assert.match(text, /row 2: expected 3 cells, found 4/i);
+  assert.match(text, /row 3: expected 3 cells, found 2/i);
+});

@@ -65,6 +65,10 @@ export function checkSubmission(input, sampleInput, { idColumn } = {}) {
   }
 
   subRows.forEach((r, i) => {
+    if (r.length !== subHead.length) problems.push(`row ${i + 2}: expected ${subHead.length} cells, found ${r.length}`);
+  });
+
+  subRows.forEach((r, i) => {
     const empties = subHead.filter((_, c) => (r[c] ?? '').trim() === '');
     if (empties.length) problems.push(`empty cell(s) in row ${i + 2}: ${empties.join(', ')}`);
   });
