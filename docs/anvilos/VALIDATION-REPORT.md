@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1, 0.4.2 and 0.5.0)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1, 0.4.2, 0.5.0 and 0.6.0)
 
 ## Inventory
 
@@ -133,6 +133,17 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 - **Suite:** 489 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 7; skills: 99; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins.
 - **Not run:** live model-behaviour script 17 (`evals/orchestration/live/scenario-17.md`).
 
+## 0.6.0 additions (efficiency)
+
+Checked on 2026-12-13, Windows 11 Pro, Node.js v26.7.0, Python 3.14.5, Claude Code 2.1.346, branch `release/0.6.0` (stacked PRs #16–#22 plus this release PR).
+- **Hooks:** exec form (`command` + `args`) for all three hooks, one `Bash|PowerShell` matcher, and a leaner SessionStart (one git call, no lockfile reads, engine loaded only with an active delivery). Measured, median of 5: SessionStart ~220 → ~165 ms; the guard skips the shell start-up in front of node. A latency test bounds the guard against bare node start-up (fastest of 7).
+- **Model and effort:** all 57 agents declare `model` and `effort`, and the validator and a policy test enforce it. Five agents run on Haiku. The quality effect of the Haiku moves is **not** measured by a live eval.
+- **Context footprint:** the always-loaded skill descriptions fell from 32,390 to about 19,200 characters. The validator warns above 300 characters and fails above 500. Skills: 99 → 85 through the `engineering-methods` fallback and seven merges, then 86 with `managed-agents-export`. Registry fallback tests cover bare and old `anvilos-core:<method>` names.
+- **Workflows:** all 13 modules regenerated (`scripts/build-workflows.mjs`). `anvilos-tests/workflows.test.mjs` runs each with mock globals: real `agentType`, target and brief in every prompt, schema results, thunks to `parallel()`, synthesis and map hand-offs, `agents`/`include` filters. **No live Workflow-tool run.**
+- **Metering:** `budget meter` was tested on fixture transcripts (dedupe, windows, subagent attribution, 5m/1h cache writes, fast and long-context prices, unpriced models, no content leak, `--record` with limits) and run on this repository's real transcripts; a cost was checked by hand.
+- **Managed Agents export:** tested for the toolset mapping, aliases, files and skills written, overwrite refusal, all 57 agents and error exits. **`ant apply --dry-run` was not run** (no `ant` CLI here).
+- **Suite:** 519 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 7; skills: 86; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins on 2.1.346.
+
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.
@@ -145,6 +156,6 @@ The 10 Minor findings deferred at 0.2.0 were fixed in **0.2.1**, each with a reg
 These checks establish:
 - package structure;
 - the behaviour of the engine's rules (state, contract, gates, evidence, quality, recovery, budgets, guard) under automated tests and the 15 orchestration scenarios;
-- native plugin validity in Claude Code 2.1.332.
+- native plugin validity in Claude Code 2.1.332 (2.1.346 for 0.6.0).
 
 They do **not** certify model behaviour, provider integrations, production safety or regulatory compliance. Approval records are an audit trail, not authentication. Test representative commands in the exact Claude Code version and project where Anvilos will be used.
