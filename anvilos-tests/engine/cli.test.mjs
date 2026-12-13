@@ -67,3 +67,22 @@ test('v1 workflow import preserves original file and copies decisions', () => {
     assert.equal(s.approvals.length, 0);
   } finally { cleanup(dir); }
 });
+
+test('the engine runs when started through a linked folder', async () => {
+  const { symlinkSync, mkdtempSync, rmSync } = await import('node:fs');
+  const { spawnSync } = await import('node:child_process');
+  const os = await import('node:os');
+  const p = await import('node:path');
+  const { REPO_ROOT } = await import('../helpers/fixture.mjs');
+  const tmp = mkdtempSync(p.join(os.tmpdir(), 'anvilos-link-'));
+  const link = p.join(tmp, 'core');
+  try {
+    symlinkSync(p.join(REPO_ROOT, 'plugins', 'anvilos-core'), link, process.platform === 'win32' ? 'junction' : 'dir');
+    const r = spawnSync(process.execPath, [p.join(link, 'engine', 'cli.mjs'), '--version'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^\d+\.\d+\.\d+/);
+  } finally {
+    try { (await import('node:fs')).unlinkSync(link); } catch { rmSync(link, { force: true }); }
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});

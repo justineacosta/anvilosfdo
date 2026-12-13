@@ -30,6 +30,8 @@ GitHub release: [v0.7.0](https://github.com/justineacosta/anvilosfdo/releases/ta
     - capability preference is editable;
     - edit-view buttons have no hotkeys, so typing can't press Cancel.
 - **Fixed in the live test:** Claude Code refused to load the panel's hooks module, so the pane never opened. A local variable named `on` hid the `on` that registers hooks, and the panel's helpers were defined inside `register`, where Claude Code doesn't allow passing `$`. The helpers now sit at the top of the module, the engine is located again on each call, and environment reads use literal names. A test now fails if `on`, `$` or `next` is redeclared. The fallback in `/anvilos-settings:panel` now says the plugin hasn't loaded, instead of saying Claude Code is too old.
+  - New `/anvilos-settings` command: the plugin answers it itself, so the pane opens straight from your keystroke. `claude plugin test` now draws every tab on all four surfaces and drives both ways of opening the pane.
+  - The engine (`cli.mjs`) did nothing, and exited 0, when started through a symlink or junction, because it compared the start-up path with its own path without resolving links. It now compares real paths. The panel showed this as "engine exited with code 0".
 - **Docs:** the usage guide (§2.4 settings, the command tables, limits; the out-of-date "metering is roadmap P4" line is gone), README, ANVILOS.md, CLI, the engine reference, COMPATIBILITY, SECURITY-MODEL, ORCHESTRATOR, the core README and a new plugin README. The spike notes are in `docs/anvilos/specs/spike-settings-panel.md`.
 
 ## 0.6.0 — Efficiency (2026-12-13)
