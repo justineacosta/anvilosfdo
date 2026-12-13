@@ -11,7 +11,7 @@ const model = createModel({ show: SHOW, presets: PRESETS.presets, plugins: PLUGI
 
 for (const tab of ['Preset', 'General', 'Gates', 'Budgets', 'Plugins']) {
   test(`the ${tab} tab draws on every surface`, async ($, on) => {
-    on('state.get', (_: any, e: any) => ({ value: e.key === 'model' ? { value: { ...model, tab } } : { value: { mode: 'edit', message: null, errors: [], preview: null } } }))
+    on('state.get', (_: any, e: any) => ({ value: e.key === 'model' ? { value: { shape: 'model-2', value: { ...model, tab } }, version: 1 } : { value: { shape: 'view-2', value: { mode: 'edit', message: null, errors: [], preview: null } }, version: 1 } }))
     for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
       const ui = await $.ui.mount({ ...PANE, surface })
       expect((await ui.find({ type: 'Button', key: 'tab-General' })) != null).toBe(true)
@@ -59,4 +59,34 @@ test('/anvilos-settings is registered and opens the pane itself', async ($, on) 
   expect(opened.length).toBe(1)
   expect(String(r?.text)).toContain('Preview')
   for (let i = 0; i < 20; i++) await new Promise(res => setTimeout(res, 10))
+})
+
+const seed = (on: any, m: any, v: any = { mode: 'edit', message: null, errors: [], preview: null }) =>
+  on('state.get', (_: any, e: any) => ({ value: { value: e.key === 'model' ? { shape: 'model-2', value: m } : { shape: 'view-2', value: v }, version: 1 } }))
+
+test('a dropped required gate is marked as restored on save', async ($, on) => {
+  const dropped = { ...SHOW, settings: { ...SHOW.settings, gates: { bySize: { ...SHOW.settings.gates.bySize, small: ['scope'] } } } }
+  seed(on, { ...createModel({ show: dropped, presets: PRESETS.presets, plugins: PLUGINS }), tab: 'Gates' })
+  for (const surface of ['terminal', 'vscode'] as const) {
+    const ui = await $.ui.mount({ ...PANE, surface })
+    expect((await ui.find({ type: 'Text', text: /release \(restored on save\)/ })) != null).toBe(true)
+    expect((await ui.find({ type: 'Text', text: /^1 pending change/ })) != null).toBe(true)
+    await ui.unmount()
+  }
+})
+
+test('an error shows on its own tab and flags that tab elsewhere', async ($, on) => {
+  const err = { text: 'budgets.small.agentDispatches: must be a positive integer', tab: 'Budgets' }
+  seed(on, { ...model, tab: 'Gates' }, { mode: 'edit', message: null, errors: [err], preview: null })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect(await ui.find({ type: 'Text', text: /must be a positive integer/ })).toBe(undefined)
+  expect((await ui.find({ type: 'Button', key: 'tab-Budgets' }))?.props.label).toBe('Budgets !')
+  await ui.unmount()
+})
+
+test('the Preset tab marks the preset the settings match', async ($, on) => {
+  seed(on, { ...model, tab: 'Preset' })
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+  expect((await ui.find({ type: 'Button', key: 'preset-balanced' }))?.props.label).toBe('(*) Balanced')
+  await ui.unmount()
 })

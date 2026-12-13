@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.7.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.7.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.7.0.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.7.1.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -140,7 +140,7 @@ claude plugin marketplace remove anvilos
 
 ### 2.4 Optional project configuration
 
-The easy way (0.7.0): run `/anvilos-core:settings`, or open the panel beside the chat with `/anvilos-settings:panel`. Both offer presets (Balanced, today's defaults; Lean; Strict), then let you adjust autonomy, gates, budgets and which Anvilos plugins are on. They show every change as old → new, and save only after you confirm. They keep the scope and release gates on for every size, leave keys they don't know alone, and refuse to save if the file changed after you previewed. Both go through the engine's `config` command (`config show`, `preview`, `apply --expect <fingerprint>`, `config plugins`).
+The easy way (0.7.0): run `/anvilos-core:settings`, or open the panel beside the chat with `/anvilos-settings`. The panel opens at once. `/anvilos-settings:panel` does the same through Claude. Both offer presets (Balanced, today's defaults; Lean; Strict), then let you adjust autonomy, gates, budgets and which Anvilos plugins are on. They show every change as old → new, and save only after you confirm. They keep the scope and release gates on for every size, leave keys they don't know alone, and refuse to save if the file changed after you previewed. Both go through the engine's `config` command (`config show`, `preview`, `apply --expect <fingerprint>`, `config plugins`).
 
 Or create `.anvilos/config.json` in your app by hand. It is validated against `schemas/anvilos-config.schema.json`:
 
@@ -838,7 +838,7 @@ If you get extra time, say so in your words and Claude records it with `challeng
 - **The challenge honesty guard is a heuristic, not proof.** It can be evaded and can flag honest code. Live script 17 for challenge mode hasn't been run.
 - **Impact analysis uses text matching**, not a call graph.
 - **Token and cost limits are only as current as the last `budget meter --record`.** Before that they use estimates.
-- **The settings panel** (`anvilos-settings`) needs a Claude Code build with function-hook plugins. It was loaded live on 2.1.346 only, and older builds don't load it; `/anvilos-core:settings` works everywhere.
+- **The settings panel** (`anvilos-settings`) needs a Claude Code build with function-hook plugins. It was loaded live on 2.1.346 only, and older builds don't load it; `/anvilos-core:settings` works everywhere. It also needs `anvilos-core` switched on: with core installed but off, Claude Code skips the panel without a message (checked live on 2.1.346).
 - **Commands in other plugins reach the engine through `anvilos-core` skills.** The one exception is the `anvilos-settings` panel, which may call only the engine's `config` command, as a test enforces. Install `anvilos-core` with any other Anvilos plugin.
 - **The SessionStart hook output format is inherited from v0.1.0.** It hasn't been verified live that the brief reaches the model at session start.
 - **Roadmap items P3–P5 are not implemented:** production automation, model routing, enterprise features.

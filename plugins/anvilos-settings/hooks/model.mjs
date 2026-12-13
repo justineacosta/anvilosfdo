@@ -13,7 +13,8 @@ const CORE = 'anvilos-core';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const clone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// An absent value and null both mean "not set" (an empty budget field), so they compare equal.
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 export function isLocked(gate) { return LOCKED.has(gate); }
 
@@ -46,9 +47,32 @@ function normaliseGates(list) {
   return GATE_ORDER.filter(g => chosen.has(g));
 }
 
+/** The gates a list has, in canonical order, without adding the locked ones: what the file actually says. */
+function canonicalGates(list) {
+  const chosen = new Set(Array.isArray(list) ? list : []);
+  return GATE_ORDER.filter(g => chosen.has(g));
+}
+
+/** For each size whose saved gate list dropped a locked gate: the gates missing. */
+export function missingLockedGates(model) {
+  const out = {};
+  for (const [size, list] of Object.entries(model.original?.gates?.bySize || {})) {
+    const missing = [...LOCKED].filter(g => !(Array.isArray(list) && list.includes(g)));
+    if (missing.length) out[size] = GATE_ORDER.filter(g => missing.includes(g));
+  }
+  return out;
+}
+
+/** Locked gates the file dropped come back as pending changes, so the next save restores them. */
+function restoreLockedGates(model) {
+  let m = model;
+  for (const size of Object.keys(missingLockedGates(model))) m = setValue(m, `gates.bySize.${size}`, model.original.gates.bySize[size]);
+  return m;
+}
+
 /** show = `config show --json`, presets = `config presets --json`.presets, plugins = `config plugins --json`. */
 export function createModel({ show, presets, plugins }) {
-  return {
+  return restoreLockedGates({
     tab: TABS[0],
     preset: null,
     original: clone(show.settings),
@@ -58,9 +82,10 @@ export function createModel({ show, presets, plugins }) {
     invalid: [...(show.invalid || [])],
     presets: clone(presets),
     plugins: clone(plugins.plugins || []),
+    broken: clone(plugins.broken || []),
     pending: {},
     pluginPending: { scope: plugins.installScope || 'project', enable: [], disable: [] },
-  };
+  });
 }
 
 /** After the file changed under us (a stale save): take the file's new state, keep every pending edit on top of it. */
@@ -76,15 +101,18 @@ export function refreshFromShow(model, show) {
     return out;
   };
   m.settings = merge(m.original, m.pending);
-  return m;
+  return restoreLockedGates(m);
 }
 
 /** Change one setting by dot path; setting it back to its saved value clears it from the pending change. */
 export function setValue(model, path, value) {
   const m = clone(model);
-  const v = /^gates\.bySize\.[a-z]+$/.test(path) ? normaliseGates(value) : clone(value);
+  const isGates = /^gates\.bySize\.[a-z]+$/.test(path);
+  const v = isGates ? normaliseGates(value) : clone(value);
   setPath(m.settings, path, v);
-  if (same(getPath(m.original, path), v)) deletePath(m.pending, path);
+  // A hand-ordered gate list is the same list: compare in canonical order.
+  const saved = isGates ? canonicalGates(getPath(m.original, path)) : getPath(m.original, path);
+  if (same(saved, v)) deletePath(m.pending, path);
   else setPath(m.pending, path, v);
   return m;
 }
@@ -136,3 +164,30 @@ export function pendingCount(model) {
 
 const fmt = (v) => (v === undefined ? '(none)' : JSON.stringify(v));
 export function formatChange(c) { return `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`; }
+
+/** The preset whose every value the settings already have, or null. */
+export function matchPreset(settings, presets) {
+  const fits = (preset, prefix) => Object.entries(preset).every(([k, v]) => {
+    const p = prefix ? `${prefix}.${k}` : k;
+    return isObj(v) ? fits(v, p) : same(getPath(settings, p), v);
+  });
+  return Object.keys(presets || {}).find(name => fits(presets[name], '')) ?? null;
+}
+
+const TAB_OF_KEY = { budgets: 'Budgets', gates: 'Gates', autonomy: 'General', capabilityPreference: 'General', projectId: 'General', quality: 'General', profile: 'General', sensitiveOperations: 'General' };
+
+/** The tab an engine reason is about, from its leading `path:`; null when it is about no one setting. */
+export function errorTab(reason) {
+  const m = /^([A-Za-z][\w.]*):/.exec(String(reason));
+  return m ? TAB_OF_KEY[m[1].split('.')[0]] ?? null : null;
+}
+
+/** Reasons as panel errors, each filed under its tab (or `fallback`, or null for every tab). */
+export function toErrors(reasons, fallback = null) {
+  return (reasons || []).map(text => ({ text: String(text), tab: errorTab(text) ?? fallback }));
+}
+
+/** The errors a tab shows: its own and the ones about no tab. */
+export function errorsFor(errors, tab) {
+  return (errors || []).filter(e => e.tab === null || e.tab === tab);
+}

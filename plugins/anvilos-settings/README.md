@@ -35,3 +35,4 @@ It finds anvilos-core's engine in this order:
 
 - `anvilos-core` (a dependency).
 - A Claude Code build with function-hook plugins (verified on 2.1.346). On older builds the panel doesn't load. Use `/anvilos-core:settings`, which offers the same settings through selection menus.
+- `anvilos-core` installed **and switched on**. The panel declares it as a dependency, so installing the panel brings it in. If `anvilos-core` is installed but turned off, Claude Code skips the panel without a message: `/anvilos-settings` won't be listed. Turn core back on (`/plugin`, or `enabledPlugins` in your settings) and run `/reload-plugins`.

@@ -3,10 +3,11 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import type { PanelModel, PanelView } from '../types'
+import type { PanelModel, PanelView, PanelError } from '../types'
 import {
   TABS, GATE_ORDER, CAPABILITY_ORDERS, createModel, setValue, choosePreset, togglePlugin, setPluginScope, isLocked,
   pendingConfigChange, pendingPluginChange, pendingCount, formatChange, refreshFromShow,
+  missingLockedGates, matchPreset, toErrors, errorsFor,
 } from './model.mjs'
 import { createEngine } from './engine-client.mjs'
 
@@ -15,8 +16,9 @@ const SIZES = ['small', 'standard', 'large']
 const SCOPES = ['local', 'project', 'user']
 const IDLE: PanelView = { mode: 'loading', message: null, errors: [], preview: null }
 
-const model = atom({ plugin: 'anvilos-settings', key: 'model' } as const, null as PanelModel | null)
-const view = atom({ plugin: 'anvilos-settings', key: 'view' } as const, IDLE)
+// The shape tags decline values an earlier version stored (0.7.0 kept errors as plain strings and had no `broken`).
+const model = atom({ plugin: 'anvilos-settings', key: 'model' } as const, null as PanelModel | null, { shape: 'model-2' })
+const view = atom({ plugin: 'anvilos-settings', key: 'view' } as const, IDLE, { shape: 'view-2' })
 
 type Engine = { ok: boolean; data?: any; code?: string; reasons?: string[] }
 
@@ -43,7 +45,7 @@ async function load($: any, message: string | null = null) {
   ])
   const bad = [show, presets, plugins].find(r => !r.ok)
   if (bad) {
-    await update($, view, () => ({ ...IDLE, mode: 'error', errors: bad.reasons ?? [] }))
+    await update($, view, () => ({ ...IDLE, mode: 'error', errors: toErrors(bad.reasons) as PanelError[] }))
     return
   }
   await update($, model, () => createModel({ show: show.data, presets: presets.data.presets, plugins: plugins.data }) as PanelModel)
@@ -57,6 +59,9 @@ async function openPanel($: any) {
 }
 
 async function preview($: any) {
+  // Re-read the file first, so the change is worked out against what is saved now (edits stay on top).
+  const show = await engine($, ['config', 'show'])
+  if (show.ok) await update($, model, x => (x ? refreshFromShow(x, show.data) as PanelModel : x))
   const m = await read($, model)
   if (!m) return
   const cfg = pendingConfigChange(m)
@@ -64,7 +69,7 @@ async function preview($: any) {
   const out: NonNullable<PanelView['preview']> = { changes: [], fingerprint: null, pluginChanges: [], pluginFingerprint: null, pluginFile: null, pluginWarnings: [] }
   if (Object.keys(cfg).length) {
     const r = await engine($, ['config', 'preview', '--input', '-'], JSON.stringify(cfg))
-    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
+    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: toErrors(r.reasons) as PanelError[], message: null }))
     out.changes = r.data.changes
     out.fingerprint = r.data.fingerprint
   }
@@ -73,7 +78,7 @@ async function preview($: any) {
     if (plug.enable.length) args.push('--enable', plug.enable.join(','))
     if (plug.disable.length) args.push('--disable', plug.disable.join(','))
     const r = await engine($, args)
-    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
+    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: toErrors(r.reasons, 'Plugins') as PanelError[], message: null }))
     out.pluginChanges = r.data.changes
     out.pluginFingerprint = r.data.fingerprint
     out.pluginFile = r.data.file
@@ -89,7 +94,7 @@ async function save($: any) {
   const notes: string[] = []
   if (v.preview.fingerprint) {
     const r = await engine($, ['config', 'apply', '--input', '-', '--expect', v.preview.fingerprint], JSON.stringify(pendingConfigChange(m)))
-    if (!r.ok) return failed($, m, r, notes)
+    if (!r.ok) return failed($, m, r, notes, null)
     if (r.data.written) notes.push(`Saved .anvilos/config.json (${r.data.changes.length} change(s)).`)
     m = { ...m, pending: {} } // saved: only the plugin part (if any) is still pending
     const saved = m
@@ -101,7 +106,7 @@ async function save($: any) {
     if (plug.enable.length) args.push('--enable', plug.enable.join(','))
     if (plug.disable.length) args.push('--disable', plug.disable.join(','))
     const r = await engine($, args)
-    if (!r.ok) return failed($, m, r, notes)
+    if (!r.ok) return failed($, m, r, notes, 'Plugins')
     notes.push(`Saved ${plug.scope} plugin settings. Run /reload-plugins to apply them.`)
   }
   $.ui.toast(notes.join(' ') || 'Nothing to save.')
@@ -109,7 +114,7 @@ async function save($: any) {
 }
 
 /** A save step failed: re-read the files, keep the unsaved edits, and say what was already saved. */
-async function failed($: any, m: PanelModel, r: Engine, notes: string[]) {
+async function failed($: any, m: PanelModel, r: Engine, notes: string[], tab: string | null) {
   const reasons = r.code === 'STALE' ? ['The file changed since you opened the panel. Your edits are kept; review them and preview again.'] : (r.reasons ?? [])
   const [show, plugins] = await Promise.all([engine($, ['config', 'show']), engine($, ['config', 'plugins'])])
   let fresh: PanelModel = m
@@ -117,7 +122,7 @@ async function failed($: any, m: PanelModel, r: Engine, notes: string[]) {
   if (plugins.ok) fresh = { ...fresh, plugins: plugins.data.plugins }
   const kept = fresh
   await update($, model, () => kept)
-  await update($, view, () => ({ ...IDLE, mode: 'edit', message: notes.join(' ') || null, errors: reasons }))
+  await update($, view, () => ({ ...IDLE, mode: 'edit', message: notes.join(' ') || null, errors: (r.code === 'STALE' ? toErrors(reasons) : toErrors(reasons, tab)) as PanelError[] }))
 }
 
 function change($: any, fn: (m: PanelModel) => PanelModel) {
@@ -167,13 +172,13 @@ export const register: Register = on => {
     if (v.mode === 'error' || !m) {
       return (
         <Box flexDirection="column">
-          {v.errors.map(err => <Text color="red">{err}</Text>)}
+          {v.errors.map(err => <Text color="red">{err.text}</Text>)}
           <Button key="retry" label="Retry" onPress={() => load($)} />
         </Box>
       )
     }
 
-    const errors = v.errors.map(err => <Text color="red">{err}</Text>)
+    const allErrors = v.errors.map(err => <Text color="red">{err.text}</Text>)
 
     if (v.mode === 'preview' && v.preview) {
       const p = v.preview
@@ -186,7 +191,7 @@ export const register: Register = on => {
           {p.pluginChanges.map(c => <Text>  {formatChange(c)}</Text>)}
           {p.pluginWarnings.map(w => <Text color="yellow">Warning: {w}</Text>)}
           {p.changes.length + p.pluginChanges.length === 0 && <Text dimColor>No changes.</Text>}
-          {errors}
+          {allErrors}
           <Box>
             <Button key="save" label="Save" hotkey="s" onPress={() => save($)} />
             <Button key="back" label="Back" hotkey="b" onPress={() => update($, view, x => ({ ...x, mode: 'edit', preview: null }))} />
@@ -200,17 +205,19 @@ export const register: Register = on => {
       const t = value.trim()
       const n = Number(t)
       if (t === '') return change($, x => setValue(x, path, null) as PanelModel)
-      if (!Number.isFinite(n) || n <= 0) return update($, view, x => ({ ...x, errors: [`${path}: enter a positive number, or leave it empty for none`] }))
+      if (!Number.isFinite(n) || n <= 0) return update($, view, x => ({ ...x, errors: toErrors([`${path}: enter a positive number, or leave it empty for none`]) as PanelError[] }))
       return change($, x => setValue(x, path, n) as PanelModel)
     }
 
     const body = (() => {
       if (m.tab === 'Preset') {
+        const current = matchPreset(s, m.presets)
         return (
           <Box flexDirection="column">
             <Text dimColor>A preset fills in values you can still adjust; Preview shows every change.</Text>
+            <Text dimColor>{current ? `Your settings match ${current[0].toUpperCase()}${current.slice(1)}.` : 'Your settings match no preset.'}</Text>
             {['balanced', 'lean', 'strict'].map(name => (
-              <Button key={`preset-${name}`} label={`${m.preset === name ? '(*)' : '( )'} ${name[0].toUpperCase()}${name.slice(1)}`} onPress={() => change($, x => choosePreset(x, name) as PanelModel)} />
+              <Button key={`preset-${name}`} label={`${current === name ? '(*)' : '( )'} ${name[0].toUpperCase()}${name.slice(1)}`} onPress={() => change($, x => choosePreset(x, name) as PanelModel)} />
             ))}
           </Box>
         )
@@ -230,16 +237,19 @@ export const register: Register = on => {
         )
       }
       if (m.tab === 'Gates') {
+        const missing: Record<string, string[]> = missingLockedGates(m)
         return (
           <Box flexDirection="column">
             <Text dimColor>Scope and release are always on.</Text>
+            {Object.keys(missing).length > 0 && <Text color="yellow">Your file dropped a required gate; saving puts it back (marked below).</Text>}
             {SIZES.map(size => {
               const list: string[] = s.gates?.bySize?.[size] ?? []
+              const restoring: string[] = missing[size] ?? []
               return (
                 <Box>
                   <Text>{size.padEnd(9)}</Text>
                   {GATE_ORDER.map(g => isLocked(g)
-                    ? <Text dimColor>[x] {g} </Text>
+                    ? (restoring.includes(g) ? <Text color="yellow">[+] {g} (restored on save) </Text> : <Text dimColor>[x] {g} </Text>)
                     : <Button key={`gate-${size}-${g}`} label={`[${list.includes(g) ? 'x' : ' '}] ${g}`} onPress={() => change($, x => setValue(x, `gates.bySize.${size}`, list.includes(g) ? list.filter(y => y !== g) : [...list, g]) as PanelModel)} />)}
                 </Box>
               )
@@ -267,6 +277,7 @@ export const register: Register = on => {
       const pp = m.pluginPending
       return (
         <Box flexDirection="column">
+          {m.broken.map(b => <Text color="yellow">Can't read {b.scope} settings ({b.reason}); its values aren't counted.</Text>)}
           <Select key="scope" label="Save plugin changes in" value={pp.scope} options={SCOPES.map(x => ({ value: x, label: x }))} onSelect={val => change($, x => setPluginScope(x, val) as PanelModel)} />
           {m.plugins.map(p => {
             const enabled = pp.enable.includes(p.name) || (p.effective && !pp.disable.includes(p.name))
@@ -279,13 +290,15 @@ export const register: Register = on => {
     })()
 
     const count = pendingCount(m)
+    const tabErrors = errorsFor(v.errors, m.tab).map(err => <Text color="red">{err.text}</Text>)
+    const flagged = (t: string) => v.errors.some(err => err.tab === t)
     return (
       <Box flexDirection="column">
         <Box>
-          {TABS.map(t => <Button key={`tab-${t}`} label={m.tab === t ? `[${t}]` : t} onPress={() => update($, model, x => (x ? { ...x, tab: t } : x))} />)}
+          {TABS.map(t => <Button key={`tab-${t}`} label={`${m.tab === t ? `[${t}]` : t}${flagged(t) ? ' !' : ''}`} onPress={() => update($, model, x => (x ? { ...x, tab: t } : x))} />)}
         </Box>
         {body}
-        {errors}
+        {tabErrors}
         {v.message && <Text color="green">{v.message}</Text>}
         <Box>
           <Text>{count} pending change{count === 1 ? '' : 's'} </Text>

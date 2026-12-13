@@ -30,16 +30,28 @@ export function readSettingsFile(file) {
 const key = (name) => `${name}@${MARKETPLACE}`;
 const flag = (raw, name) => (typeof raw?.enabledPlugins?.[key(name)] === 'boolean' ? raw.enabledPlugins[key(name)] : null);
 
-/** Each plugin's value per scope, the effective state (narrowest scope with a value), and where anvilos-core is on. */
+/**
+ * Each plugin's value per scope, the effective state (narrowest scope with a value), and where anvilos-core is on.
+ * A settings file that can't be read counts as empty and is listed in `broken`, so one bad file doesn't hide the rest.
+ */
 export function readPluginStates(projectDir, env, names) {
-  const raws = Object.fromEntries(SCOPES.map(s => [s, readSettingsFile(settingsPath(s, projectDir, env)).raw]));
+  const broken = [];
+  const raws = Object.fromEntries(SCOPES.map(s => {
+    const file = settingsPath(s, projectDir, env);
+    try { return [s, readSettingsFile(file).raw]; }
+    catch (err) {
+      if (err?.code !== 'BAD_SETTINGS') throw err;
+      broken.push({ scope: s, file, reason: err.message });
+      return [s, {}];
+    }
+  }));
   const plugins = names.map(name => {
     const row = { name, local: flag(raws.local, name), project: flag(raws.project, name), user: flag(raws.user, name) };
     const scope = SCOPES.find(s => row[s] !== null);
     return { ...row, effective: scope ? row[scope] : false };
   });
   const installScope = SCOPES.find(s => flag(raws[s], 'anvilos-core') === true) ?? null;
-  return { plugins, installScope };
+  return { plugins, installScope, broken };
 }
 
 /** Set enabledPlugins["<name>@anvilos"] for each name; every other key is kept. The input is not mutated. */

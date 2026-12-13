@@ -141,3 +141,31 @@ test('an invalid settings file is BAD_SETTINGS and never overwritten', () => {
     assert.match(r.stderr, /settings\.json/);
   } finally { t.done(); }
 });
+
+test('config plugins lists the readable scopes and flags a broken settings file', () => {
+  const t = setup();
+  try {
+    writeFile(t.dir, '.claude/settings.local.json', '{ broken');
+    writeJson(t.dir, '.claude/settings.json', { enabledPlugins: { 'anvilos-core@anvilos': true, 'anvilos-seo@anvilos': true } });
+    const r = t.run([]);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(entry(r, 'anvilos-seo').effective, true);
+    assert.equal(r.json.installScope, 'project');
+    assert.equal(r.json.broken.length, 1);
+    assert.equal(r.json.broken[0].scope, 'local');
+    assert.match(r.json.broken[0].reason, /not valid JSON/);
+    const text = runEngine(['config', 'plugins'], { cwd: t.dir, env: t.env });
+    assert.equal(text.status, 0, text.stderr);
+    assert.match(text.stdout, /Unreadable: local settings/);
+  } finally { t.done(); }
+});
+
+test('preview on a readable scope warns when a narrower scope is unreadable', () => {
+  const t = setup();
+  try {
+    writeFile(t.dir, '.claude/settings.local.json', '{ broken');
+    const r = t.run(['preview', '--enable', 'anvilos-seo', '--scope', 'project']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.json.warnings.some(w => /local settings can't be read/.test(w)), r.json.warnings.join(' | '));
+  } finally { t.done(); }
+});

@@ -1,4 +1,4 @@
-# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1, 0.4.2, 0.5.0 and 0.6.0)
+# Anvilos 0.2.0 Validation Report (updated for 0.2.1, 0.2.2, 0.2.3, 0.3.0, 0.3.1, 0.4.0, 0.4.1, 0.4.2, 0.5.0, 0.6.0, 0.7.0 and 0.7.1)
 
 ## Inventory
 
@@ -152,6 +152,15 @@ Checked on 2026-12-13, Windows 11 Pro, Claude Code 2.1.346, branch `feat/setting
 - **Panel:** its state model and engine client have node tests, including paths with spaces and core discovery in the repo and cache layouts. A boundary test checks the panel calls only `config`, and was mutation-checked. A throwaway spike mod confirmed, live on 2.1.346, that a mod can find and run core's engine. **Live test:** the first live load showed Claude Code refusing the hooks module (a shadowed `on`, and `$` passed to helpers inside `register`). After the fix, `claude plugin validate` (the 2.1.346 binary bundled with the VS Code extension) passes for all 8 plugins. `/anvilos-settings:panel` reaches the model as its markdown prompt: the `command.run` hook does not answer a command the module didn't register on `$`, so the `open_panel` tool opens the pane. The pane then opened in the VS Code extension from `/anvilos-settings`, and showed "engine exited with code 0": the engine skipped its start-up when launched through a junction, which is now fixed and tested. `claude plugin test` passes 7 tests (every tab on terminal, desktop, vscode and mobile; `open_panel` and `/anvilos-settings` with stubbed engine output). **Not run:** a separate `tsc` run. `claude plugin validate` now type-checks the loaded test copy and reports type warnings that don't block loading (untyped `.mjs` imports and loose state types).
 - **Final review:** a fresh reviewer found no critical issues and six important ones (listed in the CHANGELOG under "Fixed after the final review"). Each was fixed with a test that failed first. The panel's engine caller (`createEngine`) is now a tested pure function that never rejects and refuses any group but `config`.
 - **Suite:** 591 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 8; skills: 87; agents: 57; commands: 24; dynamic workflows: 13`); `claude plugin validate` passes for all 8 plugins on 2.1.346.
+
+## 0.7.1 additions (settings panel fixes)
+
+Checked on 2026-12-13, Windows 11 Pro, Claude Code 2.1.346, branch `fix/settings-minors`.
+- **Panel model:** node tests cover the pending count for cleared empty fields and hand-ordered gate lists, restoring a dropped locked gate, the preset marker, and filing errors by tab. Each failed before its fix.
+- **Pane:** `claude plugin test` passes 10 tests, including a restored gate marked on the Gates tab, an error that shows only on its own tab with a "!" on that tab elsewhere, and the preset marker. A mutation check broke each of the three and saw its test fail.
+- **Engine:** `config plugins` with an unreadable settings file lists the other scopes and reports `broken`; preview warns about an unreadable narrower scope (`cli-config-plugins.test.mjs`). An invalid target file is still refused.
+- **Dependency, live:** with `anvilos-core` installed but switched off in every settings file, the panel (which lists `anvilos-core` under `dependencies`) is skipped without a message. `/anvilos-settings` is not listed and no load error is shown. The same code without the dependency line loaded. Kept as designed and documented in the plugin README and the usage guide.
+- **Suite:** 599 Node tests and 13 Python tests pass; validation PASS (`Plugins: 8; skills: 87; agents: 57; commands: 24; dynamic workflows: 13`); `claude plugin validate` passes for anvilos-settings and anvilos-core.
 
 ## Not performed
 

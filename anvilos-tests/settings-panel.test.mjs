@@ -243,3 +243,52 @@ test('the hooks module never redeclares on, $ or next (Claude Code refuses to lo
   const hits = [...src.matchAll(/\b(?:const|let|var)\s+(on|next|\$)\b/g)].map(m => m[0]);
   assert.deepEqual(hits, [], `redeclared: ${hits.join(' | ')}`);
 });
+
+// ---- 0.7.1: deferred minors -------------------------------------------------------------------------------------
+import * as panelModel from '../plugins/anvilos-settings/hooks/model.mjs';
+
+test('clearing a budget field that was already empty is not a pending change', () => {
+  const m = setValue(fresh(), 'budgets.small.estimatedTokens', null);
+  assert.equal(pendingCount(m), 0);
+  assert.deepEqual(pendingConfigChange(m), {});
+});
+
+test('a hand-ordered gate list toggled back is not a pending change', () => {
+  const hand = { exists: true, ...effectiveSettings({ gates: { bySize: { small: ['release', 'design', 'scope'] } } }) };
+  let m = createModel({ show: hand, presets: PRESETS, plugins });
+  assert.equal(pendingCount(m), 0);
+  m = setValue(m, 'gates.bySize.small', ['release', 'design', 'scope', 'implementation']);
+  m = setValue(m, 'gates.bySize.small', ['release', 'design', 'scope']);
+  assert.equal(pendingCount(m), 0);
+});
+
+test('a file that dropped a locked gate gets it back as a pending change', () => {
+  const dropped = { exists: true, ...effectiveSettings({ gates: { bySize: { small: ['scope'] } } }) };
+  const m = createModel({ show: dropped, presets: PRESETS, plugins });
+  assert.deepEqual(panelModel.missingLockedGates(m), { small: ['release'] });
+  assert.equal(pendingCount(m), 1);
+  assert.deepEqual(pendingConfigChange(m).gates.bySize.small, ['scope', 'release']);
+});
+
+test('the preset marker follows the settings', () => {
+  assert.equal(panelModel.matchPreset(fresh().settings, PRESETS), 'balanced');
+  assert.equal(panelModel.matchPreset(setValue(fresh(), 'budgets.small.agentDispatches', 10).settings, PRESETS), null);
+  assert.equal(panelModel.matchPreset(choosePreset(fresh(), 'lean').settings, PRESETS), 'lean');
+});
+
+test('engine refusals are filed under the tab they are about', () => {
+  const tagged = panelModel.toErrors([
+    'budgets.small.agentDispatches: must be a positive integer',
+    "gates.bySize.small: must include 'scope'",
+    'autonomy: must be an integer 1–4',
+    "can't find anvilos-core's engine",
+  ]);
+  assert.deepEqual(tagged.map(e => e.tab), ['Budgets', 'Gates', 'General', null]);
+  assert.deepEqual(panelModel.toErrors(['anvilos-core is required'], 'Plugins').map(e => e.tab), ['Plugins']);
+  assert.deepEqual(panelModel.errorsFor(tagged, 'Gates').map(e => e.text), ["gates.bySize.small: must include 'scope'", "can't find anvilos-core's engine"]);
+});
+
+test('the model keeps unreadable settings files from config plugins', () => {
+  const m = createModel({ show, presets: PRESETS, plugins: { ...plugins, broken: [{ scope: 'local', file: 'x', reason: 'not valid JSON: x' }] } });
+  assert.equal(m.broken.length, 1);
+});
