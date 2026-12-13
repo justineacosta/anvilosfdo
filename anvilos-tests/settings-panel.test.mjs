@@ -237,3 +237,9 @@ test('no other non-core plugin references the engine', () => {
     }
   }
 });
+
+test('the hooks module never redeclares on, $ or next (Claude Code refuses to load it)', () => {
+  const src = readFileSync(path.join(REPO_ROOT, 'plugins/anvilos-settings/hooks/register.tsx'), 'utf8');
+  const hits = [...src.matchAll(/\b(?:const|let|var)\s+(on|next|\$)\b/g)].map(m => m[0]);
+  assert.deepEqual(hits, [], `redeclared: ${hits.join(' | ')}`);
+});

@@ -20,109 +20,111 @@ const view = atom({ plugin: 'anvilos-settings', key: 'view' } as const, IDLE)
 
 type Engine = { ok: boolean; data?: any; code?: string; reasons?: string[] }
 
+// The engine is found again on each call (a few file checks), so no hook's $ outlives its hook.
+function engine($: any, args: string[], stdin?: string): Promise<Engine> {
+  return createEngine({
+    pluginRoot: $.plugin.root,
+    projectRoot: () => $.session.root(),
+    exists: (path: string) => $.fs.exists(path),
+    readText: async (path: string) => String(await $.fs.read(path)),
+    // $.env.get takes literal names only: these are the three engine-client reads.
+    getEnv: (name: string) =>
+      name === 'USERPROFILE' ? $.env.get('USERPROFILE')
+        : name === 'HOME' ? $.env.get('HOME')
+          : name === 'CLAUDE_CONFIG_DIR' ? $.env.get('CLAUDE_CONFIG_DIR')
+            : Promise.resolve(undefined),
+    run: (argv: string[], init: { cwd: string; stdin?: string; timeoutMs: number }) => $.process.run(argv, init),
+  })(args, stdin)
+}
+
+async function load($: any, message: string | null = null) {
+  const [show, presets, plugins] = await Promise.all([
+    engine($, ['config', 'show']), engine($, ['config', 'presets']), engine($, ['config', 'plugins']),
+  ])
+  const bad = [show, presets, plugins].find(r => !r.ok)
+  if (bad) {
+    await update($, view, () => ({ ...IDLE, mode: 'error', errors: bad.reasons ?? [] }))
+    return
+  }
+  await update($, model, () => createModel({ show: show.data, presets: presets.data.presets, plugins: plugins.data }) as PanelModel)
+  await update($, view, () => ({ ...IDLE, mode: 'edit', message }))
+}
+
+async function openPanel($: any) {
+  const opened = await $.ui.open({ id: PANE, title: 'Anvilos settings' })
+  void load($)
+  return opened
+}
+
+async function preview($: any) {
+  const m = await read($, model)
+  if (!m) return
+  const cfg = pendingConfigChange(m)
+  const plug = pendingPluginChange(m)
+  const out: NonNullable<PanelView['preview']> = { changes: [], fingerprint: null, pluginChanges: [], pluginFingerprint: null, pluginFile: null, pluginWarnings: [] }
+  if (Object.keys(cfg).length) {
+    const r = await engine($, ['config', 'preview', '--input', '-'], JSON.stringify(cfg))
+    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
+    out.changes = r.data.changes
+    out.fingerprint = r.data.fingerprint
+  }
+  if (plug) {
+    const args = ['config', 'plugins', 'preview', '--scope', plug.scope]
+    if (plug.enable.length) args.push('--enable', plug.enable.join(','))
+    if (plug.disable.length) args.push('--disable', plug.disable.join(','))
+    const r = await engine($, args)
+    if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
+    out.pluginChanges = r.data.changes
+    out.pluginFingerprint = r.data.fingerprint
+    out.pluginFile = r.data.file
+    out.pluginWarnings = r.data.warnings ?? []
+  }
+  await update($, view, () => ({ mode: 'preview', message: null, errors: [], preview: out }))
+}
+
+async function save($: any) {
+  let m = await read($, model)
+  const v = await read($, view)
+  if (!m || !v.preview) return
+  const notes: string[] = []
+  if (v.preview.fingerprint) {
+    const r = await engine($, ['config', 'apply', '--input', '-', '--expect', v.preview.fingerprint], JSON.stringify(pendingConfigChange(m)))
+    if (!r.ok) return failed($, m, r, notes)
+    if (r.data.written) notes.push(`Saved .anvilos/config.json (${r.data.changes.length} change(s)).`)
+    m = { ...m, pending: {} } // saved: only the plugin part (if any) is still pending
+    const saved = m
+    await update($, model, () => saved)
+  }
+  const plug = pendingPluginChange(m)
+  if (plug && v.preview.pluginFingerprint) {
+    const args = ['config', 'plugins', 'apply', '--scope', plug.scope, '--expect', v.preview.pluginFingerprint]
+    if (plug.enable.length) args.push('--enable', plug.enable.join(','))
+    if (plug.disable.length) args.push('--disable', plug.disable.join(','))
+    const r = await engine($, args)
+    if (!r.ok) return failed($, m, r, notes)
+    notes.push(`Saved ${plug.scope} plugin settings. Run /reload-plugins to apply them.`)
+  }
+  $.ui.toast(notes.join(' ') || 'Nothing to save.')
+  await load($, notes.join(' ') || null)
+}
+
+/** A save step failed: re-read the files, keep the unsaved edits, and say what was already saved. */
+async function failed($: any, m: PanelModel, r: Engine, notes: string[]) {
+  const reasons = r.code === 'STALE' ? ['The file changed since you opened the panel. Your edits are kept; review them and preview again.'] : (r.reasons ?? [])
+  const [show, plugins] = await Promise.all([engine($, ['config', 'show']), engine($, ['config', 'plugins'])])
+  let fresh: PanelModel = m
+  if (show.ok) fresh = refreshFromShow(fresh, show.data) as PanelModel
+  if (plugins.ok) fresh = { ...fresh, plugins: plugins.data.plugins }
+  const kept = fresh
+  await update($, model, () => kept)
+  await update($, view, () => ({ ...IDLE, mode: 'edit', message: notes.join(' ') || null, errors: reasons }))
+}
+
+function change($: any, fn: (m: PanelModel) => PanelModel) {
+  return update($, model, m => (m ? fn(m) : m)).then(() => update($, view, v => ({ ...v, errors: [], message: null })))
+}
+
 export const register: Register = on => {
-  // One engine caller for the module; `host` is the latest hook's $, so every call uses a live engine interface.
-  let host: any = null
-  const caller = createEngine({
-    get pluginRoot() { return host.plugin.root },
-    projectRoot: () => host.session.root(),
-    exists: (path: string) => host.fs.exists(path),
-    readText: async (path: string) => String(await host.fs.read(path)),
-    getEnv: (name: string) => host.env.get(name),
-    run: (argv: string[], init: { cwd: string; stdin?: string; timeoutMs: number }) => host.process.run(argv, init),
-  })
-
-  async function engine($: any, args: string[], stdin?: string): Promise<Engine> {
-    host = $
-    return caller(args, stdin)
-  }
-
-  async function load($: any, message: string | null = null) {
-    const [show, presets, plugins] = await Promise.all([
-      engine($, ['config', 'show']), engine($, ['config', 'presets']), engine($, ['config', 'plugins']),
-    ])
-    const failed = [show, presets, plugins].find(r => !r.ok)
-    if (failed) {
-      await update($, view, () => ({ ...IDLE, mode: 'error', errors: failed.reasons ?? [] }))
-      return
-    }
-    await update($, model, () => createModel({ show: show.data, presets: presets.data.presets, plugins: plugins.data }) as PanelModel)
-    await update($, view, () => ({ ...IDLE, mode: 'edit', message }))
-  }
-
-  async function openPanel($: any) {
-    const opened = await $.ui.open({ id: PANE, title: 'Anvilos settings' })
-    void load($)
-    return opened
-  }
-
-  async function preview($: any) {
-    const m = await read($, model)
-    if (!m) return
-    const change = pendingConfigChange(m)
-    const plug = pendingPluginChange(m)
-    const out: NonNullable<PanelView['preview']> = { changes: [], fingerprint: null, pluginChanges: [], pluginFingerprint: null, pluginFile: null, pluginWarnings: [] }
-    if (Object.keys(change).length) {
-      const r = await engine($, ['config', 'preview', '--input', '-'], JSON.stringify(change))
-      if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
-      out.changes = r.data.changes
-      out.fingerprint = r.data.fingerprint
-    }
-    if (plug) {
-      const args = ['config', 'plugins', 'preview', '--scope', plug.scope]
-      if (plug.enable.length) args.push('--enable', plug.enable.join(','))
-      if (plug.disable.length) args.push('--disable', plug.disable.join(','))
-      const r = await engine($, args)
-      if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
-      out.pluginChanges = r.data.changes
-      out.pluginFingerprint = r.data.fingerprint
-      out.pluginFile = r.data.file
-      out.pluginWarnings = r.data.warnings ?? []
-    }
-    await update($, view, () => ({ mode: 'preview', message: null, errors: [], preview: out }))
-  }
-
-  async function save($: any) {
-    let m = await read($, model)
-    const v = await read($, view)
-    if (!m || !v.preview) return
-    const notes: string[] = []
-    if (v.preview.fingerprint) {
-      const r = await engine($, ['config', 'apply', '--input', '-', '--expect', v.preview.fingerprint], JSON.stringify(pendingConfigChange(m)))
-      if (!r.ok) return failed($, m, r, notes)
-      if (r.data.written) notes.push(`Saved .anvilos/config.json (${r.data.changes.length} change(s)).`)
-      m = { ...m, pending: {} } // saved: only the plugin part (if any) is still pending
-      const saved = m
-      await update($, model, () => saved)
-    }
-    const plug = pendingPluginChange(m)
-    if (plug && v.preview.pluginFingerprint) {
-      const args = ['config', 'plugins', 'apply', '--scope', plug.scope, '--expect', v.preview.pluginFingerprint]
-      if (plug.enable.length) args.push('--enable', plug.enable.join(','))
-      if (plug.disable.length) args.push('--disable', plug.disable.join(','))
-      const r = await engine($, args)
-      if (!r.ok) return failed($, m, r, notes)
-      notes.push(`Saved ${plug.scope} plugin settings. Run /reload-plugins to apply them.`)
-    }
-    $.ui.toast(notes.join(' ') || 'Nothing to save.')
-    await load($, notes.join(' ') || null)
-  }
-
-  /** A save step failed: re-read the files, keep the unsaved edits, and say what was already saved. */
-  async function failed($: any, m: PanelModel, r: Engine, notes: string[]) {
-    const reasons = r.code === 'STALE' ? ['The file changed since you opened the panel. Your edits are kept; review them and preview again.'] : (r.reasons ?? [])
-    const [show, plugins] = await Promise.all([engine($, ['config', 'show']), engine($, ['config', 'plugins'])])
-    let next: PanelModel = m
-    if (show.ok) next = refreshFromShow(next, show.data) as PanelModel
-    if (plugins.ok) next = { ...next, plugins: plugins.data.plugins }
-    const kept = next
-    await update($, model, () => kept)
-    await update($, view, () => ({ ...IDLE, mode: 'edit', message: notes.join(' ') || null, errors: reasons }))
-  }
-
-  const change = ($: any, fn: (m: PanelModel) => PanelModel) =>
-    update($, model, m => (m ? fn(m) : m)).then(() => update($, view, v => ({ ...v, errors: [], message: null })))
-
   on('session.start', async ($, e, next) => {
     await $.tool.register({
       name: 'open_panel',
@@ -140,15 +142,15 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'anvilos-settings:panel' }, async $ => {
-    await openPanel($)
-    return { text: 'Anvilos settings panel opened. Nothing is saved until you press Preview, then Save.' }
-  })
+  on('command.run', { command: 'anvilos-settings:panel' }, $ =>
+    openPanel($)
+      .then(() => ({ text: 'Anvilos settings panel opened. Nothing is saved until you press Preview, then Save.' }))
+      .catch(err => ({ text: `The Anvilos settings panel could not open (${err?.message ?? String(err)}). Use /anvilos-core:settings instead.` })))
 
-  on('tool.run', { tool: 'mcp__anvilos-settings__open_panel' }, async $ => {
-    const opened = await openPanel($)
-    return { result: opened.isPlaced ? 'Anvilos settings panel opened.' : `Panel waiting to be shown: ${opened.reason ?? 'no room'}` }
-  })
+  on('tool.run', { tool: 'mcp__anvilos-settings__open_panel' }, $ =>
+    openPanel($)
+      .then(opened => ({ result: opened.isPlaced ? 'Anvilos settings panel opened.' : `Panel waiting to be shown: ${opened.reason ?? 'no room'}` }))
+      .catch(err => ({ result: `The Anvilos settings panel could not open: ${err?.message ?? String(err)}` })))
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Input, Select } = $.ui.resolve(e)
@@ -261,10 +263,10 @@ export const register: Register = on => {
         <Box flexDirection="column">
           <Select key="scope" label="Save plugin changes in" value={pp.scope} options={SCOPES.map(x => ({ value: x, label: x }))} onSelect={val => change($, x => setPluginScope(x, val) as PanelModel)} />
           {m.plugins.map(p => {
-            const on = pp.enable.includes(p.name) || (p.effective && !pp.disable.includes(p.name))
+            const enabled = pp.enable.includes(p.name) || (p.effective && !pp.disable.includes(p.name))
             return p.name === 'anvilos-core'
               ? <Text dimColor>[x] anvilos-core (required)</Text>
-              : <Button key={`plugin-${p.name}`} label={`[${on ? 'x' : ' '}] ${p.name}`} onPress={() => change($, x => togglePlugin(x, p.name, !on) as PanelModel)} />
+              : <Button key={`plugin-${p.name}`} label={`[${enabled ? 'x' : ' '}] ${p.name}`} onPress={() => change($, x => togglePlugin(x, p.name, !enabled) as PanelModel)} />
           })}
         </Box>
       )

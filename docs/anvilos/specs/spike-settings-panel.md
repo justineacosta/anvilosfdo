@@ -29,7 +29,7 @@ If none holds it, the panel says so and points to `/anvilos-core:settings`.
   - The mod's `command.run` hook on that name opens the pane directly.
   - If a host doesn't let a mod answer a markdown command, the command reaches Claude, and its text tells Claude to call the mod's `open_panel` tool, which opens the pane.
   - Either way `/anvilos-settings:panel` works.
-  - Not verified live: whether the hook answers before the model sees the command, because that needs a person to type it.
+  - Checked live afterwards: it doesn't. Claude Code only lets a `command.run` hook answer a command the module registered on `$`, so `/anvilos-settings:panel` reaches the model, which opens the pane with the `open_panel` tool.
 
 ## (c) Minimum Claude Code version
 
