@@ -11,7 +11,7 @@ These fix the small issues deferred from the 0.7.0 review.
 - **Errors where they belong:** an engine refusal shows on the tab whose setting it is about, and other tabs get a "!". Preview re-reads the file first, so it never compares against an old copy.
 - **Broken settings file:** `config plugins` lists the scopes it can read and flags an unreadable settings file ("Unreadable: local settings …") instead of failing outright. Preview warns when a narrower scope can't be read. Saving to a scope whose file is broken is still refused.
 - **Types:** the panel's `.mjs` modules have type declarations, and its stored values are shape-tagged, so a reload ignores what 0.7.0 stored. `claude plugin validate` and `claude plugin test` (10 tests) pass.
-- **Docs:** the usage guide and the plugin README name `/anvilos-settings` as the direct way to open the panel.
+- **Docs:** the usage guide and the plugin README name `/anvilos-settings` as the direct way to open the panel, and say the panel needs `anvilos-core` switched on. With core installed but off, Claude Code skips the panel without a message (checked live).
 
 ## 0.7.0 — Settings UI (2026-12-13)
 GitHub release: [v0.7.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.7.0). Tag `v0.7.0`.

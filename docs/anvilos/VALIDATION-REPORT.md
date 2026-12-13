@@ -159,6 +159,7 @@ Checked on 2026-12-13, Windows 11 Pro, Claude Code 2.1.346, branch `fix/settings
 - **Panel model:** node tests cover the pending count for cleared empty fields and hand-ordered gate lists, restoring a dropped locked gate, the preset marker, and filing errors by tab. Each failed before its fix.
 - **Pane:** `claude plugin test` passes 10 tests, including a restored gate marked on the Gates tab, an error that shows only on its own tab with a "!" on that tab elsewhere, and the preset marker. A mutation check broke each of the three and saw its test fail.
 - **Engine:** `config plugins` with an unreadable settings file lists the other scopes and reports `broken`; preview warns about an unreadable narrower scope (`cli-config-plugins.test.mjs`). An invalid target file is still refused.
+- **Dependency, live:** with `anvilos-core` installed but switched off in every settings file, the panel (which lists `anvilos-core` under `dependencies`) is skipped without a message. `/anvilos-settings` is not listed and no load error is shown. The same code without the dependency line loaded. Kept as designed and documented in the plugin README and the usage guide.
 - **Suite:** 599 Node tests and 13 Python tests pass; validation PASS (`Plugins: 8; skills: 87; agents: 57; commands: 24; dynamic workflows: 13`); `claude plugin validate` passes for anvilos-settings and anvilos-core.
 
 ## Not performed

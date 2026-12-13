@@ -838,7 +838,7 @@ If you get extra time, say so in your words and Claude records it with `challeng
 - **The challenge honesty guard is a heuristic, not proof.** It can be evaded and can flag honest code. Live script 17 for challenge mode hasn't been run.
 - **Impact analysis uses text matching**, not a call graph.
 - **Token and cost limits are only as current as the last `budget meter --record`.** Before that they use estimates.
-- **The settings panel** (`anvilos-settings`) needs a Claude Code build with function-hook plugins. It was loaded live on 2.1.346 only, and older builds don't load it; `/anvilos-core:settings` works everywhere.
+- **The settings panel** (`anvilos-settings`) needs a Claude Code build with function-hook plugins. It was loaded live on 2.1.346 only, and older builds don't load it; `/anvilos-core:settings` works everywhere. It also needs `anvilos-core` switched on: with core installed but off, Claude Code skips the panel without a message (checked live on 2.1.346).
 - **Commands in other plugins reach the engine through `anvilos-core` skills.** The one exception is the `anvilos-settings` panel, which may call only the engine's `config` command, as a test enforces. Install `anvilos-core` with any other Anvilos plugin.
 - **The SessionStart hook output format is inherited from v0.1.0.** It hasn't been verified live that the brief reaches the model at session start.
 - **Roadmap items P3–P5 are not implemented:** production automation, model routing, enterprise features.
