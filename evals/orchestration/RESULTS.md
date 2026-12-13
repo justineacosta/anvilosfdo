@@ -2,8 +2,8 @@
 
 ## Automated scenarios
 
-- **Run:** 2026-12-09 (scenario 17 added in 0.5.0, scenario 16 in 0.3.0, scenario 15 in 0.2.3; scenarios 01–14 first run 2026-12-03)
-- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos `main` at 0.5.0
+- **Run:** 2026-12-13 for 0.6.0 (scenario 17 added in 0.5.0, scenario 16 in 0.3.0, scenario 15 in 0.2.3; scenarios 01–14 first run 2026-12-03)
+- **Environment:** Windows 11 Pro, Node.js v26.7.0, git, Anvilos `release/0.6.0` at 0.6.0
 - **Command:** `npm run evals` (`node scripts/run-tests.mjs evals/orchestration`)
 
 ```text
@@ -14,7 +14,7 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 14867.9357
+ℹ duration_ms 17372.2856
 ```
 
 | # | Test | Result |
