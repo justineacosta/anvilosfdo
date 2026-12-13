@@ -5,7 +5,7 @@
     "commands": 9,
     "workflows": 5,
     "engine": {
-      "modules": 36,
+      "modules": 37,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",
@@ -47,7 +47,7 @@
     "workflows": 2
   },
   "anvilos-integrations": {
-    "skills": 9,
+    "skills": 10,
     "agents": 6,
     "commands": 1,
     "workflows": 1

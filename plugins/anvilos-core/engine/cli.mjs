@@ -40,6 +40,7 @@ export const COMMANDS = {
   challenge: () => import('./commands/challenge.mjs'),
   score: () => import('./commands/score.mjs'),
   submission: () => import('./commands/submission.mjs'),
+  export: () => import('./commands/export.mjs'),
 };
 
 export function parseArgs(argv) {

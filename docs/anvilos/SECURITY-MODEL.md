@@ -76,6 +76,10 @@ Respect site authorization, robots directives, rate limits, platform terms, and 
 
 `budget meter` reads Claude Code's local transcripts for the current project only (`~/.claude/projects/<project>` or `CLAUDE_CONFIG_DIR`), read-only and offline. It parses the `usage`, model, ids and timestamps of assistant entries and the `agentType` of subagent metadata; message content is never stored, printed or recorded. `--dir` points it at another folder only when the user gives one.
 
+## Managed Agents export (0.6.0)
+
+`export managed-agents` only writes files into the folder the user names; it never calls the Managed Agents API or runs `ant apply`, and refuses to overwrite existing files without `--force`. Exported agents keep their Anvilos tool limits (tools they lack are disabled in `agent_toolset_20260401`) and both web tools are off. The system prompt says that no Anvilos engine, gates or evidence exist inside a Managed Agents session. Only bundled Anvilos skills are copied. Managed Agents is a beta, not eligible for zero data retention or HIPAA, and keeps session history until deleted; the skill tells the user before they apply.
+
 ## Limitations
 
 Anvilos is a developer workflow framework, not a security certification, legal compliance product, or guarantee against model/tool errors. Human review remains necessary for high-impact decisions.
