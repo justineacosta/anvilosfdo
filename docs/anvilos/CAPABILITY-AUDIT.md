@@ -29,7 +29,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 85 |
+| Skills | 86 |
 | Commands | 22 |
 | Native workflows | 13 |
 | Playbooks | 24 |
@@ -145,6 +145,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-integrations:github-integration | Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and token | plugins/anvilos-integrations/skills/github-integration/SKILL.md |
 | anvilos-integrations:integration-engineering | Designs and builds integrations between systems and with third-party SaaS APIs: sync or async patterns, bounda | plugins/anvilos-integrations/skills/integration-engineering/SKILL.md |
 | anvilos-integrations:integration-testing | Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked f | plugins/anvilos-integrations/skills/integration-testing/SKILL.md |
+| anvilos-integrations:managed-agents-export | Exports Anvilos agents and their skills as Claude Managed Agents files for `ant apply`: model and effort mappe | plugins/anvilos-integrations/skills/managed-agents-export/SKILL.md |
 | anvilos-integrations:mcp-integration | Integrates MCP servers safely: discover what is configured, choose servers and scopes, least-privilege credent | plugins/anvilos-integrations/skills/mcp-integration/SKILL.md |
 | anvilos-integrations:supabase-integration | Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key serve | plugins/anvilos-integrations/skills/supabase-integration/SKILL.md |
 | anvilos-integrations:tool-discovery | Finds which CLIs, MCP servers, connectors, plugins and credentials are actually available before choosing an a | plugins/anvilos-integrations/skills/tool-discovery/SKILL.md |

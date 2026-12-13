@@ -624,6 +624,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | Skill | Example | Result |
 |---|---|---|
 | `tool-discovery`, `mcp-integration` | "Which MCP tools can we use for Linear?" | What is actually installed and its scopes |
+| `managed-agents-export` | "Export security-reviewer as a Managed Agent" | `ant apply` files for the agent (model, effort, limited toolset, skills, environment); you review and apply them. Files only |
 | `integration-engineering`, `webhook-engineering` | "Integrate Stripe webhooks with signature checks" | Adapter design, retries, idempotency, tests |
 | `github-integration`, `vercel-integration`, `supabase-integration` | "Set up preview deploys on Vercel" | Provider-specific guidance; external writes only with your approval |
 | `browser-automation`, `integration-testing` | "Write an end-to-end test with Playwright" | Browser tests where Playwright is available |
@@ -970,7 +971,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-integrations
 
-**Skills (9)**
+**Skills (10)**
 
 | Skill | What it is for |
 |---|---|
@@ -978,6 +979,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `github-integration` | Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and tokens, verified webhooks,… |
 | `integration-engineering` | Designs and builds integrations between systems and with third-party SaaS APIs: sync or async patterns, boundary contracts, sandbox-first… |
 | `integration-testing` | Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked fakes, sandboxes, and every… |
+| `managed-agents-export` | Exports Anvilos agents and their skills as Claude Managed Agents files for `ant apply`: model and effort mapped, toolset limited to the… |
 | `mcp-integration` | Integrates MCP servers safely: discover what is configured, choose servers and scopes, least-privilege credentials, tool output as… |
 | `supabase-integration` | Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key server-side only, Storage… |
 | `tool-discovery` | Finds which CLIs, MCP servers, connectors, plugins and credentials are actually available before choosing an approach, preferring the… |

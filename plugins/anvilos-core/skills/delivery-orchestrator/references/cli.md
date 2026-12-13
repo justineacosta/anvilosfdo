@@ -75,6 +75,10 @@ Rules:
 
 Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning design-handoff change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers). With none installed, the eight core methods (brainstorming, writing-plans, executing-plans, subagent-driven-development, systematic-debugging, test-driven-development, finishing-a-development-branch, worktree-management, and their old `anvilos-core:` names) resolve to `anvilos-core:engineering-methods`; the output shows `(method: <name>)` and `--json` adds `method`. Agents show `[model, effort]`.
 
+### `export`: Claude Managed Agents files (0.6.0)
+
+`export managed-agents --agents <plugin:agent,…|all> --out <dir> [--force] [--json]` writes `ant apply` resource files: `agents/<name>.md` (frontmatter `name`, `description`, `model: {id, effort}` from the agent's alias via `pricing.json` `aliases`, `tools` = `agent_toolset_20260401` with the tools the agent lacks and both web tools disabled, `skills` as relative paths, `metadata.source`; body = a short preamble plus the agent's contract), `skills/<skill>/` (bundled Anvilos skills the agent names; installed plugins are ignored) and `environments/anvilos.yaml` (cloud, `limited` networking). Files only: it never calls the API or runs `ant apply`. Refused (2) if any target file exists, unless `--force`; exit 1 for unknown agents or missing flags.
+
 ### `req` and `cr`: requirements, traceability, change requests
 
 | Command | Usage |
