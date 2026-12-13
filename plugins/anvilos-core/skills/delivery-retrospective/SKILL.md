@@ -11,7 +11,7 @@ description: >-
 ## Procedure
 1. **Gather the facts** with `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" status --json`, then run `report render q10` and read its generated facts:
    - tasks, retries and failed evidence runs
-   - dispatches against the budget
+   - dispatches against the budget, and real usage when recorded (run `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" budget meter --record` first: tokens, cost and the costliest agents)
    - change requests
    - issues
    - review findings

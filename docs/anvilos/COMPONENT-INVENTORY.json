@@ -5,14 +5,15 @@
     "commands": 9,
     "workflows": 5,
     "engine": {
-      "modules": 35,
+      "modules": 36,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",
         "gates",
         "routing",
         "quality-gates",
-        "sensitive-operations"
+        "sensitive-operations",
+        "pricing"
       ]
     },
     "hooks": [

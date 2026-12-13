@@ -47,7 +47,7 @@ export function briefStatus(state, ctx) {
     `Contract missing: ${s.contract.missing.join(', ') || 'none'}${s.contract.stale.length ? ` · stale: ${s.contract.stale.join(', ')}` : ''}`,
     `Tasks: ${Object.entries(c).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'} · ready: ${s.tasks.ready.slice(0, 8).join(', ') || 'none'}${s.tasks.ready.length > 8 ? '…' : ''}`,
     `Release readiness: ${s.readiness} · risks open ${s.risks.open} (unmitigated high/critical: ${s.risks.unmitigatedHighOrCritical.join(', ') || 'none'})`,
-    `Budget: dispatches ${s.budget.used.agentDispatches}/${s.budget.limits.agentDispatches}`,
+    `Budget: dispatches ${s.budget.used.agentDispatches}/${s.budget.limits.agentDispatches}${s.budget.used.metered ? `; metered ${s.budget.used.metered.tokens} tokens, $${s.budget.used.metered.costUsd} list-price equivalent` : ''}`,
   ];
   if (s.challenge) {
     const ch = s.challenge, sub = ch.submission;
@@ -162,7 +162,7 @@ function generated(state, kind, ctx) {
   if (kind === 'q10' || kind === 'final') {
     const failed = state.evidence.filter(e => e.result === 'executed-failed').length;
     const retries = state.tasks.reduce((n, t) => n + t.retries, 0);
-    L.push('### Delivery facts', '', `- Tasks: ${state.tasks.length} (${state.tasks.filter(t => t.status === 'done').length} done); retries ${retries}; failed evidence runs ${failed}`, `- Agent dispatches: ${state.budget.used.agentDispatches}/${state.budget.limits.agentDispatches}`, `- Change requests: ${state.changeRequests.length}; scope version ${state.scope.currentVersion}`, ...state.issues.map(i => `- Issue: ${cell(i)}`), '');
+    L.push('### Delivery facts', '', `- Tasks: ${state.tasks.length} (${state.tasks.filter(t => t.status === 'done').length} done); retries ${retries}; failed evidence runs ${failed}`, `- Agent dispatches: ${state.budget.used.agentDispatches}/${state.budget.limits.agentDispatches}`, ...meteredFacts(state.budget.used.metered), `- Change requests: ${state.changeRequests.length}; scope version ${state.scope.currentVersion}`, ...state.issues.map(i => `- Issue: ${cell(i)}`), '');
   }
   if (kind === 'final') {
     const cov = coverage(state);
@@ -193,4 +193,11 @@ export function writeReport(projectDir, state, kind, ctx, { force = false } = {}
   const existing = force ? null : readDeliveryFile(projectDir, state.deliveryId, rel);
   const content = existing ? replaceGenerated(existing, generated(state, kind, { ...ctx, projectDir }), 'report') : renderReport(state, kind, { ...ctx, projectDir });
   return writeDeliveryFile(projectDir, state.deliveryId, rel, content);
+}
+
+/** Real usage recorded by `budget meter --record`, for the retrospective (Q10). */
+function meteredFacts(m) {
+  if (!m) return ['- Metered usage: not recorded (run `budget meter --record`)'];
+  const top = Object.entries(m.byAgent || {}).sort((a, b) => b[1].costUsd - a[1].costUsd).slice(0, 5).map(([k, v]) => `${k} $${v.costUsd} (${v.requests} req)`).join(', ');
+  return [`- Metered usage: ${m.tokens} tokens, $${m.costUsd} API list-price equivalent${m.costComplete ? '' : ' (some models unpriced)'}, cache hit rate ${Math.round(m.cacheHitRate * 100)}%, prices as of ${m.pricesAsOf}`, ...(top ? [`- Costliest agents: ${top}`] : [])];
 }
