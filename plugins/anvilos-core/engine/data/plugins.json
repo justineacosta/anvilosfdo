@@ -1,0 +1,13 @@
+{
+  "$comment": "The Anvilos plugins the settings UI can turn on or off (keys <name>@anvilos in Claude Code enabledPlugins). Must list exactly the folders under plugins/ (anvilos-tests/engine/cli-config-plugins.test.mjs).",
+  "plugins": [
+    "anvilos-core",
+    "anvilos-domain-packs",
+    "anvilos-engineering",
+    "anvilos-integrations",
+    "anvilos-operations",
+    "anvilos-quality",
+    "anvilos-seo",
+    "anvilos-settings"
+  ]
+}

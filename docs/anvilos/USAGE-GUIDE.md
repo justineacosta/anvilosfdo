@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.6.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.7.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.6.0.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.7.0.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -140,7 +140,9 @@ claude plugin marketplace remove anvilos
 
 ### 2.4 Optional project configuration
 
-Create `.anvilos/config.json` in your app. It is validated against `schemas/anvilos-config.schema.json`:
+The easy way (0.7.0): run `/anvilos-core:settings`, or open the panel beside the chat with `/anvilos-settings:panel`. Both offer presets (Balanced, today's defaults; Lean; Strict), then let you adjust autonomy, gates, budgets and which Anvilos plugins are on. They show every change as old → new, and save only after you confirm. They keep the scope and release gates on for every size, leave keys they don't know alone, and refuse to save if the file changed after you previewed. Both go through the engine's `config` command (`config show`, `preview`, `apply --expect <fingerprint>`, `config plugins`).
+
+Or create `.anvilos/config.json` in your app by hand. It is validated against `schemas/anvilos-config.schema.json`:
 
 ```json
 {
@@ -160,7 +162,7 @@ Create `.anvilos/config.json` in your app. It is validated against `schemas/anvi
   - 4 controlled autonomy.
 
   Level 5 isn't available. No autonomy level relaxes approvals.
-- **Budgets** cap agent dispatches, retries and parallel writers. A breach **pauses** the delivery until you decide.
+- **Budgets** cap agent dispatches, retries and parallel writers, and, per size, tokens (`estimatedTokens`) and cost (`estimatedCostUsd`, an API list-price equivalent). Token and cost limits use metered numbers once `budget meter --record` has run, and estimates before that. A breach **pauses** the delivery until you decide.
 - **`extraPatterns`** adds commands the guard should ask about.
 
 ### 2.5 What to commit
@@ -445,6 +447,7 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 | `/anvilos-core:impact <targets>` | `/anvilos-core:impact src/billing/*.ts invoiceTotal` | Q03 impact: references, tests, owning tasks, regression and compatibility analysis. Drafts a change request if approved scope would change |
 | `/anvilos-core:improve [id]` | `/anvilos-core:improve` | Retrospective (Q10) from the recorded history. Proposes improvements but **never edits policies, gates or permissions** |
 | `/anvilos-core:challenge [description]` | `/anvilos-core:challenge A 3-hour prediction challenge, accuracy, target 0.8` | Timed challenge: confirms the details, starts the deadline clock, records fingerprinted scores, checks the submission format and runs the honesty guard. Never uploads anything |
+| `/anvilos-core:settings [section \| preset <name>]` | `/anvilos-core:settings preset lean` | Guided settings: presets, autonomy, gates per job size, budgets (including token and cost limits) and which Anvilos plugins are on. Shows old → new and saves only after you confirm. Scope and release gates always stay on |
 | `/anvilos-core:debt [--out <path>]` | `/anvilos-core:debt --out docs/debt.json` | Lists `shortcut:` / `anvilos-debt:` markers in code and flags those without an `\| upgrade when: <trigger>` |
 
 ### anvilos-engineering
@@ -489,6 +492,12 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 | Command | Example | What happens |
 |---|---|---|
 | `/anvilos-domain-packs:domain [domain + goal]` | `/anvilos-domain-packs:domain e-commerce: add bundle pricing` | Loads only the relevant domain skill (e-commerce, CRM/CMS, AI agents, mobile, data, growth, game, multi-tenant SaaS) |
+
+### anvilos-settings
+
+| Command | Example | What happens |
+|---|---|---|
+| `/anvilos-settings:panel` | `/anvilos-settings:panel` | Opens the settings panel beside the chat: tabs for Preset, General, Gates, Budgets and Plugins, a pending-change count, then Preview (old → new) and Save. Needs a Claude Code build with function-hook plugins; `/anvilos-core:settings` offers the same settings everywhere |
 
 ---
 
@@ -828,8 +837,9 @@ If you get extra time, say so in your words and Claude records it with `challeng
 - **The GitHub marketplace route** (§2.3) is untested.
 - **The challenge honesty guard is a heuristic, not proof.** It can be evaded and can flag honest code. Live script 17 for challenge mode hasn't been run.
 - **Impact analysis uses text matching**, not a call graph.
-- **Budgets count dispatches, retries and writers.** Real token or cost metering is roadmap P4.
-- **Commands in other plugins reach the engine through `anvilos-core` skills.** Install `anvilos-core` with any other Anvilos plugin.
+- **Token and cost limits are only as current as the last `budget meter --record`.** Before that they use estimates.
+- **The settings panel** (`anvilos-settings`) needs a Claude Code build with function-hook plugins. It was loaded live on 2.1.346 only, and older builds don't load it; `/anvilos-core:settings` works everywhere.
+- **Commands in other plugins reach the engine through `anvilos-core` skills.** The one exception is the `anvilos-settings` panel, which may call only the engine's `config` command, as a test enforces. Install `anvilos-core` with any other Anvilos plugin.
 - **The SessionStart hook output format is inherited from v0.1.0.** It hasn't been verified live that the brief reaches the model at session start.
 - **Roadmap items P3–P5 are not implemented:** production automation, model routing, enterprise features.
 
@@ -845,12 +855,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-core
 
-**Skills (14)**
+**Skills (15)**
 
 | Skill | What it is for |
 |---|---|
 | `agent-authoring` | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort. Use when creating or… |
 | `anvilos` | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start… |
+| `anvilos-settings` | Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets (token and cost limits too)… |
 | `anvilos-status` | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use for… |
 | `challenge-mode` | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores, a submission check and an… |
 | `change-impact-analysis` | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with regression risks from engine… |

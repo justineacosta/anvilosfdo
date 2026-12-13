@@ -1,14 +1,15 @@
 {
   "anvilos-core": {
-    "skills": 14,
+    "skills": 15,
     "agents": 6,
-    "commands": 9,
+    "commands": 10,
     "workflows": 5,
     "engine": {
-      "modules": 37,
+      "modules": 39,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",
+        "plugins",
         "gates",
         "routing",
         "quality-gates",
@@ -39,6 +40,12 @@
     "agents": 6,
     "commands": 2,
     "workflows": 1
+  },
+  "anvilos-settings": {
+    "skills": 0,
+    "agents": 0,
+    "commands": 1,
+    "workflows": 0
   },
   "anvilos-seo": {
     "skills": 20,

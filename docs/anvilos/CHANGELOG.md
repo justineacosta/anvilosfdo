@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.7.0 — Settings UI (2026-12-13)
+GitHub release: [v0.7.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.7.0). Tag `v0.7.0`.
+
+- **Set up Anvilos without editing JSON:** `/anvilos-core:settings` (a new command and the `anvilos-settings` skill: 87 skills, and 24 commands with the panel) walks through presets, autonomy, gates per job size, budgets and which Anvilos plugins are on, with selection menus. It shows every change as old → new and saves only after you confirm. The router menu ("use anvilos") lists it.
+- **A settings panel beside the chat:** the new eighth plugin, `anvilos-settings`, opened with `/anvilos-settings:panel`. It has tabs for Preset, General, Gates, Budgets and Plugins, a pending-change count, then Preview and Save. A one-time toast points to it in a project with no `.anvilos/config.json`. It is a function-hook plugin, verified on Claude Code 2.1.346; older builds don't load it, and the command above covers them.
+- **Engine `config` command (the only writer):** `config show`, `presets`, `preview` and `apply --expect <fingerprint>` for `.anvilos/config.json`; `config plugins` and `config plugins preview|apply` for `enabledPlugins` in local, project or user Claude Code settings.
+  - Changes merge: objects merge, arrays replace, `null` removes a key.
+  - Previews compare effective settings, defaults included.
+  - A save is refused if the file changed since the preview (`STALE`).
+  - Unknown keys are kept, and writes are atomic.
+  - New engine modules `settings.mjs` and `claude-settings.mjs` (39), and data file `plugins`.
+- **Guardrails:**
+  - Every job size keeps the scope and release gates (`GUARDRAIL`).
+  - Autonomy stays at 1–4 (`INVALID`).
+  - anvilos-core can't be turned off (`CORE_REQUIRED`).
+  - Guarded-command patterns are read-only in the UI.
+  - A hand-edited config that already drops a locked gate still loads, `status` shows `configWarnings`, and the UI won't save until the gate is restored.
+- **Presets:** Balanced (today's defaults), Lean (standard jobs at scope + release, fewer dispatches and retries, token and cost caps of 1.5M/$3, 6M/$12 and 15M/$30), and Strict (more gates, one parallel writer, two retries).
+- **Token and cost limits in the schema:** `budgets.<size>.estimatedTokens` and `estimatedCostUsd`. The engine already enforced them; they are now documented and validated. They use metered numbers after `budget meter --record`.
+- **Plugin boundary exception:** `anvilos-settings` is the only non-core plugin that runs the engine, and only its `config` group. `anvilos-tests/settings-panel.test.mjs` enforces this, and ORCHESTRATOR and SECURITY-MODEL record it.
+- **Fixed after the final review:**
+  - `config show` now agrees with what the engine loads. A config with a UTF-8 BOM loads everywhere; before, `loadConfig` refused it. Schema errors are listed as `invalid`, and a wrong-typed file no longer crashes the text view.
+  - Balanced and Strict clear the token and cost caps a Lean preset wrote.
+  - `config plugins preview` warns when a narrower scope overrides the change, and refuses the same plugin in `--enable` and `--disable`.
+  - In the panel:
+    - engine calls never hang it (a spawn failure or timeout becomes an error, and core is looked up again);
+    - a failed or stale save keeps your edits;
+    - capability preference is editable;
+    - edit-view buttons have no hotkeys, so typing can't press Cancel.
+- **Fixed in the live test:** Claude Code refused to load the panel's hooks module, so the pane never opened. A local variable named `on` hid the `on` that registers hooks, and the panel's helpers were defined inside `register`, where Claude Code doesn't allow passing `$`. The helpers now sit at the top of the module, the engine is located again on each call, and environment reads use literal names. A test now fails if `on`, `$` or `next` is redeclared. The fallback in `/anvilos-settings:panel` now says the plugin hasn't loaded, instead of saying Claude Code is too old.
+  - New `/anvilos-settings` command: the plugin answers it itself, so the pane opens straight from your keystroke. `claude plugin test` now draws every tab on all four surfaces and drives both ways of opening the pane.
+  - The engine (`cli.mjs`) did nothing, and exited 0, when started through a symlink or junction, because it compared the start-up path with its own path without resolving links. It now compares real paths. The panel showed this as "engine exited with code 0".
+- **Docs:** the usage guide (§2.4 settings, the command tables, limits; the out-of-date "metering is roadmap P4" line is gone), README, ANVILOS.md, CLI, the engine reference, COMPATIBILITY, SECURITY-MODEL, ORCHESTRATOR, the core README and a new plugin README. The spike notes are in `docs/anvilos/specs/spike-settings-panel.md`.
+
 ## 0.6.0 — Efficiency (2026-12-13)
 GitHub release: [v0.6.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.6.0). Tag `v0.6.0`.
 

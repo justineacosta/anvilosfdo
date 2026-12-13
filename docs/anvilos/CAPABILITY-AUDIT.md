@@ -30,8 +30,8 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 86 |
-| Commands | 22 |
+| Skills | 87 |
+| Commands | 24 |
 | Native workflows | 13 |
 | Playbooks | 24 |
 | Hooks | 3 |
@@ -106,6 +106,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 |---|---|---|
 | anvilos-core:agent-authoring | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and ef | plugins/anvilos-core/skills/agent-authoring/SKILL.md |
 | anvilos-core:anvilos | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "a | plugins/anvilos-core/skills/anvilos/SKILL.md |
+| anvilos-core:anvilos-settings | Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets ( | plugins/anvilos-core/skills/anvilos-settings/SKILL.md |
 | anvilos-core:anvilos-status | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actio | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
 | anvilos-core:challenge-mode | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores | plugins/anvilos-core/skills/challenge-mode/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with r | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |
@@ -203,6 +204,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-core:improve | Run a delivery retrospective and propose engineering improvements (Delivery Intelligence Q10). | plugins/anvilos-core/commands/improve.md |
 | anvilos-core:plan | Analyse a request and produce an approved delivery plan (no implementation). | plugins/anvilos-core/commands/plan.md |
 | anvilos-core:resume | Resume an Anvilos delivery after an interruption. | plugins/anvilos-core/commands/resume.md |
+| anvilos-core:settings | Set up or change Anvilos settings (presets, autonomy, gates, budgets, plugins) with a preview before saving. | plugins/anvilos-core/commands/settings.md |
 | anvilos-core:status | Show where the active Anvilos delivery stands and what capabilities are available. | plugins/anvilos-core/commands/status.md |
 | anvilos-domain-packs:domain | Route a product-domain engineering task. | plugins/anvilos-domain-packs/commands/domain.md |
 | anvilos-engineering:canvas | Plan a visual feature with an annotatable canvas. | plugins/anvilos-engineering/commands/canvas.md |
@@ -217,6 +219,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-quality:test | Plan or run risk-based tests and record the results as evidence. | plugins/anvilos-quality/commands/test.md |
 | anvilos-seo:audit | Run a site-wide SEO audit. | plugins/anvilos-seo/commands/audit.md |
 | anvilos-seo:page | Review a single page for SEO. | plugins/anvilos-seo/commands/page.md |
+| anvilos-settings:panel | Open the Anvilos settings panel beside the chat (presets, autonomy, gates, budgets, plugins), previewed before | plugins/anvilos-settings/commands/panel.md |
 
 ## Native workflows
 

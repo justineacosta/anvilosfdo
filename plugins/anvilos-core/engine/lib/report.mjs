@@ -12,6 +12,7 @@ import { replaceGenerated } from './markers.mjs';
 import { readDeliveryFile, writeDeliveryFile, paths } from './store.mjs';
 import { challengeSummary, clockText, SECURE_ACTION, OVER_ACTION } from './challenge.mjs';
 import { existsSync, readdirSync } from 'node:fs';
+import { readConfigFile, checkGuardrails } from './settings.mjs';
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 
@@ -32,8 +33,15 @@ export function status(state, _ctx) {
     readiness: state.acceptance.releaseReadiness, acceptance: state.acceptance,
     risks: riskSummary(state), budget: state.budget, issues: state.issues, nextActions: [...derived, ...state.nextActions],
     ...(challenge ? { challenge } : {}),
+    configWarnings: configWarnings(_ctx?.projectDir),
     updatedAt: state.updatedAt,
   };
+}
+
+/** Guardrail warnings for a hand-edited .anvilos/config.json (scope/release dropped); never throws. */
+function configWarnings(projectDir) {
+  if (!projectDir) return [];
+  try { return checkGuardrails(readConfigFile(projectDir).raw); } catch { return []; }
 }
 
 /** Compact context block (≤ 25 lines) for agents and the SessionStart hook. */
@@ -57,6 +65,7 @@ export function briefStatus(state, ctx) {
     const pending = state.design.changes.filter(c => c.status === 'pending').length;
     lines.push(`Design: ${state.design.source.title} · ${state.design.screens.filter(x => !x.retired).length} screens · ${pending} pending change(s)`);
   }
+  if (s.configWarnings.length) lines.push(`Config: ${s.configWarnings.length} warning(s): ${s.configWarnings.join('; ')} (restore with /anvilos-core:settings)`);
   for (const i of s.issues.slice(-6)) lines.push(`Issue: ${i}`);
   for (const a of s.nextActions.slice(0, 4)) lines.push(`Next: ${a}`);
   if (s.status === 'completed') lines.push('Next: delivery completed. Production release and client acceptance are separate decisions (`approve --op deploy`, `accept --client`).');

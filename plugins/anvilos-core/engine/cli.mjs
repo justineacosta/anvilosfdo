@@ -2,8 +2,8 @@
 // Anvilos delivery engine CLI. The engine is the single writer of .anvilos/deliveries/<id>/.
 // Exit codes: 0 ok, 1 usage/IO/schema error, 2 rule refusal, 3 delivery paused by budget breach.
 import path from 'node:path';
-import { pathToFileURL, fileURLToPath } from 'node:url';
-import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { readFileSync, realpathSync } from 'node:fs';
 import { EngineError } from './lib/errors.mjs';
 import { loadConfig } from './lib/store.mjs';
 
@@ -41,6 +41,7 @@ export const COMMANDS = {
   score: () => import('./commands/score.mjs'),
   submission: () => import('./commands/submission.mjs'),
   export: () => import('./commands/export.mjs'),
+  config: () => import('./commands/config.mjs'),
 };
 
 export function parseArgs(argv) {
@@ -104,7 +105,14 @@ export async function main(argv) {
   return mod.default(rest, makeCtx(flags));
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+// Compare real paths: started through a symlink or junction, argv[1] and import.meta.url name the same file differently.
+function isMain() {
+  if (!process.argv[1]) return false;
+  const real = (p) => { try { return realpathSync(p); } catch { return path.resolve(p); } };
+  return real(process.argv[1]) === real(fileURLToPath(import.meta.url));
+}
+
+if (isMain()) {
   main(process.argv.slice(2)).then(
     (code) => { process.exitCode = code ?? 0; },
     (err) => {

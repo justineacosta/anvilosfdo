@@ -193,7 +193,7 @@ test('PENDING never exceeds PENDING_CAP', () => {
   assert.ok(PENDING.size <= PENDING_CAP, `PENDING has ${PENDING.size} skills; the cap is ${PENDING_CAP}`);
 });
 
-const ENGINE_GROUPS = 'task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project|registry|status|debt|budget|delivery|recover|checkpoint|guard|canvas|approvals|reject|accept';
+const ENGINE_GROUPS = 'config|task|evidence|approve|req|cr|risk|artifact|quality|contract|report|impact|design|project|registry|status|debt|budget|delivery|recover|checkpoint|guard|canvas|approvals|reject|accept';
 test('no non-core skill calls the engine directly (cli path, ENGINE placeholder or anvilos wrapper)', () => {
   const wrapper = new RegExp('`anvilos (' + ENGINE_GROUPS + ') ');
   for (const s of SKILLS.filter(x => x.plugin !== 'anvilos-core')) {

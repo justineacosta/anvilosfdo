@@ -68,7 +68,7 @@ export function load(projectDir, id) {
   return state;
 }
 
-function atomicWrite(file, text) {
+export function atomicWrite(file, text) {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });
@@ -206,7 +206,7 @@ export function loadConfig(projectDir) {
   const f = path.join(anvilosRoot(projectDir), 'config.json');
   if (!existsSync(f)) return defaultConfig();
   let cfg;
-  try { cfg = JSON.parse(readFileSync(f, 'utf8')); }
+  try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } // Windows editors write a BOM
   catch { throw new EngineError('BAD_CONFIG', `config is not valid JSON: ${f}`, 1); }
   const errors = validateConfig(cfg);
   if (errors.length) throw new EngineError('BAD_CONFIG', `invalid config (${f}): ${errors.join('; ')}`, 1);

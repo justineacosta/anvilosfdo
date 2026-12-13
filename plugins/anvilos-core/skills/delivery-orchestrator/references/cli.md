@@ -164,6 +164,22 @@ Review gates count only **independent**, **current** reviews: the reviewer must 
 
 `debt [--out <project-relative path>]` lists `shortcut:` / `anvilos-debt:` markers in project files (never `.env` files), each with its `| upgrade when: <trigger>` if present. `--out` saves the JSON report and refuses to overwrite or write outside the project.
 
+### `config`: project settings with preview-then-save (0.7.0)
+
+The only writer of `.anvilos/config.json`; `/anvilos-core:settings` and the `anvilos-settings` panel both use it. Needs no delivery.
+
+| Action | Does |
+|---|---|
+| `config show` | Effective settings (defaults filled in), each leaf's source (`file`/`default`), unknown top-level keys, guardrail warnings |
+| `config presets` | `balanced` (the defaults), `lean`, `strict` |
+| `config preview (--input <file\|-> \| --preset <name>)` | Merges the change (objects merge, arrays replace, `null` deletes), validates it and checks the guardrails, then prints `path: before → after` and a `fingerprint`. Writes nothing |
+| `config apply (--input … \| --preset …) --expect <fingerprint>` | Writes only if the file still matches the preview; unknown keys are kept; 2-space JSON |
+
+| `config plugins` | Each Anvilos plugin's `enabledPlugins` value in local, project and user Claude Code settings, the effective state (narrowest scope wins) and `installScope` (narrowest scope where anvilos-core is on) |
+| `config plugins preview\|apply --enable a,b --disable c [--scope local\|project\|user] [--expect <fp>]` | Same preview/apply rules for plugin toggles in one settings file (default: `installScope`, else `project`); every other key is kept; `CORE_REQUIRED` refuses disabling anvilos-core. The user's settings folder honours `CLAUDE_CONFIG_DIR` |
+
+Refusals exit 2 with `{ ok:false, code, reasons }` under `--json`: `STALE` (the file changed since the preview), `INVALID` (schema), `GUARDRAIL` (a size's gate list lacks `scope` or `release`). An invalid-JSON config exits 1 and is never overwritten.
+
 ### `design`: Claude Design canvas handoff
 
 These commands work only on **local snapshots**. The `anvilos-engineering:claude-design-handoff` skill downloads a canvas with the artifacts tools into a folder (`project/canvas.json`, `project/*.dc.html`, `project/ds/<folder>/tokens.json|tokens.css|README.md|*.css`) plus a `manifest.json` (`source {slug, url, version, title}`, `takenAt`, `files [{path, sha256, size}]`, `excluded [{path, sha256, reason}]`). The engine verifies every file against the manifest, then copies it to `design/snapshots/<NNN>/` in the delivery folder.

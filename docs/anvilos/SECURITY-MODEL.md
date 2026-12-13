@@ -80,6 +80,15 @@ Respect site authorization, robots directives, rate limits, platform terms, and 
 
 `export managed-agents` only writes files into the folder the user names; it never calls the Managed Agents API or runs `ant apply`, and refuses to overwrite existing files without `--force`. Exported agents keep their Anvilos tool limits (tools they lack are disabled in `agent_toolset_20260401`) and both web tools are off. The system prompt says that no Anvilos engine, gates or evidence exist inside a Managed Agents session. Only bundled Anvilos skills are copied. Managed Agents is a beta, not eligible for zero data retention or HIPAA, and keeps session history until deleted; the skill tells the user before they apply.
 
+## Settings UI (0.7.0)
+
+`/anvilos-core:settings` and the `anvilos-settings` panel change two kinds of file: `.anvilos/config.json`, and the `enabledPlugins` entries in Claude Code settings (local, project or user). Both go through the engine's `config` command only.
+- **Preview, then save:** `apply` needs the fingerprint from `preview`, which covers the current file text and the change. If the file changed in between, the save is refused (`STALE`). Every other key in either file is kept, and writes are atomic.
+- **No setting relaxes approvals:** a size's gate list must keep `scope` and `release` (`GUARDRAIL`), autonomy stays at 1–4, and `anvilos-core` can't be turned off (`CORE_REQUIRED`). A hand-edited config that already drops a locked gate still loads, but `status` warns about it and the UI won't save until the gate is restored.
+- **Guarded-command patterns** (`sensitiveOperations.extraPatterns`) are read-only in the UI, so a menu pick can't widen what the guard lets through.
+- **Plugin boundary exception:** the panel is the only non-core code that runs the engine, and only its `config` group (`anvilos-tests/settings-panel.test.mjs`). It runs `node <anvilos-core>/engine/cli.mjs` with an argv array (no shell), from a core folder it finds next to itself, in the plugin cache or in `installed_plugins.json`.
+- **Not authentication:** like approvals, the UI records what was pressed or typed in the session. It can't tell who did it.
+
 ## Limitations
 
 Anvilos is a developer workflow framework, not a security certification, legal compliance product, or guarantee against model/tool errors. Human review remains necessary for high-impact decisions.

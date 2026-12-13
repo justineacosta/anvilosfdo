@@ -5,13 +5,19 @@
   },
   "metadata": {
     "description": "Anvilos — a modular Claude Code software engineering operating system",
-    "version": "0.6.0"
+    "version": "0.7.0"
   },
   "plugins": [
     {
       "name": "anvilos-core",
       "source": "./plugins/anvilos-core",
       "description": "Full Delivery Orchestrator (deterministic delivery engine, Delivery Intelligence Contract, approvals, evidence, quality gates, recovery) plus core methodology, workflow state, skill authoring and governance.",
+      "strict": true
+    },
+    {
+      "name": "anvilos-settings",
+      "source": "./plugins/anvilos-settings",
+      "description": "Settings panel beside the chat: presets, autonomy, gates, budgets and which Anvilos plugins are on, previewed before saving through anvilos-core's config command. Needs a Claude Code build with function-hook plugins; /anvilos-core:settings works everywhere.",
       "strict": true
     },
     {

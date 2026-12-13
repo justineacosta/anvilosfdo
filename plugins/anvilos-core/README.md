@@ -17,5 +17,6 @@ Install this plugin from the local Anvilos marketplace with the Anvilos installe
 **Entry points:**
 - Slash commands such as `/anvilos-core:delivery <goal>`.
 - Plain words such as "use anvilos" or "use anvilos to <task>", which load the `anvilos` router skill.
+- `/anvilos-core:settings` to set up or change Anvilos settings (presets, gates, budgets, which plugins are on), with a preview before saving. The `anvilos-settings` plugin adds the same settings as a panel beside the chat.
 
 This plugin does not auto-install external services or grant permissions.

@@ -16,7 +16,7 @@ test.after(() => cleanup(emptyHome));
 test('scan of this repo finds the v0.1.0 inventory', () => {
   const reg = bundled();
   const count = (kind) => reg.entries.filter(e => e.source === 'bundled' && e.kind === kind).length;
-  assert.equal(count('skill'), 86, `skills ${count('skill')}`); // 0.6.0: 7 merges, 8 methods folded into engineering-methods, managed-agents-export added
+  assert.equal(count('skill'), 87, `skills ${count('skill')}`); // 0.6.0: 7 merges, 8 methods folded into engineering-methods, managed-agents-export added; 0.7.0: anvilos-settings
   assert.equal(count('agent'), 57);
   assert.ok(count('command') >= 18);
   assert.equal(count('workflow'), 13);
