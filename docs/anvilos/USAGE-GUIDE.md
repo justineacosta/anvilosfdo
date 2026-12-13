@@ -445,6 +445,7 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 | `/anvilos-core:impact <targets>` | `/anvilos-core:impact src/billing/*.ts invoiceTotal` | Q03 impact: references, tests, owning tasks, regression and compatibility analysis. Drafts a change request if approved scope would change |
 | `/anvilos-core:improve [id]` | `/anvilos-core:improve` | Retrospective (Q10) from the recorded history. Proposes improvements but **never edits policies, gates or permissions** |
 | `/anvilos-core:challenge [description]` | `/anvilos-core:challenge A 3-hour prediction challenge, accuracy, target 0.8` | Timed challenge: confirms the details, starts the deadline clock, records fingerprinted scores, checks the submission format and runs the honesty guard. Never uploads anything |
+| `/anvilos-core:settings [section \| preset <name>]` | `/anvilos-core:settings preset lean` | Guided settings: presets, autonomy, gates per job size, budgets (including token and cost limits) and which Anvilos plugins are on. Shows old → new and saves only after you confirm. Scope and release gates always stay on |
 | `/anvilos-core:debt [--out <path>]` | `/anvilos-core:debt --out docs/debt.json` | Lists `shortcut:` / `anvilos-debt:` markers in code and flags those without an `\| upgrade when: <trigger>` |
 
 ### anvilos-engineering
@@ -845,12 +846,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-core
 
-**Skills (14)**
+**Skills (15)**
 
 | Skill | What it is for |
 |---|---|
 | `agent-authoring` | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort. Use when creating or… |
 | `anvilos` | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start… |
+| `anvilos-settings` | Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets (including token and cost… |
 | `anvilos-status` | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use for… |
 | `challenge-mode` | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores, a submission check and an… |
 | `change-impact-analysis` | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with regression risks from engine… |

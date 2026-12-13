@@ -1,8 +1,8 @@
 {
   "anvilos-core": {
-    "skills": 14,
+    "skills": 15,
     "agents": 6,
-    "commands": 9,
+    "commands": 10,
     "workflows": 5,
     "engine": {
       "modules": 39,

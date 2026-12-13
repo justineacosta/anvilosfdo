@@ -90,7 +90,7 @@ At any time, `/anvilos-core:status` shows where a delivery stands. After an inte
 
 ## What's inside
 
-7 plugins with 86 skills, 57 specialist agents, all with full contracts (16 routed by default), 22 slash commands, 13 dynamic workflows, 24 playbooks, 9 templates and 11 integration guides. Every one is listed, with an example, in the [usage guide](docs/anvilos/USAGE-GUIDE.md).
+7 plugins with 87 skills, 57 specialist agents, all with full contracts (16 routed by default), 23 slash commands, 13 dynamic workflows, 24 playbooks, 9 templates and 11 integration guides. Every one is listed, with an example, in the [usage guide](docs/anvilos/USAGE-GUIDE.md).
 
 | Plugin | What it covers |
 |---|---|
