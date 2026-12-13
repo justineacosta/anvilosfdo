@@ -56,6 +56,6 @@ For "online will maker", the user names two competitors and supplies saved pages
 
 ## Handoffs
 - Link profiles → `anvilos-seo:seo-backlinks`.
-- Briefs for gap pages → `anvilos-seo:seo-content-brief`.
+- Briefs for gap pages → `anvilos-seo:seo-content`.
 - Topic architecture → `anvilos-seo:seo-topic-clusters`.
 - Competitor analysis agent → `anvilos-seo:seo-competitor`.

@@ -6,8 +6,11 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './helpers/fixture.mjs';
 
-/** The 90 skills that were template text when this project started (the rewrite scope). */
+/** The 90 skills that were template text when this project started (the rewrite scope), kept as a historical record;
+ * 0.6.0 merged or replaced 15 of them and added the engineering-methods fallback. */
 export const REWRITE_SCOPE = new Set([
+  'anvilos-core:engineering-methods',
+  'anvilos-domain-packs:ai-engineering',
   'anvilos-domain-packs:ai-agent-engineering',
   'anvilos-domain-packs:ai-automation-engineering',
   'anvilos-domain-packs:crm-cms-engineering',
@@ -108,10 +111,7 @@ export const PENDING = new Set([
 export const PENDING_CAP = 0;
 
 /** Methodology skills kept as concise fallbacks (an installed equivalent such as superpowers is preferred). */
-export const FALLBACKS = new Set([
-  'anvilos-core:brainstorming', 'anvilos-core:writing-plans', 'anvilos-core:executing-plans', 'anvilos-core:test-driven-development',
-  'anvilos-core:systematic-debugging', 'anvilos-core:subagent-driven-development', 'anvilos-core:finishing-a-development-branch', 'anvilos-core:worktree-management',
-]);
+export const FALLBACKS = new Set(['anvilos-core:engineering-methods']);
 
 const TEMPLATE = ['Use this capability only when its outcome is relevant', 'Inputs to establish', 'Shared operating contract'];
 const SECTIONS = ['Purpose', 'When to use', 'Method', 'Decision rules', 'Checklist', 'Anti-patterns', 'Verification and evidence', 'Example', 'Handoffs'];

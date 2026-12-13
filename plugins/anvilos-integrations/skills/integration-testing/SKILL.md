@@ -60,5 +60,5 @@ A shipping-rates integration: the fast suite uses an HTTP fake built from the pr
 ## Handoffs
 - Provider client and retry design → `anvilos-integrations:integration-engineering`.
 - Webhook receivers → `anvilos-integrations:webhook-engineering`.
-- Test infrastructure and containers → `anvilos-quality:test-automation-engineering`.
+- Test infrastructure and containers → `anvilos-quality:testing-qa`.
 - Provider usage review → `anvilos-integrations:provider-contract-reviewer`.

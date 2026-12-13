@@ -29,7 +29,7 @@ Specialist for CRM and CMS integrations: content models, field mapping, sync dir
 
 ## Skills
 - `anvilos-domain-packs:crm-cms-engineering`
-- `anvilos-integrations:external-service-integration`
+- `anvilos-integrations:integration-engineering`
 
 ## Tools
 Read, Grep and Glob (read-only).

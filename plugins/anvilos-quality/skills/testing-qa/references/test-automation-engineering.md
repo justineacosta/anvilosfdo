@@ -1,11 +1,4 @@
----
-name: test-automation-engineering
-description: >-
-  Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data and
-  environments, end-to-end harnesses, CI wiring, speed and flake control. Use when setting up automated testing,
-  when the suite is slow or flaky, or when tests are hard to write.
----
-
+<!-- Merged into anvilos-quality:testing-qa in 0.6.0 (was anvilos-quality:testing-qa). -->
 # Test Automation Engineering
 
 ## Purpose
@@ -15,7 +8,7 @@ Make tests cheap to write, fast to run and trustworthy: when the suite is green 
 - A project has no automated tests or no CI test run yet.
 - The suite is slow, flaky, order-dependent or hard to extend.
 - End-to-end, contract or integration test harnesses need setting up.
-- Not for deciding what to test for a feature: use `anvilos-quality:testing-qa`. Not for writing one feature's tests test-first: use `anvilos-core:test-driven-development`.
+- Not for deciding what to test for a feature: use `anvilos-quality:testing-qa`. Not for writing one feature's tests test-first: use `test-driven-development` (installed, else `anvilos-core:engineering-methods`).
 
 ## Method
 1. **Survey what exists:** test runner, layout, how tests get data and services, run time per layer, and the flake history (CI reruns, skipped tests).

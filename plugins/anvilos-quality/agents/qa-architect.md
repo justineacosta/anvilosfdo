@@ -28,7 +28,6 @@ QA architect for the delivery.
 
 ## Skills
 - `anvilos-quality:testing-qa`
-- `anvilos-quality:test-automation-engineering`
 - `anvilos-quality:release-quality-gates`
 
 ## Tools

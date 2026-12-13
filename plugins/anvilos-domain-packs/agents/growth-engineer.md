@@ -30,7 +30,7 @@ Implementer for growth features: analytics events, experiments, feature flags, o
 ## Skills
 - `anvilos-domain-packs:growth-marketing-engineering`
 - `anvilos-quality:privacy-data-governance`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 
 ## Tools
 Read, Grep, Glob, Write, Edit and Bash, limited to the task's owned paths and verification commands.

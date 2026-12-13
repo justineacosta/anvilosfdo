@@ -16,7 +16,7 @@ test.after(() => cleanup(emptyHome));
 test('scan of this repo finds the v0.1.0 inventory', () => {
   const reg = bundled();
   const count = (kind) => reg.entries.filter(e => e.source === 'bundled' && e.kind === kind).length;
-  assert.ok(count('skill') >= 95, `skills ${count('skill')}`);
+  assert.equal(count('skill'), 85, `skills ${count('skill')}`); // 0.6.0: 7 merges and 8 methods folded into engineering-methods
   assert.equal(count('agent'), 57);
   assert.ok(count('command') >= 18);
   assert.equal(count('workflow'), 13);
@@ -55,11 +55,25 @@ test('installed plugin overrides bundled for bare name per preference', () => {
     assert.equal(b.source, 'installed');
     assert.equal(b.qualifiedName, 'superpowers:brainstorming');
     assert.equal(b.description, 'Explore ideas before building.');
-    const ov = reg.overlaps.find(o => o.name === 'brainstorming' && o.kind === 'skill');
-    assert.ok(ov.entries.includes('superpowers:brainstorming') && ov.entries.includes('anvilos-core:brainstorming'));
+    // 0.6.0: no bundled copy any more, so the installed skill wins whatever the preference order.
     const bundledFirst = { ...cfg, capabilityPreference: ['bundled', 'installed', 'project'] };
-    assert.equal(findCapability(reg, 'brainstorming', 'skill', bundledFirst).qualifiedName, 'anvilos-core:brainstorming');
+    assert.equal(findCapability(reg, 'brainstorming', 'skill', bundledFirst).qualifiedName, 'superpowers:brainstorming');
   } finally { cleanup(home); }
+});
+
+test('core methods fall back to anvilos-core:engineering-methods when nothing is installed', () => {
+  const reg = scanCapabilities({ marketplaceRoot: REPO_ROOT, pluginsHome: path.join(emptyHome, 'none'), projectDir: null });
+  for (const m of ['brainstorming', 'writing-plans', 'test-driven-development', 'systematic-debugging', 'anvilos-core:worktree-management']) {
+    const e = findCapability(reg, m, 'skill', cfg);
+    assert.equal(e.qualifiedName, 'anvilos-core:engineering-methods', m);
+    assert.equal(e.method, m.replace('anvilos-core:', ''));
+  }
+  assert.equal(findCapability(reg, 'brainstorming', 'agent', cfg), null, 'agents never fall back');
+  assert.equal(findCapability(reg, 'superpowers:brainstorming', 'skill', cfg), null, 'other plugins never fall back');
+  assert.equal(findCapability(reg, '$comment', 'skill', cfg), null);
+  const r = route(reg, 'defect', cfg);
+  assert.ok(r.primary.some(e => e.qualifiedName === 'anvilos-core:engineering-methods' && e.method === 'systematic-debugging'));
+  assert.ok(!r.unavailable.includes('systematic-debugging'));
 });
 
 test('unreadable plugins home → installedStatus unknown, no throw', () => {

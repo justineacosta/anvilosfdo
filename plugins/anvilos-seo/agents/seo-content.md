@@ -30,7 +30,6 @@ Content-quality specialist: intent satisfaction, accuracy, freshness, originalit
 ## Skills
 - `anvilos-seo:seo-content`
 - `anvilos-seo:seo-page`
-- `anvilos-seo:seo-sxo`
 
 ## Tools
 Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.

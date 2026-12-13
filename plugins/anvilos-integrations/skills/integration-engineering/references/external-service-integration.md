@@ -1,11 +1,4 @@
----
-name: external-service-integration
-description: >-
-  Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development,
-  official SDKs, webhooks with signature checks, rate limits, error handling, cost and data-sharing review. Use when adding
-  or changing a dependency on an external provider's API.
----
-
+<!-- Merged into anvilos-integrations:integration-engineering in 0.6.0 (was anvilos-integrations:integration-engineering). -->
 # External Service Integration
 
 ## Purpose

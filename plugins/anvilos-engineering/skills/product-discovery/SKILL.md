@@ -60,5 +60,5 @@ Request: "Add a reporting dashboard." Discovery finds the real users are agency 
 ## Handoffs
 - Requirements and acceptance criteria → `anvilos-engineering:requirements-engineering`.
 - Roadmap and prioritisation → `anvilos-domain-packs:product-management`.
-- Ideas and approach exploration → `anvilos-core:brainstorming`.
+- Ideas and approach exploration → `brainstorming` (installed, else `anvilos-core:engineering-methods`).
 - Product analysis agent → `anvilos-engineering:product-analyst`.

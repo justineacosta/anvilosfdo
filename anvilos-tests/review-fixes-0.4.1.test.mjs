@@ -56,11 +56,11 @@ test('parallel work: task plan is not claimed to find overlaps, and worktree ove
   const p = read('plugins/anvilos-core/skills/parallel-agent-work/SKILL.md');
   assert.doesNotMatch(p, /cycles, overlaps/);
   assert.match(p, /both tasks/i);
-  assert.match(read('plugins/anvilos-core/skills/worktree-management/SKILL.md'), /both tasks/i);
+  assert.match(read('plugins/anvilos-core/skills/engineering-methods/references/worktree-management.md'), /both tasks/i);
 });
 
 test('executing-plans stops for the full list of sensitive operations', () => {
-  const t = read('plugins/anvilos-core/skills/executing-plans/SKILL.md');
+  const t = read('plugins/anvilos-core/skills/engineering-methods/references/executing-plans.md');
   for (const w of ['production', 'destructive', 'migration', 'credential', 'publishing', 'external-write', 'financial']) assert.match(t, new RegExp(w), `executing-plans must name ${w}`);
 });
 

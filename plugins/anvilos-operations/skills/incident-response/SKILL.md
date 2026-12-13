@@ -15,7 +15,7 @@ Restore service safely and quickly, keep everyone informed, and learn enough fro
 - Users are affected: errors, outages, data problems, a security compromise or a failed release.
 - An alert or report suggests a critical service is degrading.
 - Writing the postmortem after an incident.
-- Not for planned releases and rollbacks without an incident: use `anvilos-operations:deployment-release`. Not for designing resilience in advance: use `anvilos-quality:reliability-review`.
+- Not for planned releases and rollbacks without an incident: use `anvilos-operations:release-management`. Not for designing resilience in advance: use `anvilos-quality:reliability-review`.
 
 ## Method
 1. **Assess and set severity** from evidence: who is affected, how many, which function, since when, and whether data or security is involved. For example, SEV1: core function down for many users or data at risk; SEV2: major degradation; SEV3: minor or partial.
@@ -60,7 +60,7 @@ Checkout errors jump to 30% at 14:05. Evidence: a deploy at 14:01 and errors ref
 
 ## Handoffs
 - Monitoring and alerting gaps → `anvilos-operations:observability-operations`.
-- Rollbacks and hotfix releases → `anvilos-operations:deployment-release`.
+- Rollbacks and hotfix releases → `anvilos-operations:release-management`.
 - Security compromise → `anvilos-quality:security-engineering`.
-- Bug diagnosis after recovery → `anvilos-core:systematic-debugging`.
+- Bug diagnosis after recovery → `systematic-debugging` (installed, else `anvilos-core:engineering-methods`).
 - Incident coordination agent → `anvilos-operations:incident-commander`.

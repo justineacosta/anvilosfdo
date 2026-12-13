@@ -33,7 +33,7 @@ test('workflow-authoring describes WORKFLOW-CATALOG and resumability accurately'
 });
 
 test('ai-automation calibrates its confidence threshold on the labelled set', () => {
-  assert.match(read('plugins/anvilos-domain-packs/skills/ai-automation-engineering/SKILL.md'), /calibrate the (confidence )?threshold on the labelled set/i);
+  assert.match(read('plugins/anvilos-domain-packs/skills/ai-engineering/references/ai-automation-engineering.md'), /calibrate the (confidence )?threshold on the labelled set/i);
 });
 
 test('skill-authoring writes the repo form of registry audit', () => {

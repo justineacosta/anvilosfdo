@@ -28,8 +28,7 @@ Architect for LLM agents and automations: tool surfaces, autonomy limits, evalua
 - Agent design (tools, permissions, autonomy table, eval plan) as an `architecture` or `adr` artifact draft; agent-result JSON.
 
 ## Skills
-- `anvilos-domain-packs:ai-agent-engineering`
-- `anvilos-domain-packs:ai-automation-engineering`
+- `anvilos-domain-packs:ai-engineering`
 - `anvilos-quality:threat-modeling`
 
 ## Tools

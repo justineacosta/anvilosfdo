@@ -1,11 +1,4 @@
----
-name: seo-sxo
-description: >-
-  Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, that
-  the page lets them finish their task quickly, that trust signals are present, and that the next step is clear, using
-  analytics and Search Console data the user supplies. Use when organic visitors arrive but bounce or don't convert.
----
-
+<!-- Merged into anvilos-seo:seo-page in 0.6.0 (was anvilos-seo:seo-page). -->
 # Search Experience (SXO)
 
 ## Purpose

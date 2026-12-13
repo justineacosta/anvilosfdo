@@ -1,19 +1,10 @@
----
-name: finishing-a-development-branch
-description: >-
-  Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the user the
-  choices (merge locally, push and open a pull request, or keep the branch) and carry out only what they pick, with
-  cleanup that never destroys uncommitted work. Use when implementation is complete. Stand-alone fallback; an installed
-  equivalent (for example superpowers' finishing-a-development-branch) is preferred.
----
-
 # Finishing a Development Branch
 
 ## Purpose
 Integrate completed work the way the user chooses, only after it's verified, and without losing anything along the way.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `finishing-a-development-branch` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Run the full test suite** on the branch as it is now; if anything fails, report the failures and stop.
@@ -40,6 +31,6 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - Report the PR link, merge commit or branch location as observed.
 
 ## Handoffs
-- Worktree cleanup → `anvilos-core:worktree-management`.
+- Worktree cleanup → `worktree-management` (installed, else [engineering-methods](worktree-management.md)).
 - Release after merge → `anvilos-operations:release-management`.
 - Delivery closure and retrospective → `anvilos-core:delivery-retrospective`.

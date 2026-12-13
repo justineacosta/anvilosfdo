@@ -14,7 +14,7 @@ Deliver exactly what the requirement needs, completely: nothing speculative adde
 - Planning or implementing any change, especially when tempted to generalise.
 - Reviewing a diff that seems larger than its requirement.
 - Taking a deliberate shortcut under time pressure.
-- Not for deciding scope with the user: use `anvilos-core:brainstorming` or `anvilos-engineering:requirements-engineering`.
+- Not for deciding scope with the user: use `brainstorming` (installed, else `anvilos-core:engineering-methods`) or `anvilos-engineering:requirements-engineering`.
 
 ## Method
 1. **Restate the requirement** and its acceptance criteria; the change ends where they end.
@@ -56,6 +56,6 @@ Deliver exactly what the requirement needs, completely: nothing speculative adde
 Requirement: "export orders as CSV". The tempting design is a pluggable exporter supporting CSV, Excel and JSON. The minimal complete change is one CSV endpoint using the existing query, RFC 4180 quoting, a test with commas and quotes in names, and a docs line. Large exports are a known limit: `// shortcut: builds the file in memory | upgrade when: an account has more than 50,000 orders`. `debt` lists it, so it isn't forgotten.
 
 ## Handoffs
-- Scope questions → `anvilos-core:brainstorming`.
-- Test-first implementation → `anvilos-core:test-driven-development`.
+- Scope questions → `brainstorming` (installed, else `anvilos-core:engineering-methods`).
+- Test-first implementation → `test-driven-development` (installed, else `anvilos-core:engineering-methods`).
 - Review against the requirement → `anvilos-quality:code-review`.

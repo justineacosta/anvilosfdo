@@ -59,6 +59,6 @@ Checkout end-to-end test: the test creates a user and a product through the API,
 
 ## Handoffs
 - Test strategy and lower-level tests → `anvilos-quality:testing-qa`.
-- Suite infrastructure and CI → `anvilos-quality:test-automation-engineering`.
+- Suite infrastructure and CI → `anvilos-quality:testing-qa`.
 - Accessibility issues found while selecting → `anvilos-quality:accessibility-audit`.
 - Browser automation agent → `anvilos-integrations:browser-automation-specialist`.

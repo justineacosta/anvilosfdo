@@ -1,9 +1,8 @@
 ---
 name: seo-page
 description: >-
-  Audits a single page end to end: the query and intent it targets, title and meta description, headings, content
-  depth, internal links in and out, canonical and indexability, structured data and page experience, with concrete
-  edits. Uses meta_audit.py, link_extract.py and jsonld_audit.py on the saved page. Use for one specific page or template.
+  Audits one page end to end (intent, title, meta, headings, depth, links, canonical, structured data, page experience)
+  and its search experience from result to finished task. Use for single-page SEO and SXO reviews.
 ---
 
 # Page SEO
@@ -12,6 +11,7 @@ description: >-
 Make one page the best result for the query it targets: clear to search engines, useful to readers, and well connected to the rest of the site.
 
 ## When to use
+- Also covers search experience optimisation: results-to-landing match, task completion, trust signals and the next step (merged from `seo-sxo` in 0.6.0): follow [references/seo-sxo.md](references/seo-sxo.md).
 - A specific page or template underperforms or is being launched.
 - A stakeholder asks "how do we rank this page for X?".
 - Not for site-wide audits: use `anvilos-seo:seo-audit`. Not for content strategy across many pages: use `anvilos-seo:seo-topic-clusters`.

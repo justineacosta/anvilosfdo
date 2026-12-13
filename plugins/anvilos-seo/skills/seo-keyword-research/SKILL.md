@@ -14,7 +14,7 @@ Find the searches the site's audience actually makes that the business can serve
 - Planning content, a new section or a site restructure.
 - Deciding which page should target which queries (avoiding cannibalisation).
 - Explaining which opportunities matter most.
-- Not for writing a single page's brief: use `anvilos-seo:seo-content-brief`. Not for analysing traffic trends: use `anvilos-seo:seo-analytics`.
+- Not for writing a single page's brief: use `anvilos-seo:seo-content`. Not for analysing traffic trends: use `anvilos-seo:seo-analytics`.
 
 ## Method
 1. **Gather sources:** Search Console query exports, exports from keyword tools the user has, site-search logs, and the words customers use in support tickets and sales calls. Record each source and date.
@@ -57,6 +57,6 @@ A bookkeeping SaaS supplies a 90-day Search Console export and a keyword-tool ex
 
 ## Handoffs
 - Topic architecture → `anvilos-seo:seo-topic-clusters`.
-- Page briefs → `anvilos-seo:seo-content-brief`.
+- Page briefs → `anvilos-seo:seo-content`.
 - Traffic analysis → `anvilos-seo:seo-analytics`.
 - Content strategy agent → `anvilos-seo:seo-content-strategist`.

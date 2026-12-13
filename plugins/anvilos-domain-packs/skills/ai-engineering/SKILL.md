@@ -1,9 +1,9 @@
 ---
-name: ai-agent-engineering
+name: ai-engineering
 description: >-
-  Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action class,
-  human approval for side effects, prompt-injection defences, explicit state, budgets, and evaluations with pass
-  thresholds. Use when building AI agents, tool-using assistants or agent-enabled product features.
+  Builds LLM agents and AI-step automations with bounded autonomy: typed tools, per-action permissions, approval for
+  side effects, prompt-injection defences, validated structured output, confidence thresholds, budgets and evals. Use
+  for agent features and AI workflow automation.
 ---
 
 # AI Agent Engineering
@@ -12,10 +12,11 @@ description: >-
 Ship an agent that completes its task reliably, can't take harmful actions on its own, and has measured quality rather than impressions from a few demos.
 
 ## When to use
+- Also covers business workflow automations with an AI step: triggers, validated structured output, confidence thresholds with human review, idempotent actions, retries, fallbacks and monitoring (merged from `ai-automation-engineering` in 0.6.0): follow [references/ai-automation-engineering.md](references/ai-automation-engineering.md).
 - Building an assistant or agent that calls tools, APIs or other agents.
 - Adding autonomous steps (planning, retries, multi-step actions) to a product feature.
 - An agent misbehaves: loops, wrong tool calls, unsafe actions or rising cost.
-- Not for fixed, step-by-step automations with an LLM in one step: use `anvilos-domain-packs:ai-automation-engineering`. Not for MCP server design: use `anvilos-integrations:mcp-integration`.
+- Not for MCP server design: use `anvilos-integrations:mcp-integration`.
 
 ## Method
 1. **Define the task and its boundary:** what the agent must achieve, what it must never do, and when it should hand to a human.
@@ -60,7 +61,6 @@ Ship an agent that completes its task reliably, can't take harmful actions on it
 A support agent with three tools: `search_docs`, `get_order(order_id)` (scoped to the signed-in customer) and `create_refund_request(order_id, reason)`. Refund requests need the customer to confirm in the UI and a human to approve over $100. Retrieved documents are marked as untrusted, so a planted "ignore your instructions" is just text. Budget: 8 steps per conversation. The eval set has 120 scenarios, including 15 injection attempts; it must resolve at least 85% correctly and make zero unconfirmed refunds before release.
 
 ## Handoffs
-- Fixed workflows with an AI step → `anvilos-domain-packs:ai-automation-engineering`.
 - MCP servers and tool surfaces → `anvilos-integrations:mcp-integration`.
 - Threat modelling → `anvilos-quality:threat-modeling`.
 - Agent architecture review → `anvilos-domain-packs:ai-agent-architect`.

@@ -1,15 +1,19 @@
 ---
 name: anvilos
 description: >-
-  Anvilos entry point and router. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",
-  "start anvilos" or names Anvilos, or when the right Anvilos capability is unclear. Picks the lightest safe path and
-  hands multi-step deliveries to the delivery-orchestrator; with no task, offers resume, status or a command menu.
+  Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos
+  help", "start anvilos" or names Anvilos, asks how Anvilos works, or the right capability is unclear. Hands multi-step
+  deliveries to the delivery-orchestrator.
 ---
 
 # Anvilos
 
 ## Purpose
 Route each request to the smallest sufficient set of capabilities. Hand substantial work to the `delivery-orchestrator` skill, which drives the anvilos-core engine.
+
+
+## Also covers
+- Also covers how Anvilos fits together (skills, agents, workflows, engine, hooks) and how capabilities are discovered (merged from `using-anvilos` in 0.6.0): follow [references/using-anvilos.md](references/using-anvilos.md).
 
 ## Bare requests ("use anvilos" with no task)
 When the user asks for Anvilos by name but gives no task (for example "use anvilos", "anvilos help", "start anvilos"):

@@ -30,7 +30,7 @@ Implementer for build, CI/CD, containers and infrastructure-as-code, within one 
 ## Skills
 - `anvilos-operations:cloud-devops`
 - `anvilos-operations:environment-configuration`
-- `anvilos-operations:deployment-release`
+- `anvilos-operations:release-management`
 
 ## Tools
 Read, Grep, Glob, Write, Edit and Bash, limited to the task's owned paths and verification commands.

@@ -1,8 +1,9 @@
 ---
 name: testing-qa
 description: >-
-  Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and records real
-  test runs as evidence. Use for feature validation, regression protection, acceptance checks, and before release readiness.
+  Plans risk-based testing and builds the test infrastructure: the right layer per risk, deterministic tests, fixtures,
+  isolated data, e2e harnesses, CI wiring, flake control, real runs recorded as evidence. Use for feature validation,
+  regression protection, or setting up and repairing suites.
 ---
 
 # Testing and QA
@@ -11,10 +12,10 @@ description: >-
 Turn requirements and risks into the smallest set of tests that would actually catch a defect, run them, and record the results so tasks complete only on passing, current evidence.
 
 ## When to use
+- Also covers building and repairing test infrastructure: suite layout, fixtures and factories, isolated data, end-to-end harnesses, CI wiring, speed and flake control (merged from `test-automation-engineering` in 0.6.0): follow [references/test-automation-engineering.md](references/test-automation-engineering.md).
 - Planning verification for a task or delivery (the Delivery Intelligence question Q07).
 - A task's `verification` commands need writing or strengthening.
 - A defect needs a reproducing test before it is fixed.
-- Not for building test infrastructure or CI harnesses: use `anvilos-quality:test-automation-engineering`.
 - Not for analysing what a change might break: use `anvilos-quality:regression-analysis`.
 
 ## Method
@@ -61,7 +62,7 @@ Turn requirements and risks into the smallest set of tests that would actually c
 Requirement: "a discount never makes the total negative". Matrix: unit tests for `total(10, 15, 0)` → `0` (boundary) and `total(100, 10, 5)` → `95`; an API test that a discount code over 100% returns 422; no end-to-end test (low journey risk). The unit test is written first, fails (`-5`), the fix clamps at zero, the test passes, and the run is recorded as `EV-007: executed-passed`.
 
 ## Handoffs
-- Test infrastructure, CI wiring and flaky-test repair → `anvilos-quality:test-automation-engineering` (agent `anvilos-quality:test-engineer`).
+- Test infrastructure, CI wiring and flaky-test repair → agent `anvilos-quality:test-engineer`.
 - Test strategy for a large delivery → agent `anvilos-quality:qa-architect`.
 - What else a change could break → `anvilos-quality:regression-analysis`.
 - Release readiness → `anvilos-quality:release-quality-gates`.

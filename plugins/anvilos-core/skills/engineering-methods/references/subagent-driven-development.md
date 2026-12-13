@@ -1,19 +1,10 @@
----
-name: subagent-driven-development
-description: >-
-  Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an
-  independent reviewer check it before the next task starts, and integrating with the full suite. Use for larger plans
-  with independent tasks when subagents are available. Stand-alone fallback; an installed equivalent (for example
-  superpowers' subagent-driven-development) is preferred.
----
-
 # Subagent-Driven Development
 
 ## Purpose
 Get a fresh context and an independent review for every task, so mistakes are caught per task instead of at the end.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `subagent-driven-development` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Confirm the user wants subagents;** they cost a fresh context per task and per review.
@@ -38,7 +29,7 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - An agent's claim that tests passed is not evidence until the command is run and recorded.
 
 ## Handoffs
-- Executing inline instead → `anvilos-core:executing-plans`.
+- Executing inline instead → `executing-plans` (installed, else [engineering-methods](executing-plans.md)).
 - Running tasks in parallel → `anvilos-core:parallel-agent-work`.
 - Delegation template and agent results → `anvilos-core:delivery-orchestrator`.
-- Integration → `anvilos-core:finishing-a-development-branch`.
+- Integration → `finishing-a-development-branch` (installed, else [engineering-methods](finishing-a-development-branch.md)).

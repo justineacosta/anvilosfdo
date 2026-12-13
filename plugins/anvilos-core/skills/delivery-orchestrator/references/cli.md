@@ -73,7 +73,7 @@ Rules:
 
 `registry scan [--json]` · `registry route <intent> [--json]` · `registry audit [--out <file>]`
 
-Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning design-handoff change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers) over bundled Anvilos copies.
+Intents: `new-feature existing-app-assessment build-ui build-api wire-module defect security-review quality-gate deployment database-migration seo provider-integration visual-planning design-handoff change-impact retrospective`. Bare names prefer installed equivalents (e.g. superpowers). With none installed, the eight core methods (brainstorming, writing-plans, executing-plans, subagent-driven-development, systematic-debugging, test-driven-development, finishing-a-development-branch, worktree-management, and their old `anvilos-core:` names) resolve to `anvilos-core:engineering-methods`; the output shows `(method: <name>)` and `--json` adds `method`. Agents show `[model, effort]`.
 
 ### `req` and `cr`: requirements, traceability, change requests
 

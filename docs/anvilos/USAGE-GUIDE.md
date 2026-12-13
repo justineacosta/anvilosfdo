@@ -549,9 +549,9 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | `workflow-resume` | "We crashed mid-delivery; pick it up" | Reconcile-first resume |
 | `anvilos-status` | "Where are we?" | A plain summary of the engine state |
 | `challenge-mode` | "Run this 3-hour prediction challenge, target 0.8" | A timed challenge: deadline clock, fingerprinted scores, submission check and honesty guard, with only the scope gate (§9) |
-| `parallel-agent-work`, `worktree-management` | "Split the frontend and backend work across agents" | Ownership rules, batches and worktree isolation |
-| Methodology (`brainstorming`, `writing-plans`, `executing-plans`, `test-driven-development`, `systematic-debugging`, `subagent-driven-development`, `finishing-a-development-branch`, `minimal-complete-change`) | "Debug this flaky test" | Bundled fallbacks. When equivalents such as *superpowers* are installed, the registry prefers those |
-| Authoring (`skill-authoring`, `agent-authoring`, `plugin-authoring`, `workflow-authoring`, `using-anvilos`) | "Create a new Anvilos skill for GraphQL schema review" | Templates and rules for extending Anvilos |
+| `parallel-agent-work` | "Split the frontend and backend work across agents" | Ownership rules, batches and worktree isolation |
+| `engineering-methods`, `minimal-complete-change` | "Debug this flaky test" | `engineering-methods` is one fallback skill for brainstorming, writing and executing plans, subagent-driven development, systematic debugging, TDD, finishing a branch and worktrees. When an equivalent such as *superpowers* is installed, the registry uses that instead (0.6.0 replaced the 8 separate bundled copies) |
+| Authoring (`skill-authoring`, `agent-authoring`, `plugin-authoring`, `workflow-authoring`) | "Create a new Anvilos skill for GraphQL schema review" | Templates and rules for extending Anvilos |
 
 **Agents:**
 - `delivery-lead` ★: workstream planning and synthesis.
@@ -591,7 +591,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 
 | Skill | Example | Result |
 |---|---|---|
-| `testing-qa`, `test-automation-engineering` | "Write and run tests for the discount rules" | Executed tests recorded as evidence (`templates/test-plan.md`) |
+| `testing-qa` | "Write and run tests for the discount rules" | Executed tests recorded as evidence (`templates/test-plan.md`); also test infrastructure, fixtures, CI wiring and flaky tests |
 | `code-review`, `regression-analysis` | "Review T-002 for regressions" | Findings with severities |
 | `security-engineering`, `threat-modeling` | "Threat-model the file upload feature" | Trust boundaries, threats, mitigations (`templates/threat-model.md`) |
 | `dependency-supply-chain` | "Check our dependencies for risk" | Vulnerability, license and lockfile review |
@@ -608,7 +608,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 
 | Skill | Example | Result |
 |---|---|---|
-| `release-management`, `deployment-release` | "Prepare the 1.4 release plan" | Release checklist (`templates/release-checklist.md`), rollback, smoke checks |
+| `release-management` | "Prepare the 1.4 release plan" | Release checklist (`templates/release-checklist.md`), deployment with progressive rollout, rollback, smoke checks |
 | `database-migrations` | "Plan the users-table split migration" | Backup, verified restore, forward recovery; never assumes reversibility |
 | `environment-configuration`, `cloud-devops` | "Set up staging env config" | Configuration without exposing secrets |
 | `observability-operations` | "What should we monitor for checkout?" | Signals, alerts, dashboards |
@@ -623,7 +623,7 @@ The orchestrator records a workflow's outputs as evidence produced by the agents
 | Skill | Example | Result |
 |---|---|---|
 | `tool-discovery`, `mcp-integration` | "Which MCP tools can we use for Linear?" | What is actually installed and its scopes |
-| `integration-engineering`, `external-service-integration`, `webhook-engineering` | "Integrate Stripe webhooks with signature checks" | Adapter design, retries, idempotency, tests |
+| `integration-engineering`, `webhook-engineering` | "Integrate Stripe webhooks with signature checks" | Adapter design, retries, idempotency, tests |
 | `github-integration`, `vercel-integration`, `supabase-integration` | "Set up preview deploys on Vercel" | Provider-specific guidance; external writes only with your approval |
 | `browser-automation`, `integration-testing` | "Write an end-to-end test with Playwright" | Browser tests where Playwright is available |
 
@@ -658,7 +658,7 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 |---|---|
 | `ecommerce-engineering` | "Add bundle pricing and stock reservation" |
 | `crm-cms-engineering` | "Model leads and pipeline stages" |
-| `ai-agent-engineering`, `ai-automation-engineering` | "Add an LLM triage agent with evals" |
+| `ai-engineering` | "Add an LLM triage agent with evals" |
 | `mobile-engineering` | "Offline sync for the mobile app" |
 | `data-engineering-analytics` | "Build the orders analytics pipeline" |
 | `growth-marketing-engineering` | "Instrument the signup funnel" |
@@ -838,32 +838,24 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-core
 
-**Skills (22)**
+**Skills (14)**
 
 | Skill | What it is for |
 |---|---|
 | `agent-authoring` | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort. Use when creating or… |
-| `anvilos` | Anvilos entry point and router. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start anvilos" or… |
+| `anvilos` | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start… |
 | `anvilos-status` | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use for… |
-| `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
 | `challenge-mode` | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores, a submission check and an… |
 | `change-impact-analysis` | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with regression risks from engine… |
 | `delivery-orchestrator` | Full Delivery Orchestrator: runs multi-step delivery through the ten-question contract with the engine recording scope, tasks, approvals,… |
 | `delivery-retrospective` | Answers Q10, "how can the next delivery be better?": analyses retries, failed evidence, budget, scope changes and review findings into… |
-| `executing-plans` | Carries out an approved implementation plan task by task in this session: read each task in full, work test-first, run every verification… |
-| `finishing-a-development-branch` | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the user the choices (merge… |
+| `engineering-methods` | Stand-alone fallback for core engineering methods (brainstorming, writing and executing plans, subagent-driven development, systematic… |
 | `minimal-complete-change` | Chooses the smallest change that fully solves the problem (tested, documented, safe) and records deliberate shortcuts as debt with an… |
 | `parallel-agent-work` | Runs agents concurrently without collisions: explicit dependencies, non-overlapping owned paths, engine task batches, worktrees for… |
 | `plugin-authoring` | Builds or changes an Anvilos plugin: plugin.json, folder layout, marketplace entry, version fields in step, and validation. Use when… |
 | `skill-authoring` | Writes or revises an Anvilos skill: a precise trigger description, the 9-section standard, real engine commands across plugin boundaries,… |
-| `subagent-driven-development` | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an independent reviewer check… |
-| `systematic-debugging` | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause with a… |
-| `test-driven-development` | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason, write the minimal… |
-| `using-anvilos` | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate phases, the core engine… |
 | `workflow-authoring` | Designs Anvilos workflows as portable Markdown playbooks and native dynamic workflow modules (*.js with export const meta). Use when… |
 | `workflow-resume` | Resumes an interrupted Anvilos delivery by reconciling recorded state with the repository and continuing from the earliest invalid point.… |
-| `worktree-management` | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored location, one branch per worktree,… |
-| `writing-plans` | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, exact tests and verification… |
 
 **Agents (6)**
 
@@ -915,7 +907,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-quality
 
-**Skills (12)**
+**Skills (11)**
 
 | Skill | What it is for |
 |---|---|
@@ -928,8 +920,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `release-quality-gates` | Decides release readiness from the quality gates: what each gate needs, blocking versus warning, and clearing blockers without weakening… |
 | `reliability-review` | Reviews behaviour under failure: timeouts, retries, idempotency, overload, partial failure, data integrity and recovery against… |
 | `security-engineering` | Reviews and hardens application security (authn, authz, input handling, secrets, sessions, data exposure) with findings recorded as… |
-| `test-automation-engineering` | Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data and environments, end-to-end… |
-| `testing-qa` | Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and records real test runs as… |
+| `testing-qa` | Plans risk-based testing and builds the test infrastructure: the right layer per risk, deterministic tests, fixtures, isolated data, e2e… |
 | `threat-modeling` | Models how a system could be attacked: assets, trust boundaries, data flows, STRIDE threats and abuse cases, turned into mitigations and… |
 
 **Agents (9)**
@@ -948,18 +939,17 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-operations
 
-**Skills (8)**
+**Skills (7)**
 
 | Skill | What it is for |
 |---|---|
 | `cloud-devops` | Builds CI/CD, containers and infrastructure-as-code that are reproducible, least-privilege and reversible, validated by lint, plan or… |
 | `database-migrations` | Plans and runs schema and data migrations safely: expand/contract steps, backfills, lock risks, verified backups, rollback or forward… |
-| `deployment-release` | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with… |
 | `environment-configuration` | Keeps runtime config correct per environment: a typed schema validated at start-up, secrets from a store and never committed or logged,… |
 | `incident-response` | Runs an incident from detection to postmortem: severity, timeline, containment options with risks (the user approves production actions),… |
 | `maintenance-operations` | Keeps a running system healthy: dependency and runtime upgrades, certificate and secret expiry, retention and cleanup, capacity, debt… |
 | `observability-operations` | Makes systems observable: structured logs, metrics, traces, health checks, dashboards, SLOs and actionable alerts. Use for a service that… |
-| `release-management` | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring, backups, runbook),… |
+| `release-management` | Plans and runs releases: scope, versioning, notes, readiness (rollback, monitoring, backups), go/no-go, then promotion, progressive… |
 
 **Agents (6)**
 
@@ -974,14 +964,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-integrations
 
-**Skills (10)**
+**Skills (9)**
 
 | Skill | What it is for |
 |---|---|
 | `browser-automation` | Drives a real browser against the user's own app on a local or approved test environment: stable journeys, role-based selectors, seeded… |
-| `external-service-integration` | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development, official SDKs,… |
 | `github-integration` | Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and tokens, verified webhooks,… |
-| `integration-engineering` | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with idempotency,… |
+| `integration-engineering` | Designs and builds integrations between systems and with third-party SaaS APIs: sync or async patterns, boundary contracts, sandbox-first… |
 | `integration-testing` | Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked fakes, sandboxes, and every… |
 | `mcp-integration` | Integrates MCP servers safely: discover what is configured, choose servers and scopes, least-privilege credentials, tool output as… |
 | `supabase-integration` | Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key server-side only, Storage… |
@@ -1002,7 +991,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-seo
 
-**Skills (22)**
+**Skills (20)**
 
 | Skill | What it is for |
 |---|---|
@@ -1012,8 +1001,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `seo-audit` | Runs a scoped site-wide SEO audit: agreed inputs, local scripts on supplied files, specialist checks, findings with evidence, severity and… |
 | `seo-backlinks` | Analyses supplied backlink data: referring domains, relevance, anchors, lost and broken links, risky patterns and earned-link… |
 | `seo-competitor` | Compares the site with named search competitors from supplied or legitimately accessible evidence (coverage, intent fit, structure)… |
-| `seo-content` | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, original and written by… |
-| `seo-content-brief` | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle that makes the piece… |
+| `seo-content` | Reviews content for search intent, accuracy, originality and expertise, and writes briefs a writer can work from (query, reader, angle,… |
 | `seo-drift` | Compares SEO signals against a recorded baseline (robots.txt, sitemaps, titles, canonicals, meta robots, hreflang, structured data) to… |
 | `seo-ecommerce` | E-commerce SEO: category and product pages, faceted navigation without crawl traps, variant canonicals, out-of-stock handling, pagination… |
 | `seo-geo` | Generative engine optimisation: makes content easier for AI answer engines to understand and cite (clear answers, sourced facts, authors,… |
@@ -1021,11 +1009,10 @@ Generated from the capability registry. Every agent has a full contract and leas
 | `seo-international` | Sets up multilingual and multi-region sites: locale URLs, valid hreflang with return links and x-default, consistent canonicals, no forced… |
 | `seo-keyword-research` | Organises keyword opportunities from real data (Search Console, the user's tools, site search, customer language) grouped by intent and… |
 | `seo-local` | Improves local search visibility: one useful page per real location, consistent name, address and phone, LocalBusiness data, genuine… |
-| `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
+| `seo-page` | Audits one page end to end (intent, title, meta, headings, depth, links, canonical, structured data, page experience) and its search… |
 | `seo-programmatic` | Plans template-generated page sets that each give unique value: enough distinct data per page, quality thresholds, controlled rollout and… |
 | `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types, required properties, and markup that matches visible… |
 | `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty (canonical, indexable, 200-status URLs, accurate lastmod, size limits, discovery),… |
-| `seo-sxo` | Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, that the page lets them… |
 | `seo-technical` | Diagnoses crawling, rendering and indexing: robots, noindex, canonicals, redirects and status codes, duplicates, internal discovery and… |
 | `seo-topic-clusters` | Designs topic architecture: pillar and cluster pages, two-way internal links, coverage gaps, and pages to merge or retire, mapping current… |
 
@@ -1048,12 +1035,11 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 ### anvilos-domain-packs
 
-**Skills (10)**
+**Skills (9)**
 
 | Skill | What it is for |
 |---|---|
-| `ai-agent-engineering` | Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action class, human approval for side… |
-| `ai-automation-engineering` | Builds business workflow automations that include an AI step: explicit triggers, structured and validated model output, confidence… |
+| `ai-engineering` | Builds LLM agents and AI-step automations with bounded autonomy: typed tools, per-action permissions, approval for side effects,… |
 | `crm-cms-engineering` | Builds CRM and CMS features: customer records and pipelines, draft/review/publish content models, roles, audit trails, previews and sync… |
 | `data-engineering-analytics` | Builds data pipelines and analytics: contracted ingestion, idempotent loads, layered transforms, tested quality checks, defined metrics,… |
 | `ecommerce-engineering` | Builds commerce flows correctly: catalogue, pricing, cart, hosted payment fields, server-side money, tax and inventory, an order state… |

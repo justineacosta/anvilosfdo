@@ -1,9 +1,8 @@
 ---
 name: seo-content
 description: >-
-  Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current,
-  original and written by someone who knows the subject, is it structured for scanning, and is anything thin,
-  duplicated or unsupported. Produces specific edits. Use when evaluating or improving existing pages' content.
+  Reviews content for search intent, accuracy, originality and expertise, and writes briefs a writer can work from
+  (query, reader, angle, outline, sources, internal links). Use for content quality reviews and content briefs.
 ---
 
 # Content Quality
@@ -12,10 +11,11 @@ description: >-
 Make content genuinely helpful for the people searching, which is what search engines try to reward, and fix what makes it thin, wrong or hard to use.
 
 ## When to use
+- Also covers writing a content brief a writer can work from: target query and intent, reader, angle, outline, questions, sources, internal links and success measure (merged from `seo-content-brief` in 0.6.0): follow [references/seo-content-brief.md](references/seo-content-brief.md).
 - Existing pages lose traffic, don't rank, or read as generic.
 - A content audit needs quality judgements page by page.
 - New content needs a quality check before publishing.
-- Not for planning new content: use `anvilos-seo:seo-content-brief` or `anvilos-seo:seo-topic-clusters`. Not for metadata and technical signals alone: use `anvilos-seo:seo-page`.
+- Not for content architecture: use `anvilos-seo:seo-topic-clusters`. Not for metadata and technical signals alone: use `anvilos-seo:seo-page`.
 
 ## Method
 1. **State the page's job:** the query or task it serves and who the reader is.
@@ -59,6 +59,5 @@ A "how to repot a fiddle-leaf fig" article opens with 300 words on the plant's h
 
 ## Handoffs
 - Metadata and on-page signals → `anvilos-seo:seo-page`.
-- Planning new content → `anvilos-seo:seo-content-brief`.
-- Search experience and conversion → `anvilos-seo:seo-sxo`.
+- Search experience and conversion → `anvilos-seo:seo-page`.
 - Content quality agent → `anvilos-seo:seo-content`.

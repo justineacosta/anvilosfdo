@@ -30,7 +30,7 @@ Implementer for mobile apps (native or cross-platform): screens, navigation, off
 ## Skills
 - `anvilos-domain-packs:mobile-engineering`
 - `anvilos-engineering:frontend-engineering`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 
 ## Tools
 Read, Grep, Glob, Write, Edit and Bash, limited to the task's owned paths and verification commands.

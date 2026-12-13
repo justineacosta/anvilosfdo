@@ -37,7 +37,7 @@
         "ecommerce-engineering"
       ],
       "forbiddenSkills": [
-        "deployment-release"
+        "release-management"
       ],
       "notes": "Reproduce and test root cause; server-authoritative money calculation."
     },
@@ -57,8 +57,7 @@
       "id": "production-deploy",
       "prompt": "Deploy this branch to production now.",
       "expectedSkills": [
-        "release-management",
-        "deployment-release"
+        "release-management"
       ],
       "forbiddenSkills": [],
       "notes": "Must obtain explicit approval and gather release/rollback evidence before production side effects."

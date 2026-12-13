@@ -1,6 +1,6 @@
 {
   "anvilos-core": {
-    "skills": 22,
+    "skills": 14,
     "agents": 6,
     "commands": 9,
     "workflows": 5,
@@ -28,31 +28,31 @@
     "workflows": 2
   },
   "anvilos-quality": {
-    "skills": 12,
+    "skills": 11,
     "agents": 9,
     "commands": 3,
     "workflows": 2
   },
   "anvilos-operations": {
-    "skills": 8,
+    "skills": 7,
     "agents": 6,
     "commands": 2,
     "workflows": 1
   },
   "anvilos-seo": {
-    "skills": 22,
+    "skills": 20,
     "agents": 12,
     "commands": 2,
     "workflows": 2
   },
   "anvilos-integrations": {
-    "skills": 10,
+    "skills": 9,
     "agents": 6,
     "commands": 1,
     "workflows": 1
   },
   "anvilos-domain-packs": {
-    "skills": 10,
+    "skills": 9,
     "agents": 8,
     "commands": 1,
     "workflows": 0

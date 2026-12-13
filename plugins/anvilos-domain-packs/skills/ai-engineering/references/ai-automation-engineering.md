@@ -1,11 +1,4 @@
----
-name: ai-automation-engineering
-description: >-
-  Builds business workflow automations that include an AI step: explicit triggers, structured and validated model
-  output, confidence thresholds with human review, idempotent actions, retries, fallbacks and monitoring. Use for
-  automations such as classification, extraction, routing or drafting inside a defined workflow.
----
-
+<!-- Merged into anvilos-domain-packs:ai-engineering in 0.6.0 (was anvilos-domain-packs:ai-engineering). -->
 # AI Automation Engineering
 
 ## Purpose
@@ -15,7 +8,7 @@ Automate a defined business process with an AI step that is accurate enough, che
 - A workflow has a step a model can do: classify tickets, extract fields from documents, draft replies, route requests, summarise.
 - The steps are known in advance (unlike an open-ended agent).
 - An existing automation produces wrong or inconsistent results.
-- Not for open-ended, tool-using agents: use `anvilos-domain-packs:ai-agent-engineering`.
+- Not for open-ended, tool-using agents: use `anvilos-domain-packs:ai-engineering`.
 
 ## Method
 1. **Map the workflow:** trigger, inputs, the AI step, downstream actions, who is affected by a wrong result, and today's manual baseline (time and error rate).
@@ -59,7 +52,7 @@ Automate a defined business process with an AI step that is accurate enough, che
 Invoice intake: emails with PDF invoices trigger extraction of supplier, amount, due date and PO number into a schema. Results with all fields valid and confidence above 0.9, for amounts under $5,000, go straight into the payables queue; others go to an accounts clerk. Each invoice gets a run ID so a retry can't create a duplicate payable. On 400 labelled invoices, field accuracy is 97%, against 94% for manual entry. After two weeks in shadow mode, automatic routing is switched on.
 
 ## Handoffs
-- Open-ended agents → `anvilos-domain-packs:ai-agent-engineering`.
+- Open-ended agents → `anvilos-domain-packs:ai-engineering`.
 - Personal data and providers → `anvilos-quality:privacy-data-governance`.
 - Integrations and webhooks → `anvilos-integrations:integration-engineering`.
 - AI architecture review → `anvilos-domain-packs:ai-agent-architect`.

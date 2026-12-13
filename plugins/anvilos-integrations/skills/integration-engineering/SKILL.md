@@ -1,9 +1,9 @@
 ---
 name: integration-engineering
 description: >-
-  Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with
-  idempotency, failure isolation, data mapping and reconciliation, and secure credentials. Use when connecting services,
-  queues, partner systems or internal modules across a boundary.
+  Designs and builds integrations between systems and with third-party SaaS APIs: sync or async patterns, boundary
+  contracts, sandbox-first SDKs, retries with idempotency, rate limits, failure isolation, secure credentials, cost and
+  data-sharing review. Use when connecting services or providers.
 ---
 
 # Integration Engineering
@@ -12,10 +12,11 @@ description: >-
 Connect systems so that a slow, failing or changing partner degrades gracefully instead of taking you down or silently corrupting data.
 
 ## When to use
+- Also covers third-party SaaS APIs (payments, email, messaging, CRM, storage, auth): sandbox-first development, official SDKs, signed webhooks, rate limits, cost and data-sharing review (merged from `external-service-integration` in 0.6.0): follow [references/external-service-integration.md](references/external-service-integration.md).
 - Connecting two services, a service to a queue, or an internal system to a partner.
 - Designing how data moves between systems (sync calls, events, batch files).
 - Integrations that fail intermittently, duplicate data or drift out of sync.
-- Not for third-party SaaS APIs specifically (payments, email, CRM): see `anvilos-integrations:external-service-integration`; not for MCP servers: see `anvilos-integrations:mcp-integration`.
+- Not for MCP servers: see `anvilos-integrations:mcp-integration`.
 
 ## Method
 1. **Discover before invoking:** confirm which services, credentials and tools actually exist; never assume an integration is present.
@@ -63,7 +64,6 @@ Connect systems so that a slow, failing or changing partner degrades gracefully 
 Orders must reach a warehouse system that is down a few hours a month. Pattern: publish `order.placed` to a queue; a worker calls the warehouse API with a 10-second timeout, retrying up to 6 times with exponential backoff and jitter, then dead-lettering with an alert. The warehouse call carries the order ID as an idempotency key. A nightly reconciliation compares order counts and statuses and alerts on mismatch. Tests simulate timeouts, 503s and duplicate deliveries.
 
 ## Handoffs
-- SaaS provider specifics → `anvilos-integrations:external-service-integration`.
 - Webhooks → `anvilos-integrations:webhook-engineering`.
 - Integration test suites → `anvilos-integrations:integration-testing`.
 - Implementation agent → `anvilos-engineering:integration-engineer`; contract review → `anvilos-integrations:provider-contract-reviewer`.

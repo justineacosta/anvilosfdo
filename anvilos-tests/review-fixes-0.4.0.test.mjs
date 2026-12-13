@@ -52,7 +52,7 @@ test('front page agent counts state that every agent has a full contract', () =>
 });
 
 test('skills do not present the PreToolUse guard as catching every migration or deploy command', () => {
-  for (const rel of ['plugins/anvilos-operations/skills/database-migrations/SKILL.md', 'plugins/anvilos-operations/skills/deployment-release/SKILL.md']) {
+  for (const rel of ['plugins/anvilos-operations/skills/database-migrations/SKILL.md', 'plugins/anvilos-operations/skills/release-management/references/deployment-release.md']) {
     const t = read(rel);
     assert.doesNotMatch(t, /the guard asks before (migration|sensitive) commands/i, rel);
     assert.match(t, /the operation approval is the control/i, rel);

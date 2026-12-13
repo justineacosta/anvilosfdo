@@ -182,13 +182,24 @@ export function findCapability(registry, name, kind = null, config = null) {
   const pref = config?.capabilityPreference || ['installed', 'bundled', 'project'];
   const qualified = name.includes(':');
   const cands = registry.entries.filter(e => (!kind || e.kind === kind) && (qualified ? e.qualifiedName === name : e.name === name));
-  if (!cands.length) return null;
+  if (!cands.length) return methodFallback(registry, name, kind);
   const rank = (e) => [pref.indexOf(e.source) < 0 ? 99 : pref.indexOf(e.source), e.plugin.startsWith('anvilos') ? 1 : 0, e.qualifiedName];
   cands.sort((a, b) => {
     const ra = rank(a), rb = rank(b);
     return ra[0] - rb[0] || ra[1] - rb[1] || ra[2].localeCompare(rb[2]);
   });
   return cands[0];
+}
+
+/** A core method with no installed skill resolves to the bundled fallback skill, tagged with the method it stands in for. */
+function methodFallback(registry, name, kind) {
+  if (kind && kind !== 'skill') return null;
+  if (name.includes(':') && !name.startsWith('anvilos-core:')) return null;
+  const method = name.replace(/^anvilos-core:/, '');
+  const target = method === '$comment' ? null : loadData('routing').methodFallbacks?.[method];
+  if (!target) return null;
+  const e = registry.entries.find(x => x.kind === 'skill' && x.qualifiedName === target);
+  return e ? { ...e, method } : null;
 }
 
 /** route(registry, intent, config, routingData?) → { intent, primary, specialists, agents, unavailable } */

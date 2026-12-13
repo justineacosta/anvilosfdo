@@ -27,13 +27,14 @@ function doRoute(args, ctx) {
   const intent = requireArg(args, 0, 'intent');
   const reg = scanCapabilities({ projectDir: ctx.projectDir });
   const r = route(reg, intent, ctx.config);
-  const brief = (e) => ({ qualifiedName: e.qualifiedName, kind: e.kind, source: e.source, location: e.location, description: e.description, model: e.model, contractComplete: e.contractComplete });
+  const brief = (e) => ({ qualifiedName: e.qualifiedName, kind: e.kind, source: e.source, location: e.location, description: e.description, model: e.model, effort: e.effort, contractComplete: e.contractComplete, ...(e.method ? { method: e.method } : {}) });
+  const label = (e) => e.method ? `${e.qualifiedName} (method: ${e.method})` : e.qualifiedName;
   const out = { intent, primary: r.primary.map(brief), specialists: r.specialists.map(brief), agents: r.agents.map(brief), unavailable: r.unavailable, installedStatus: reg.installedStatus };
   print(ctx, out, o => [
     `intent: ${o.intent}`,
-    `primary: ${o.primary.map(e => `${e.qualifiedName} (${e.source})`).join(', ') || 'none available'}`,
-    `specialists: ${o.specialists.map(e => e.qualifiedName).join(', ') || 'none'}`,
-    `agents: ${o.agents.map(e => `${e.qualifiedName}${e.model ? ` [${e.model}]` : ''}`).join(', ') || 'none'}`,
+    `primary: ${o.primary.map(e => `${label(e)} (${e.source})`).join(', ') || 'none available'}`,
+    `specialists: ${o.specialists.map(label).join(', ') || 'none'}`,
+    `agents: ${o.agents.map(e => `${e.qualifiedName}${e.model ? ` [${e.model}${e.effort ? `, ${e.effort}` : ''}]` : ''}`).join(', ') || 'none'}`,
     o.unavailable.length ? `unavailable: ${o.unavailable.join(', ')}` : '',
   ].filter(Boolean).join('\n'));
   return 0;

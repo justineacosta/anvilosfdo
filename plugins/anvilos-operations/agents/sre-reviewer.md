@@ -30,7 +30,7 @@ Independent, read-only reviewer of operational readiness: reliability, observabi
 ## Skills
 - `anvilos-quality:reliability-review`
 - `anvilos-operations:observability-operations`
-- `anvilos-operations:deployment-release`
+- `anvilos-operations:release-management`
 
 ## Tools
 Read, Grep and Glob (read-only).

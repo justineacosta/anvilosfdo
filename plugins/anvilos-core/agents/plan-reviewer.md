@@ -28,7 +28,7 @@ Independent plan reviewer. You did not write the plan you review.
 - Findings with severity (critical/high/medium/low) and specific fixes; a go/no-go recommendation for the implementation gate.
 
 ## Skills
-- `anvilos-core:writing-plans`
+- `writing-plans` (installed, else `anvilos-core:engineering-methods`)
 - `anvilos-quality:release-quality-gates`
 
 ## Tools
