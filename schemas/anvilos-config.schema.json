@@ -79,6 +79,16 @@
             "agentDispatches": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "estimatedTokens": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Token limit for the delivery (metered tokens when recorded, else estimates). A breach pauses the delivery."
+            },
+            "estimatedCostUsd": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Cost limit in USD, API list-price equivalent (metered when recorded, else estimates). A breach pauses the delivery."
             }
           }
         },
@@ -88,6 +98,16 @@
             "agentDispatches": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "estimatedTokens": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Token limit for the delivery (metered tokens when recorded, else estimates). A breach pauses the delivery."
+            },
+            "estimatedCostUsd": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Cost limit in USD, API list-price equivalent (metered when recorded, else estimates). A breach pauses the delivery."
             }
           }
         },
@@ -97,6 +117,16 @@
             "agentDispatches": {
               "type": "number",
               "exclusiveMinimum": 0
+            },
+            "estimatedTokens": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Token limit for the delivery (metered tokens when recorded, else estimates). A breach pauses the delivery."
+            },
+            "estimatedCostUsd": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "description": "Cost limit in USD, API list-price equivalent (metered when recorded, else estimates). A breach pauses the delivery."
             }
           }
         },
