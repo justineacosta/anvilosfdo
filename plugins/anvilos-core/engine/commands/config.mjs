@@ -100,6 +100,7 @@ function plugins(args, ctx) {
     print(ctx, view, (v) => [
       `Install scope: ${v.installScope ?? 'unknown (anvilos-core not enabled in any settings file)'}`,
       ...v.plugins.map(p => `${p.effective ? 'on ' : 'off'} ${p.name} (local ${p.local ?? '-'}, project ${p.project ?? '-'}, user ${p.user ?? '-'})`),
+      ...v.broken.map(b => `Unreadable: ${b.scope} settings (${b.reason}); its values are not counted`),
     ].join('\n'));
     return 0;
   }
@@ -123,7 +124,8 @@ function plugins(args, ctx) {
   const result = applyPluginChange(current.raw, change);
   const changes = diffConfig(current.raw, result).filter(c => c.path.startsWith('enabledPlugins.'));
   // A value in a narrower scope wins, so a change saved here would not take effect for those plugins.
-  const states = readPluginStates(ctx.projectDir, process.env, names).plugins;
+  const read = readPluginStates(ctx.projectDir, process.env, names);
+  const states = read.plugins;
   const narrower = SCOPES.slice(0, SCOPES.indexOf(scope));
   const overridden = [];
   for (const [n, want] of [...enable.map(n => [n, true]), ...disable.map(n => [n, false])]) {
@@ -131,7 +133,10 @@ function plugins(args, ctx) {
     const s = narrower.find(x => row?.[x] !== null && row?.[x] !== undefined);
     if (s && row[s] !== want) overridden.push({ name: n, scope: s, value: row[s] });
   }
-  const warnings = overridden.map(o => `${o.name} is ${o.value ? 'on' : 'off'} in ${o.scope} settings, which win over ${scope}; change it in ${o.scope} for it to take effect`);
+  const warnings = [
+    ...overridden.map(o => `${o.name} is ${o.value ? 'on' : 'off'} in ${o.scope} settings, which win over ${scope}; change it in ${o.scope} for it to take effect`),
+    ...read.broken.filter(b => narrower.includes(b.scope)).map(b => `${b.scope} settings can't be read (${b.reason}); a value there would win over ${scope}`),
+  ];
   const human = (d) => [`${d.scope} settings (${d.file}):`, ...(d.changes.length ? d.changes.map(c => `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`) : ['No changes.']), ...d.warnings.map(w => `Warning: ${w}`)];
   if (!isApply) {
     print(ctx, { ok: true, scope, file, changes, overridden, warnings, fingerprint: fp }, (d) => [...human(d), `Fingerprint: ${d.fingerprint}`].join('\n'));
