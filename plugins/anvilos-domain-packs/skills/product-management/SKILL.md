@@ -1,9 +1,8 @@
 ---
 name: product-management
 description: >-
-  Connects strategy to delivery: outcome-based goals, a roadmap of problems rather than features, prioritisation with
-  stated criteria, feedback gathered and tagged by segment, clear decisions with their reasons, and results measured
-  after launch. Use for product planning, prioritisation, roadmaps and product lifecycle decisions.
+  Connects strategy to delivery: outcome goals, a roadmap of problems, stated prioritisation criteria, segmented
+  feedback, recorded decisions and measured results. Use for product planning, roadmaps and prioritisation.
 ---
 
 # Product Management

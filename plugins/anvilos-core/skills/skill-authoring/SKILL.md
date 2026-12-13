@@ -1,9 +1,8 @@
 ---
 name: skill-authoring
 description: >-
-  Writes or revises an Anvilos skill: frontmatter whose description says what it does and when to use it, the
-  9-section standard (or the fallback standard for methodology skills), real engine commands through the right
-  plugin boundary, real handoffs, and optional references/ files. Use when creating or changing a skill.
+  Writes or revises an Anvilos skill: a precise trigger description, the 9-section standard, real engine commands across
+  plugin boundaries, and references/ for detail. Use when creating or changing a skill.
 ---
 
 # Skill Authoring
@@ -18,7 +17,7 @@ Capture procedural knowledge so a model can follow it to a correct, verified res
 
 ## Method
 1. **Name the outcome:** what the skill produces and how anyone can tell it worked.
-2. **Write the frontmatter:** `name` (matching the folder) and `description`: what it does, then "Use when…" with the concrete triggers. The description decides activation, so make it specific.
+2. **Write the frontmatter:** `name` (matching the folder) and `description`: what it does, then "Use when…" with the concrete triggers. The description decides activation and loads into every session's skill listing, so make it specific and short: 300 characters or fewer (the validator warns above 300 and fails above 500). Put tables, examples and long procedures in `references/` and link them from the body.
 3. **Write the 9 sections in order:** `## Purpose`, `## When to use` (including what it is not for and where to go instead), `## Method` (numbered steps), `## Decision rules`, `## Checklist`, `## Anti-patterns`, `## Verification and evidence`, `## Example` (one worked case with real values), `## Handoffs`.
 4. **Methodology skills that duplicate a common plugin** (for example superpowers) use the fallback standard instead: Purpose, Fallback, Method, Checklist, Verification and evidence, Handoffs.
 5. **Respect the plugin boundary for engine commands:**

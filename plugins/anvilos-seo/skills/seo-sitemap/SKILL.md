@@ -1,9 +1,8 @@
 ---
 name: seo-sitemap
 description: >-
-  Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate lastmod,
-  size limits and sitemap indexes, and discovery through robots.txt and Search Console, using sitemap_audit.py on
-  supplied files. Use when troubleshooting sitemaps, indexing coverage or launching new sections.
+  Checks XML sitemaps for validity, coverage and honesty (canonical, indexable, 200-status URLs, accurate lastmod, size
+  limits, discovery), with sitemap_audit.py. Use for sitemap or indexing-coverage problems and new sections.
 ---
 
 # Sitemaps

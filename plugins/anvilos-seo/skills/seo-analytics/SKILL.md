@@ -1,9 +1,8 @@
 ---
 name: seo-analytics
 description: >-
-  Interprets Search Console and web analytics exports the user supplies: impressions, clicks, CTR and position by
-  query, page, device and country; trend breaks located in time and segment; correlation with releases or known
-  updates, labelled as correlation; and the caveats of each data source. Use when analysing organic performance or a drop.
+  Interprets supplied Search Console and analytics exports: clicks, CTR and position by query, page, device and country,
+  trend breaks, and correlation with releases, labelled as correlation. Use for organic performance or a traffic drop.
 ---
 
 # SEO Analytics

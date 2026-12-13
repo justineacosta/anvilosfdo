@@ -1,9 +1,8 @@
 ---
 name: requirements-engineering
 description: >-
-  Turns a request into testable requirements: actors, flows, rules, acceptance criteria, non-functional needs and explicit
-  scope boundaries, recorded in the delivery so tasks and tests trace back to them. Use at the start of any feature or
-  product delivery, and whenever scope is unclear or changes.
+  Turns a request into testable requirements (actors, flows, rules, acceptance criteria, non-functional needs, scope
+  boundaries) recorded for traceability. Use at the start of a feature delivery or when scope is unclear or changes.
 ---
 
 # Requirements Engineering

@@ -1,9 +1,9 @@
 ---
 name: vercel-integration
 description: >-
-  Sets up Vercel projects safely: environment variables scoped to development, preview and production, no secrets in
-  client-exposed variables, previews kept away from production data, function runtime, region and caching settings,
-  and deployment verification. Never deploys or promotes to production without approval. Use for Vercel-hosted apps.
+  Sets up Vercel safely: environment variables scoped per environment, no secrets in client variables, previews away
+  from production data, runtime and caching settings, deployment checks; no production deploy without approval. Use for
+  Vercel apps.
 ---
 
 # Vercel Integration

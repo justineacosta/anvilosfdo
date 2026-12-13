@@ -1,10 +1,9 @@
 ---
 name: delivery-orchestrator
 description: >-
-  Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question
-  Delivery Intelligence Contract, using the anvilos-core engine as the single source of truth for scope, tasks, approvals, evidence,
-  quality gates and recovery. Use for any multi-step delivery (feature, bug fix with impact, migration, redesign, release prep),
-  when resuming a delivery, or when the user asks for /anvilos-core:delivery, :plan, :status, :resume, :impact or :improve.
+  Full Delivery Orchestrator: runs multi-step delivery through the ten-question contract with the engine recording
+  scope, tasks, approvals, evidence and gates. Use for features, impactful fixes, migrations, release prep, resuming, or
+  /anvilos-core:delivery, :plan, :status, :resume, :impact, :improve.
 ---
 
 # Delivery Orchestrator
@@ -44,15 +43,7 @@ Below, `ENGINE` means that command. The full reference is in [references/cli.md]
 
 ## Proportionality
 
-Classify first. Size decides the gates and the contract depth (defaults; projects override them in `.anvilos/config.json`).
-
-| Size | Gates | Contract | Typical work |
-|---|---|---|---|
-| small | scope, release | q01, q03, q07, q08 required (inline `--summary` allowed); others optional | Bug fix or small change in one area |
-| standard | scope, implementation, release | all ten, as reports | A feature touching several modules |
-| large | scope, architecture, design, implementation, release | all ten, as full reports | New product, multi-team or high risk |
-
-Any `db` or `data` layer also requires q09 (recovery). A registered design mockup adds the design gate. Autonomy defaults to Level 3 (supervised): the engine refuses implementation tasks at Level 1 (advisory) and Level 2 (planning only). Level 5 is not available.
+Classify first. Size decides gates and contract depth: **small** = scope and release gates, q01/q03/q07/q08 (inline summaries allowed); **standard** = adds the implementation gate, all ten as reports; **large** = adds architecture and design gates, full reports. A `db` or `data` layer also requires q09. Autonomy defaults to Level 3. Details: [references/operations.md](references/operations.md#proportionality-detail).
 
 ## Operating loop
 
@@ -87,30 +78,15 @@ After every significant step, keep `nextActions` accurate. Before pausing, make 
 
 ## Delivery Intelligence Contract
 
-The ten questions govern planning, execution, verification, release, recovery and improvement. Each answer is a report under `reports/` (or an inline summary for small deliveries), recorded with `ENGINE contract answer`. Answers go stale when scope changes. `ENGINE contract check` lists what is missing. Required content for each question is in [references/contract.md](references/contract.md).
+Ten questions govern the delivery. Each answer is a report under `reports/` (or an inline summary for small deliveries), recorded with `ENGINE contract answer`; answers go stale when scope changes, and `ENGINE contract check` lists what is missing. Required content: [references/contract.md](references/contract.md); when to answer each: [references/operations.md](references/operations.md#contract-when-each-question-is-answered).
 
-| Question | Answer during | Engine support |
-|---|---|---|
-| q01 What needs to be delivered? | Intake, Requirements | `req add`, `report render q01`; the scope gate needs it |
-| q02 Why does it need to be delivered? | Intake | `report render q02`; the scope gate needs it (standard/large) |
-| q03 What will be affected? | Discovery | `impact … --write`; the implementation gate needs it |
-| q04 Which capabilities should do the work? | Planning | `registry route`, `report render q04` (owners checked against the registry) |
-| q05 How should the work be coordinated? | Planning | `task plan`, `report render q05` |
-| q06 What can go wrong? | Discovery onward | `risk add`/`risk none`, `report render q06` |
-| q07 How will we prove it works? | Planning, QA | `report render q07` (requirement → verification matrix) |
-| q08 Is it safe to release? | Release | **computed only**: `quality readiness` |
-| q09 Can we recover if something fails? | Planning, Release | `report render q09`; required for large deliveries or data layers |
-| q10 How can the next delivery be better? | After delivery | delivery-retrospective skill; required before `delivery complete` |
+q01 what to deliver · q02 why · q03 what is affected · q04 which capabilities · q05 coordination · q06 what can go wrong · q07 how we prove it works · q08 safe to release (**computed only**, `quality readiness`) · q09 recovery · q10 how the next delivery is better (delivery-retrospective, before `delivery complete`).
 
-Never fabricate an answer. If information is missing, mark the answer `draft`, say what is missing, and ask.
+Never fabricate an answer. If information is missing, mark it `draft`, say what is missing, and ask.
 
 ## Capability selection
 
-1. Run `ENGINE registry route <intent>`. Intents: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, change-impact, retrospective, challenge.
-2. Prefer what is installed. Bare skill names resolve to installed equivalents (for example superpowers' brainstorming, TDD and debugging) before the bundled Anvilos copies.
-3. Use only capabilities the registry reports as available. Never invent agents, tools or MCP servers.
-4. Explain each choice in Q04: expertise, complexity, permissions, cost, and the agent's model preference.
-5. Don't invoke every plugin. Native workflow modules (Workflow tool) are optional accelerators, used only when the user has opted into multi-agent workflows.
+Run `ENGINE registry route <intent>` and use only what the registry reports as available; never invent agents, tools or MCP servers. Bare skill names resolve to installed equivalents first. Explain choices in Q04. Don't invoke every plugin. Intents and details: [references/operations.md](references/operations.md#capability-selection-detail).
 
 ## Delegation
 
@@ -122,51 +98,28 @@ Never fabricate an answer. If information is missing, mark the answer `draft`, s
 
 ## Parallel work
 
-- Use `ENGINE task plan` batches. Only tasks in the same batch with non-overlapping owned paths may run concurrently.
-- Settle shared contracts (API schemas, migrations, shared types) as earlier dependency tasks.
-- If writers overlap, isolate both in worktrees (`--isolation worktree`, using the Agent tool's `isolation: "worktree"` or the worktree-management skill) or run them sequentially. The engine refuses unsafe overlap.
-- Stop parallel work when new information invalidates its assumptions. Reconcile, then continue. You own integration and final verification.
+Run only same-batch tasks from `ENGINE task plan` with non-overlapping owned paths concurrently, all started in one turn; isolate overlapping writers in worktrees or run them sequentially. You own integration and final verification. Details: [references/operations.md](references/operations.md#parallel-work).
 
 ## Approvals and sensitive operations
 
-- Present the gate's contents (for example the scope baseline, plan and verification strategy) and ask the user. Record their exact words with `ENGINE approve <gate> --statement "…"`, or `ENGINE reject <gate>` if they decline.
-- If prerequisites are unmet, the engine lists them. Satisfy them rather than asking the user to override.
-- **Scope changes** go through `ENGINE cr add`, then the user's approval via `ENGINE cr approve <CR> --statement …`. After that, refresh the stale answers and re-approve the affected gates.
-- **Sensitive operations** need `ENGINE approve --op <deploy|publish|migration|destructive|force-push|secrets|infra|external-write|credential-change|financial> --target <env> --statement …`, recorded before you act. The PreToolUse guard also makes Claude Code ask before such commands run.
-- **Client acceptance** (`ENGINE accept --client`) is separate from engineering completion and release readiness.
+- Present the gate's contents and ask. Record the user's exact words with `ENGINE approve <gate> --statement "…"`, or `ENGINE reject <gate>`.
+- Scope changes go through `ENGINE cr add` and `ENGINE cr approve <CR> --statement …`, then stale answers are refreshed and gates re-approved.
+- Sensitive operations need `ENGINE approve --op <class> --target <env> --statement …` before you act. Classes, prerequisites and client acceptance: [references/operations.md](references/operations.md#approvals-and-sensitive-operations-detail).
 
 ## Quality and evidence
 
-- Every verification command runs through `ENGINE evidence run --task <id> [--kind test|build|lint|typecheck] -- <cmd>`. The log is redacted and stored, and a failing run is recorded rather than hidden.
+- Every verification runs through `ENGINE evidence run --task <id> [--kind test|build|lint|typecheck] -- <cmd>`; logs are redacted and stored, and failing runs are recorded, not hidden.
 - Never weaken, skip or delete tests to get a pass. Never suppress errors.
-- **Debugging and remediation:**
-  1. Reproduce the failure.
-  2. Gather evidence.
-  3. Find the root cause (prefer the installed systematic-debugging skill).
-  4. Assess side effects.
-  5. Fix.
-  6. Re-run with `evidence run`.
-  7. Record the outcome.
-
-  Escalate failures you can't resolve.
-- `ENGINE quality evaluate` and `ENGINE quality readiness` are the only sources of gate status and release readiness. Waivers (`approve --waiver <gate>`) need the user's words and never apply to critical security findings.
+- Remediate by root cause, then re-run ([debugging steps](references/operations.md#debugging-and-remediation)).
+- `ENGINE quality evaluate` and `ENGINE quality readiness` are the only sources of gate status and release readiness.
 
 ## Recovery
 
-When resuming, or whenever state might be stale, start with `ENGINE recover reconcile`. It changes no work state (it only appends a `recover.reconciled` entry to the history) and never re-runs anything.
-- Explain the findings.
-- Resume from `earliestInvalidPhase`.
-- Re-verify stale evidence; never repeat external or irreversible operations without checking real system state first.
-- Trust the repository over a record that contradicts it.
-- For v0.1.0 workflows, offer `ENGINE delivery import-workflow <id>`.
-
-Distinguish recovering an interrupted AI workflow (this engine) from recovering a failed application or production system (Q09 plans, which are human-authorized).
+When resuming, or whenever state might be stale, start with `ENGINE recover reconcile` (read-only on work state), explain its findings and resume from `earliestInvalidPhase`. Trust the repository over a record that contradicts it. Details: [references/operations.md](references/operations.md#recovery-detail).
 
 ## Reporting
 
-- `ENGINE report render <q01…q10|final>` refreshes the data-derived sections and keeps human-written text.
-- `ENGINE canvas render` writes the read-only delivery board. To show or share it, use the plan-canvas skill, which publishes it as a private Claude artifact when that tool is available and gives the local path otherwise.
-- **Final summaries** state: what was delivered, the evidence ids, approvals, residual risks, known limitations and the next action. They also keep apart engineering completion, internal quality approval, release readiness and client acceptance.
+Use `ENGINE report render <q01…q10|final>` and `ENGINE canvas render` (shown through the plan-canvas skill). Final summaries state what was delivered, evidence ids, approvals, residual risks, known limitations and the next action. Details: [references/operations.md](references/operations.md#reporting-detail).
 
 ## Engine unavailable
 

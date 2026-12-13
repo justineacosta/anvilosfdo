@@ -1,9 +1,8 @@
 ---
 name: regression-analysis
 description: >-
-  Works out what a change could break beyond its own task (callers, shared modules, data, contracts, configuration) and
-  which tests prove it still works, using the engine's impact facts. Use before approving a plan, after a risky change,
-  and when picking the regression suite for release.
+  Works out what a change could break beyond its task (callers, shared modules, data, contracts, config) and which tests
+  prove it still works. Use before approving a plan, after a risky change, or to pick a release regression suite.
 ---
 
 # Regression Analysis

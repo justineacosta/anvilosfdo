@@ -1,8 +1,8 @@
 ---
 name: workflow-resume
 description: >-
-  Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual repository, then
-  continuing from the earliest invalid point. Use when resuming a delivery or v0.1.0 workflow, after a crash or context loss, or for /anvilos-core:resume.
+  Resumes an interrupted Anvilos delivery by reconciling recorded state with the repository and continuing from the
+  earliest invalid point. Use after a crash or context loss, or for /anvilos-core:resume.
 ---
 
 # Workflow Resume

@@ -1,9 +1,8 @@
 ---
 name: frontend-engineering
 description: >-
-  Builds user interfaces: component structure, state and data loading, forms, loading/empty/error states, accessibility,
-  responsiveness and performance, using the project's design system. Use for screens, components, client-side behaviour and
-  building screens from designs or a Claude Design handoff.
+  Builds UI: components, state and data loading, loading/empty/error states, accessibility, responsiveness and
+  performance on the project's design system. Use for screens, components and building from designs.
 ---
 
 # Frontend Engineering

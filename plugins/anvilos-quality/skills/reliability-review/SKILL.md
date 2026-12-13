@@ -1,9 +1,8 @@
 ---
 name: reliability-review
 description: >-
-  Reviews how a system behaves when things fail: dependencies, timeouts, retries, idempotency, overload, partial
-  failure, data integrity and recovery, against stated availability and recovery targets. Use for systems with
-  important availability or data-integrity needs, before releasing changes to critical paths.
+  Reviews behaviour under failure: timeouts, retries, idempotency, overload, partial failure, data integrity and
+  recovery against availability targets. Use before changing critical paths.
 ---
 
 # Reliability Review

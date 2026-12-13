@@ -1,9 +1,8 @@
 ---
 name: seo-drift
 description: >-
-  Monitors SEO signals against a recorded baseline: saved robots.txt, sitemaps and key templates' titles, canonicals,
-  meta robots, hreflang and structured data, plus Search Console summaries, so releases that silently break SEO are
-  caught by comparing script outputs over time. Use for periodic checks, release checks and post-migration monitoring.
+  Compares SEO signals against a recorded baseline (robots.txt, sitemaps, titles, canonicals, meta robots, hreflang,
+  structured data) to catch releases that silently break SEO. Use for periodic, release and post-migration checks.
 ---
 
 # SEO Drift

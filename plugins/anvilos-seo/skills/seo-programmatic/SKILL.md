@@ -1,9 +1,8 @@
 ---
 name: seo-programmatic
 description: >-
-  Plans template-generated page sets (locations, integrations, comparisons, product combinations) that each give real,
-  unique value: a data source with enough distinct information per page, quality thresholds that keep thin pages out of
-  the index, controlled rollout and monitoring. Use for programmatic SEO; refuses doorway-page schemes.
+  Plans template-generated page sets that each give unique value: enough distinct data per page, quality thresholds,
+  controlled rollout and monitoring; refuses doorway pages. Use for programmatic SEO.
 ---
 
 # Programmatic SEO

@@ -1,9 +1,8 @@
 ---
 name: plugin-authoring
 description: >-
-  Builds or changes an Anvilos plugin and its marketplace entry: the .claude-plugin/plugin.json manifest, folder
-  layout for skills, agents, commands, workflows and hooks, the marketplace listing, version fields kept in step,
-  and validation with the repo validator and claude plugin validate. Use when creating or revising a plugin.
+  Builds or changes an Anvilos plugin: plugin.json, folder layout, marketplace entry, version fields in step, and
+  validation. Use when creating or revising a plugin.
 ---
 
 # Plugin Authoring

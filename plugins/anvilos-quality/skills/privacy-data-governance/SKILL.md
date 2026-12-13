@@ -1,9 +1,8 @@
 ---
 name: privacy-data-governance
 description: >-
-  Maps the personal data a change collects, stores, logs or shares, then checks purpose, minimisation, consent where
-  required, access, retention, deletion, export and third-party transfers. Flags issues for the user's counsel rather
-  than giving legal advice. Use whenever a change touches personal, customer, employee or sensitive data.
+  Maps the personal data a change collects, logs or shares and checks purpose, minimisation, consent, access, retention,
+  deletion and transfers; flags issues for counsel. Use when a change touches personal or sensitive data.
 ---
 
 # Privacy and Data Governance

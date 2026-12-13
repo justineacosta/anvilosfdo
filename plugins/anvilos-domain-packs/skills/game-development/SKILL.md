@@ -1,9 +1,9 @@
 ---
 name: game-development
 description: >-
-  Builds original games and game systems: a core loop worth playing, deterministic simulation separate from rendering,
-  input handling, state and save data with versioning, frame-time and memory budgets, asset pipelines and playtesting.
-  Use for game development tasks on the user's own designs; never for recreating a specific existing game.
+  Builds original games: a core loop, deterministic simulation apart from rendering, input, versioned saves, frame and
+  memory budgets, asset pipelines, playtesting. Use for games on the user's own designs, never recreations of existing
+  games.
 ---
 
 # Game Development

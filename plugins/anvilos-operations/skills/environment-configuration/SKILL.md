@@ -1,9 +1,8 @@
 ---
 name: environment-configuration
 description: >-
-  Keeps runtime configuration correct per environment: a documented, typed config schema validated at start-up,
-  secrets referenced from a secret store and never committed or logged, and development, preview, staging and
-  production kept separate. Use when adding or changing configuration, environment variables or secrets handling.
+  Keeps runtime config correct per environment: a typed schema validated at start-up, secrets from a store and never
+  committed or logged, environments kept separate. Use when adding config, environment variables or secrets handling.
 ---
 
 # Environment Configuration

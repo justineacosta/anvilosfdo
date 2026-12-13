@@ -1,9 +1,8 @@
 ---
 name: mobile-engineering
 description: >-
-  Builds native or cross-platform mobile apps that work in real conditions: offline and slow networks, background and
-  resume, just-in-time permissions, secure token storage, push notifications, accessibility, and staged releases through
-  the app stores. Use for iOS, Android or cross-platform mobile development.
+  Builds mobile apps for real conditions: offline and slow networks, background and resume, just-in-time permissions,
+  secure token storage, push, accessibility, staged store releases. Use for iOS, Android or cross-platform work.
 ---
 
 # Mobile Engineering

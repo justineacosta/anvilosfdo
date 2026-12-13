@@ -1,9 +1,8 @@
 ---
 name: seo-ecommerce
 description: >-
-  E-commerce SEO: category and product pages that serve buyers, faceted navigation that doesn't create crawl traps,
-  canonical handling of variants and parameters, out-of-stock and discontinued product handling, pagination, and
-  Product and Offer structured data that matches the page. Use for online shops and marketplaces.
+  E-commerce SEO: category and product pages, faceted navigation without crawl traps, variant canonicals, out-of-stock
+  handling, pagination and matching Product/Offer data. Use for shops and marketplaces.
 ---
 
 # E-commerce SEO

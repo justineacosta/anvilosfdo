@@ -1,10 +1,9 @@
 ---
 name: incident-response
 description: >-
-  Runs an incident from detection to postmortem: set severity from user impact, keep a timestamped timeline, propose
-  containment and recovery options with their risks (the user approves every production action), communicate status,
-  verify recovery and write a blameless postmortem with follow-ups. Use when production or a critical service is
-  degraded, down or compromised.
+  Runs an incident from detection to postmortem: severity, timeline, containment options with risks (the user approves
+  production actions), status updates, recovery check, blameless postmortem. Use when production is degraded, down or
+  compromised.
 ---
 
 # Incident Response

@@ -1,9 +1,8 @@
 ---
 name: fullstack-wiring
 description: >-
-  Connects screens, forms, APIs, persistence and permissions end to end: traces each user action to its data and back,
-  removes mocks and dead controls, and proves workflows with real persistence. Use when a feature spans UI and backend, or
-  when screens exist but don't work for real yet.
+  Connects screens, forms, APIs, persistence and permissions end to end, removing mocks and dead controls and proving
+  flows with real data. Use when a feature spans UI and backend or screens don't work for real yet.
 ---
 
 # Full-Stack Wiring

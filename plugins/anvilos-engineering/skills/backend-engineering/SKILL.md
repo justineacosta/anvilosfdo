@@ -1,9 +1,8 @@
 ---
 name: backend-engineering
 description: >-
-  Implements server-side behaviour: request handling, business logic, persistence, background jobs and integrations, with
-  validation at the boundary, explicit error handling, transactions and observability. Use for API endpoints, services, jobs
-  and server-side features.
+  Implements server-side behaviour: handlers, business logic, persistence, jobs and integrations, with boundary
+  validation, explicit errors, transactions and observability. Use for endpoints, services and jobs.
 ---
 
 # Backend Engineering

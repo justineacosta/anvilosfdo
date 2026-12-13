@@ -1,9 +1,8 @@
 ---
 name: seo-international
 description: >-
-  Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid
-  hreflang sets with return links and x-default, canonicals that don't fight hreflang, real translations and no forced
-  geo-redirects for crawlers, using hreflang_audit.py on supplied files. Use for international and multilingual SEO.
+  Sets up multilingual and multi-region sites: locale URLs, valid hreflang with return links and x-default, consistent
+  canonicals, no forced geo-redirects, checked with hreflang_audit.py. Use for international SEO.
 ---
 
 # International SEO

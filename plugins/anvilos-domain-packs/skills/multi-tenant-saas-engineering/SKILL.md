@@ -1,9 +1,8 @@
 ---
 name: multi-tenant-saas-engineering
 description: >-
-  Builds multi-tenant SaaS: an isolation model chosen deliberately, tenant scoping enforced by construction and proven
-  by cross-tenant tests, organisations, roles and invitations, subscriptions and entitlements, per-tenant limits, audited
-  admin access, and tenant export and deletion. Use for SaaS platforms serving several customer organisations.
+  Builds multi-tenant SaaS: a deliberate isolation model, tenant scoping proven by cross-tenant tests, orgs and roles,
+  entitlements, per-tenant limits, audited admin access, tenant export and deletion. Use for SaaS platforms.
 ---
 
 # Multi-Tenant SaaS Engineering

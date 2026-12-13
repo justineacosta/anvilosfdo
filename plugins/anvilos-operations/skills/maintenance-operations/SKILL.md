@@ -1,9 +1,8 @@
 ---
 name: maintenance-operations
 description: >-
-  Keeps a running system healthy over time: dependency and runtime upgrades, certificate and secret expiry, data retention
-  and cleanup, capacity, technical debt with upgrade triggers, and scheduled checks. Use for maintenance deliveries, upgrade
-  work, or setting up a recurring maintenance routine.
+  Keeps a running system healthy: dependency and runtime upgrades, certificate and secret expiry, retention and cleanup,
+  capacity, debt triggers, scheduled checks. Use for maintenance and upgrade work.
 ---
 
 # Maintenance Operations

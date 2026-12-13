@@ -7,6 +7,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 // Model and effort routing policy (docs/anvilos/AGENT-REGISTRY.md): every agent declares both.
 const AGENT_MODELS=['haiku','sonnet','opus','fable','inherit'];
 const AGENT_EFFORTS=['low','medium','high','xhigh','max'];
+// Skill descriptions load into every session's skill listing: keep them to trigger text (0.6.0).
+const DESC_WARN=300, DESC_MAX=500;
 const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
 const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
 const marketPath=path.join(root,'.claude-plugin','marketplace.json');
@@ -21,7 +23,7 @@ for (const entry of market?.plugins||[]) {
   for (const folder of ['skills','agents','commands','workflows']) {
     const p=path.join(dir,folder); if (!existsSync(p)) continue;
     for (const file of walk(p)) {
-      if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name'); checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
+      if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name'); checkFrontmatter(file,'description'); checkDescriptionBudget(file); checkEngineRefs(file, entry.name);}
       if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name'); checkAgentContract(file, entry.name); checkAgentRouting(file);}
       if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
       if (folder==='workflows' && file.endsWith('.js')) {
@@ -48,6 +50,13 @@ function checkAgentRouting(file){
   const model=(fm.match(/^model:\s*(\S+)\s*$/m)||[])[1]; const effort=(fm.match(/^effort:\s*(\S+)\s*$/m)||[])[1];
   if(!AGENT_MODELS.includes(model)) errors.push(`${rel}: model must be one of ${AGENT_MODELS.join('|')} (got ${model||'none'})`);
   if(!AGENT_EFFORTS.includes(effort)) errors.push(`${rel}: effort must be one of ${AGENT_EFFORTS.join('|')} (got ${effort||'none'})`);
+}
+function checkDescriptionBudget(file){
+  const text=readFileSync(file,'utf8'); const end=text.indexOf('\n---',4); const fm=end>0?text.slice(4,end):'';
+  const m=fm.match(/^description:[ \t]*(?:[>|]-?)?[ \t]*(.*(?:\n[ \t]+.*)*)/m); if(!m) return;
+  const len=m[1].replace(/\s+/g,' ').trim().length; const rel=path.relative(root,file);
+  if(len>DESC_MAX) errors.push(`${rel}: description is ${len} chars (max ${DESC_MAX}); move detail into the body`);
+  else if(len>DESC_WARN) warnings.push(`${rel}: description is ${len} chars (aim for ${DESC_WARN} or fewer)`);
 }
 function checkEngineRefs(file, plugin){
   const text=readFileSync(file,'utf8');

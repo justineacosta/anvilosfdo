@@ -1,9 +1,8 @@
 ---
 name: parallel-agent-work
 description: >-
-  Runs several agents at once without collisions: tasks with explicit dependencies and non-overlapping owned paths,
-  batches taken from the engine's task plan, worktree isolation for writers that must overlap, a parallel-writer limit,
-  and integration with checks after each batch. Use when independent tasks can proceed concurrently.
+  Runs agents concurrently without collisions: explicit dependencies, non-overlapping owned paths, engine task batches,
+  worktrees for overlapping writers, checks after each batch. Use when independent tasks can run at once.
 ---
 
 # Parallel Agent Work

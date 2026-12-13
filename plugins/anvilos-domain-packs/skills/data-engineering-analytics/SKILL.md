@@ -1,9 +1,9 @@
 ---
 name: data-engineering-analytics
 description: >-
-  Builds data pipelines and analytics: ingestion with clear contracts, idempotent and re-runnable loads, layered
-  transformations, tested data-quality checks, documented metric definitions, and dashboards that state their sources
-  and freshness. Use for ETL/ELT, warehouses, analytics models, event tracking pipelines and reporting.
+  Builds data pipelines and analytics: contracted ingestion, idempotent loads, layered transforms, tested quality
+  checks, defined metrics, dashboards stating source and freshness. Use for ETL/ELT, warehouses, tracking pipelines and
+  reporting.
 ---
 
 # Data Engineering and Analytics

@@ -1,9 +1,8 @@
 ---
 name: threat-modeling
 description: >-
-  Models how a system or feature could be attacked before or during design: assets, trust boundaries, data flows, STRIDE
-  threats and abuse cases, turned into mitigations and recorded risks. Use for new systems, auth or payment flows, multi-tenant
-  data, integrations, or any high-risk delivery.
+  Models how a system could be attacked: assets, trust boundaries, data flows, STRIDE threats and abuse cases, turned
+  into mitigations and risks. Use for new systems, auth or payment flows, multi-tenant data or high-risk deliveries.
 ---
 
 # Threat Modeling

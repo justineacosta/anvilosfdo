@@ -842,26 +842,26 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `agent-authoring` | Writes or revises an Anvilos specialist agent: a bounded role, the 14-section contract the validator enforces, least-privilege tools that… |
-| `anvilos` | Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",… |
-| `anvilos-status` | Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the capabilities… |
+| `agent-authoring` | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort. Use when creating or… |
+| `anvilos` | Anvilos entry point and router. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start anvilos" or… |
+| `anvilos-status` | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use for… |
 | `brainstorming` | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with trade-offs,… |
-| `challenge-mode` | Runs a timed challenge (a prediction, algorithmic or build-a-system competition such as a HackerRank Orchestrate problem) with a deadline… |
-| `change-impact-analysis` | Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and docs,… |
-| `delivery-orchestrator` | Anvilos Full Delivery Orchestrator. Coordinates software delivery from intent to production readiness through the ten-question Delivery… |
-| `delivery-retrospective` | Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use, scope… |
+| `challenge-mode` | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores, a submission check and an… |
+| `change-impact-analysis` | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with regression risks from engine… |
+| `delivery-orchestrator` | Full Delivery Orchestrator: runs multi-step delivery through the ten-question contract with the engine recording scope, tasks, approvals,… |
+| `delivery-retrospective` | Answers Q10, "how can the next delivery be better?": analyses retries, failed evidence, budget, scope changes and review findings into… |
 | `executing-plans` | Carries out an approved implementation plan task by task in this session: read each task in full, work test-first, run every verification… |
 | `finishing-a-development-branch` | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the user the choices (merge… |
-| `minimal-complete-change` | Chooses the smallest change that fully solves the problem (tested, documented and safe) without speculative abstractions, and records any… |
-| `parallel-agent-work` | Runs several agents at once without collisions: tasks with explicit dependencies and non-overlapping owned paths, batches taken from the… |
-| `plugin-authoring` | Builds or changes an Anvilos plugin and its marketplace entry: the .claude-plugin/plugin.json manifest, folder layout for skills, agents,… |
-| `skill-authoring` | Writes or revises an Anvilos skill: frontmatter whose description says what it does and when to use it, the 9-section standard (or the… |
+| `minimal-complete-change` | Chooses the smallest change that fully solves the problem (tested, documented, safe) and records deliberate shortcuts as debt with an… |
+| `parallel-agent-work` | Runs agents concurrently without collisions: explicit dependencies, non-overlapping owned paths, engine task batches, worktrees for… |
+| `plugin-authoring` | Builds or changes an Anvilos plugin: plugin.json, folder layout, marketplace entry, version fields in step, and validation. Use when… |
+| `skill-authoring` | Writes or revises an Anvilos skill: a precise trigger description, the 9-section standard, real engine commands across plugin boundaries,… |
 | `subagent-driven-development` | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an independent reviewer check… |
 | `systematic-debugging` | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause with a… |
 | `test-driven-development` | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason, write the minimal… |
 | `using-anvilos` | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate phases, the core engine… |
-| `workflow-authoring` | Designs Anvilos workflows in both forms: portable Markdown playbooks (docs/anvilos/workflows) any session can follow, and native dynamic… |
-| `workflow-resume` | Resumes an Anvilos delivery after an interruption by reconciling the engine's recorded state with the actual repository, then continuing… |
+| `workflow-authoring` | Designs Anvilos workflows as portable Markdown playbooks and native dynamic workflow modules (*.js with export const meta). Use when… |
+| `workflow-resume` | Resumes an interrupted Anvilos delivery by reconciling recorded state with the repository and continuing from the earliest invalid point.… |
 | `worktree-management` | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored location, one branch per worktree,… |
 | `writing-plans` | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, exact tests and verification… |
 
@@ -882,21 +882,21 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `api-contract-design` | Designs API contracts before implementation: resources and operations, request and response shapes, error model, authentication,… |
-| `application-audit` | Assesses an existing application before changing it: structure and stack, how it builds, tests and deploys, risk hotspots, test gaps,… |
-| `architecture-planning` | Designs the structure of a system or major feature: components and boundaries, data and integration flows, quality attributes and… |
-| `backend-engineering` | Implements server-side behaviour: request handling, business logic, persistence, background jobs and integrations, with validation at the… |
-| `claude-design-handoff` | Hands off a Claude Design canvas (a claude.ai/artifact link to a design canvas with screens and a design system) to code through a… |
-| `data-contract-engineering` | Maintains typed, validated contracts for data crossing boundaries (API payloads, events, files, shared types between services and… |
-| `database-engineering` | Designs and changes data models and queries: entities, keys and constraints, indexes, transactions and isolation, and query performance,… |
-| `design-system-engineering` | Builds and governs the design system: semantic design tokens, theming (including dark mode), reusable components with clear APIs and… |
-| `documentation-handoff` | Writes documentation for a named audience (users, developers, operators, the next maintainer) that matches what the code actually does:… |
-| `form-and-workflow-engineering` | Builds forms and multi-step workflows: field validation on client and server, error messaging, saving and resuming progress, permissions… |
-| `frontend-engineering` | Builds user interfaces: component structure, state and data loading, forms, loading/empty/error states, accessibility, responsiveness and… |
-| `fullstack-wiring` | Connects screens, forms, APIs, persistence and permissions end to end: traces each user action to its data and back, removes mocks and… |
-| `plan-canvas` | Plan Canvas: the visual planning and delivery-coordination layer. (A) shows or publishes the read-only delivery board rendered from the… |
-| `product-discovery` | Frames a product problem before building: who has it, how they solve it today, what outcome would show success, the riskiest assumptions… |
-| `requirements-engineering` | Turns a request into testable requirements: actors, flows, rules, acceptance criteria, non-functional needs and explicit scope boundaries,… |
+| `api-contract-design` | Designs API contracts before code: resources, request/response shapes, errors, auth, versioning, pagination, idempotency, contract tests.… |
+| `application-audit` | Assesses an existing app before changing it: stack, build/test/deploy, risk hotspots, test gaps, security and debt, as an evidence-backed… |
+| `architecture-planning` | Designs system or feature structure: components, boundaries, data and integration flows, trade-offs, recorded as architecture notes and… |
+| `backend-engineering` | Implements server-side behaviour: handlers, business logic, persistence, jobs and integrations, with boundary validation, explicit errors,… |
+| `claude-design-handoff` | Turns a Claude Design canvas (claude.ai/artifact link) into code via a governed delivery: snapshot, screen inventory, tokens, component… |
+| `data-contract-engineering` | Keeps data crossing boundaries (payloads, events, files, shared types) typed, validated and versioned with compatibility checks. Use when… |
+| `database-engineering` | Designs data models and queries: keys, constraints, indexes, transactions and query performance, handing schema changes to safe… |
+| `design-system-engineering` | Builds and governs the design system: semantic tokens, theming and dark mode, reusable components and usage rules, including Claude Design… |
+| `documentation-handoff` | Writes docs for a named audience that match what the code does (setup, usage, API, architecture, runbooks, handoff) with every command… |
+| `form-and-workflow-engineering` | Builds forms and multi-step flows: client and server validation, error messages, save and resume, per-step permissions, state transitions,… |
+| `frontend-engineering` | Builds UI: components, state and data loading, loading/empty/error states, accessibility, responsiveness and performance on the project's… |
+| `fullstack-wiring` | Connects screens, forms, APIs, persistence and permissions end to end, removing mocks and dead controls and proving flows with real data.… |
+| `plan-canvas` | Visual planning layer: the read-only delivery board rendered from the engine (requirements, tasks, gates, risks, evidence) and annotatable… |
+| `product-discovery` | Frames a product problem before building: who has it, today's workaround, the success outcome, riskiest assumptions and the cheapest test,… |
+| `requirements-engineering` | Turns a request into testable requirements (actors, flows, rules, acceptance criteria, non-functional needs, scope boundaries) recorded… |
 
 **Agents (10)**
 
@@ -919,18 +919,18 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `accessibility-audit` | Audits and fixes accessibility against WCAG 2.2 AA: semantics, keyboard and focus, contrast, forms, motion and responsive use, combining… |
-| `code-review` | Independent review of a change against its task and requirements: correctness, regressions, security, data integrity and maintainability,… |
-| `dependency-supply-chain` | Reviews third-party dependencies and build inputs: known vulnerabilities, licences, pinning and lockfiles, provenance and update risk. Use… |
-| `performance-engineering` | Measures before it optimises: sets a budget, takes a reproducible baseline, profiles to find the real bottleneck (rendering, API latency,… |
-| `privacy-data-governance` | Maps the personal data a change collects, stores, logs or shares, then checks purpose, minimisation, consent where required, access,… |
-| `regression-analysis` | Works out what a change could break beyond its own task (callers, shared modules, data, contracts, configuration) and which tests prove it… |
-| `release-quality-gates` | Decides whether a delivery is ready to release using the Anvilos quality gates and computed readiness: what each gate needs, what blocks… |
-| `reliability-review` | Reviews how a system behaves when things fail: dependencies, timeouts, retries, idempotency, overload, partial failure, data integrity and… |
-| `security-engineering` | Reviews and hardens application security: authentication, authorization, input handling, secrets, session and data exposure, with findings… |
+| `accessibility-audit` | Audits and fixes accessibility against WCAG 2.2 AA (semantics, keyboard and focus, contrast, forms, motion) with automated and manual… |
+| `code-review` | Independent review of a change against its task: correctness, regressions, security, data integrity and maintainability, with calibrated… |
+| `dependency-supply-chain` | Reviews dependencies and build inputs: vulnerabilities, licences, pinning and lockfiles, provenance and update risk. Use when adding or… |
+| `performance-engineering` | Measures before optimising: budget, reproducible baseline, profile the real bottleneck, fix the biggest cost, re-measure. Use when… |
+| `privacy-data-governance` | Maps the personal data a change collects, logs or shares and checks purpose, minimisation, consent, access, retention, deletion and… |
+| `regression-analysis` | Works out what a change could break beyond its task (callers, shared modules, data, contracts, config) and which tests prove it still… |
+| `release-quality-gates` | Decides release readiness from the quality gates: what each gate needs, blocking versus warning, and clearing blockers without weakening… |
+| `reliability-review` | Reviews behaviour under failure: timeouts, retries, idempotency, overload, partial failure, data integrity and recovery against… |
+| `security-engineering` | Reviews and hardens application security (authn, authz, input handling, secrets, sessions, data exposure) with findings recorded as… |
 | `test-automation-engineering` | Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data and environments, end-to-end… |
 | `testing-qa` | Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and records real test runs as… |
-| `threat-modeling` | Models how a system or feature could be attacked before or during design: assets, trust boundaries, data flows, STRIDE threats and abuse… |
+| `threat-modeling` | Models how a system could be attacked: assets, trust boundaries, data flows, STRIDE threats and abuse cases, turned into mitigations and… |
 
 **Agents (9)**
 
@@ -952,13 +952,13 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `cloud-devops` | Builds CI/CD pipelines, containers and infrastructure-as-code that are reproducible, least-privilege and reversible: validated locally… |
-| `database-migrations` | Plans and runs schema and data migrations safely: backward-compatible expand/contract steps, backfills, locking and duration risks,… |
+| `cloud-devops` | Builds CI/CD, containers and infrastructure-as-code that are reproducible, least-privilege and reversible, validated by lint, plan or… |
+| `database-migrations` | Plans and runs schema and data migrations safely: expand/contract steps, backfills, lock risks, verified backups, rollback or forward… |
 | `deployment-release` | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with… |
-| `environment-configuration` | Keeps runtime configuration correct per environment: a documented, typed config schema validated at start-up, secrets referenced from a… |
-| `incident-response` | Runs an incident from detection to postmortem: set severity from user impact, keep a timestamped timeline, propose containment and… |
-| `maintenance-operations` | Keeps a running system healthy over time: dependency and runtime upgrades, certificate and secret expiry, data retention and cleanup,… |
-| `observability-operations` | Makes systems observable and operable: structured logs, metrics, traces, health checks, dashboards, service-level objectives and… |
+| `environment-configuration` | Keeps runtime config correct per environment: a typed schema validated at start-up, secrets from a store and never committed or logged,… |
+| `incident-response` | Runs an incident from detection to postmortem: severity, timeline, containment options with risks (the user approves production actions),… |
+| `maintenance-operations` | Keeps a running system healthy: dependency and runtime upgrades, certificate and secret expiry, retention and cleanup, capacity, debt… |
+| `observability-operations` | Makes systems observable: structured logs, metrics, traces, health checks, dashboards, SLOs and actionable alerts. Use for a service that… |
 | `release-management` | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring, backups, runbook),… |
 
 **Agents (6)**
@@ -978,16 +978,16 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `browser-automation` | Automates a real browser against the user's own app on a local or approved test environment: stable end-to-end journeys with role-based… |
+| `browser-automation` | Drives a real browser against the user's own app on a local or approved test environment: stable journeys, role-based selectors, seeded… |
 | `external-service-integration` | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first development, official SDKs,… |
-| `github-integration` | Builds GitHub automation safely: Actions workflows with least-privilege permissions and SHA-pinned actions, GitHub Apps or tokens with… |
+| `github-integration` | Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and tokens, verified webhooks,… |
 | `integration-engineering` | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, retries with idempotency,… |
-| `integration-testing` | Tests the boundaries between the app and its databases, queues and providers: real local dependencies where cheap, recorded or… |
-| `mcp-integration` | Integrates Model Context Protocol (MCP) servers safely: discovering what is configured, choosing servers and scopes, least-privilege… |
-| `supabase-integration` | Builds Supabase-backed apps safely: schema changes as migrations, row-level security enabled with tested policies on every exposed table,… |
-| `tool-discovery` | Finds out which CLIs, MCP servers, connectors, plugins and credentials are actually available in this session before choosing how to do a… |
-| `vercel-integration` | Sets up Vercel projects safely: environment variables scoped to development, preview and production, no secrets in client-exposed… |
-| `webhook-engineering` | Designs webhook producers and consumers that are authenticated, replay-safe and idempotent: signature verification over the raw body,… |
+| `integration-testing` | Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked fakes, sandboxes, and every… |
+| `mcp-integration` | Integrates MCP servers safely: discover what is configured, choose servers and scopes, least-privilege credentials, tool output as… |
+| `supabase-integration` | Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key server-side only, Storage… |
+| `tool-discovery` | Finds which CLIs, MCP servers, connectors, plugins and credentials are actually available before choosing an approach, preferring the… |
+| `vercel-integration` | Sets up Vercel safely: environment variables scoped per environment, no secrets in client variables, previews away from production data,… |
+| `webhook-engineering` | Designs authenticated, replay-safe, idempotent webhooks: raw-body signature checks, timestamp tolerance, event-ID dedup, fast… |
 
 **Agents (6)**
 
@@ -1006,28 +1006,28 @@ Generated from the capability registry. Every agent has a full contract and leas
 
 | Skill | What it is for |
 |---|---|
-| `seo` | Entry point for search visibility work: identifies the SEO question (technical, content, local, international, e-commerce, schema,… |
-| `seo-agentic-readiness` | Checks whether automated agents (AI assistants browsing or acting for a user) can understand and use the site safely: semantic HTML and… |
-| `seo-analytics` | Interprets Search Console and web analytics exports the user supplies: impressions, clicks, CTR and position by query, page, device and… |
-| `seo-audit` | Runs a scoped, site-wide SEO audit: agrees scope and inputs, runs the local scripts on supplied files, brings in the specialist checks… |
-| `seo-backlinks` | Analyses backlink data the user supplies (Search Console links report or a link tool's export): referring domains, relevance, anchor text… |
-| `seo-competitor` | Compares the site with named search competitors using evidence the user supplies or that can be legitimately accessed: which page types… |
+| `seo` | Entry point for search visibility: identifies the SEO question, checks what data and tools exist, routes to the right SEO skills and… |
+| `seo-agentic-readiness` | Checks whether AI agents can understand and use the site safely: semantic HTML, server-rendered key content, predictable URLs and forms,… |
+| `seo-analytics` | Interprets supplied Search Console and analytics exports: clicks, CTR and position by query, page, device and country, trend breaks, and… |
+| `seo-audit` | Runs a scoped site-wide SEO audit: agreed inputs, local scripts on supplied files, specialist checks, findings with evidence, severity and… |
+| `seo-backlinks` | Analyses supplied backlink data: referring domains, relevance, anchors, lost and broken links, risky patterns and earned-link… |
+| `seo-competitor` | Compares the site with named search competitors from supplied or legitimately accessible evidence (coverage, intent fit, structure)… |
 | `seo-content` | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, original and written by… |
 | `seo-content-brief` | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle that makes the piece… |
-| `seo-drift` | Monitors SEO signals against a recorded baseline: saved robots.txt, sitemaps and key templates' titles, canonicals, meta robots, hreflang… |
-| `seo-ecommerce` | E-commerce SEO: category and product pages that serve buyers, faceted navigation that doesn't create crawl traps, canonical handling of… |
-| `seo-geo` | Generative engine optimisation (GEO): makes content easier for AI answer engines to understand, trust and cite: clear answers near the… |
-| `seo-images` | Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit dimensions, responsive sizes,… |
-| `seo-international` | Sets up multilingual and multi-region sites so each audience gets the right page: URL structure per locale, valid hreflang sets with… |
-| `seo-keyword-research` | Organises keyword opportunities from real data: queries from Search Console, the user's keyword tools, site search, support and sales… |
-| `seo-local` | Improves visibility for local searches: one useful page per real location, consistent business name, address and phone across the site and… |
+| `seo-drift` | Compares SEO signals against a recorded baseline (robots.txt, sitemaps, titles, canonicals, meta robots, hreflang, structured data) to… |
+| `seo-ecommerce` | E-commerce SEO: category and product pages, faceted navigation without crawl traps, variant canonicals, out-of-stock handling, pagination… |
+| `seo-geo` | Generative engine optimisation: makes content easier for AI answer engines to understand and cite (clear answers, sourced facts, authors,… |
+| `seo-images` | Reviews images for search and users: alt text, file names, modern formats, dimensions, responsive sizes, lazy loading and the largest… |
+| `seo-international` | Sets up multilingual and multi-region sites: locale URLs, valid hreflang with return links and x-default, consistent canonicals, no forced… |
+| `seo-keyword-research` | Organises keyword opportunities from real data (Search Console, the user's tools, site search, customer language) grouped by intent and… |
+| `seo-local` | Improves local search visibility: one useful page per real location, consistent name, address and phone, LocalBusiness data, genuine… |
 | `seo-page` | Audits a single page end to end: the query and intent it targets, title and meta description, headings, content depth, internal links in… |
-| `seo-programmatic` | Plans template-generated page sets (locations, integrations, comparisons, product combinations) that each give real, unique value: a data… |
-| `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended properties, markup… |
-| `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty: only canonical, indexable, 200-status URLs, accurate lastmod, size limits and… |
+| `seo-programmatic` | Plans template-generated page sets that each give unique value: enough distinct data per page, quality thresholds, controlled rollout and… |
+| `seo-schema` | Audits and writes structured data: valid JSON-LD, the right schema.org types, required properties, and markup that matches visible… |
+| `seo-sitemap` | Checks XML sitemaps for validity, coverage and honesty (canonical, indexable, 200-status URLs, accurate lastmod, size limits, discovery),… |
 | `seo-sxo` | Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, that the page lets them… |
-| `seo-technical` | Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex, canonicals, redirects and… |
-| `seo-topic-clusters` | Designs content architecture around topics: pillar pages for broad subjects, cluster pages for specific questions, internal links that… |
+| `seo-technical` | Diagnoses crawling, rendering and indexing: robots, noindex, canonicals, redirects and status codes, duplicates, internal discovery and… |
+| `seo-topic-clusters` | Designs topic architecture: pillar and cluster pages, two-way internal links, coverage gaps, and pages to merge or retire, mapping current… |
 
 **Agents (12)**
 
@@ -1054,14 +1054,14 @@ Generated from the capability registry. Every agent has a full contract and leas
 |---|---|
 | `ai-agent-engineering` | Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action class, human approval for side… |
 | `ai-automation-engineering` | Builds business workflow automations that include an AI step: explicit triggers, structured and validated model output, confidence… |
-| `crm-cms-engineering` | Builds CRM and CMS features: customer records and pipelines, content models with draft, review and publish states, role-based permissions,… |
-| `data-engineering-analytics` | Builds data pipelines and analytics: ingestion with clear contracts, idempotent and re-runnable loads, layered transformations, tested… |
-| `ecommerce-engineering` | Builds commerce flows correctly: catalogue and pricing, cart, checkout, payments through hosted provider fields, server-side money, tax… |
-| `game-development` | Builds original games and game systems: a core loop worth playing, deterministic simulation separate from rendering, input handling, state… |
-| `growth-marketing-engineering` | Builds measurable growth systems: a documented tracking plan with typed events, consent-aware analytics, experiments with stable… |
-| `mobile-engineering` | Builds native or cross-platform mobile apps that work in real conditions: offline and slow networks, background and resume, just-in-time… |
-| `multi-tenant-saas-engineering` | Builds multi-tenant SaaS: an isolation model chosen deliberately, tenant scoping enforced by construction and proven by cross-tenant… |
-| `product-management` | Connects strategy to delivery: outcome-based goals, a roadmap of problems rather than features, prioritisation with stated criteria,… |
+| `crm-cms-engineering` | Builds CRM and CMS features: customer records and pipelines, draft/review/publish content models, roles, audit trails, previews and sync… |
+| `data-engineering-analytics` | Builds data pipelines and analytics: contracted ingestion, idempotent loads, layered transforms, tested quality checks, defined metrics,… |
+| `ecommerce-engineering` | Builds commerce flows correctly: catalogue, pricing, cart, hosted payment fields, server-side money, tax and inventory, an order state… |
+| `game-development` | Builds original games: a core loop, deterministic simulation apart from rendering, input, versioned saves, frame and memory budgets, asset… |
+| `growth-marketing-engineering` | Builds measurable growth systems: typed tracking plan, consent-aware analytics, experiments with stable assignment and pre-set metrics,… |
+| `mobile-engineering` | Builds mobile apps for real conditions: offline and slow networks, background and resume, just-in-time permissions, secure token storage,… |
+| `multi-tenant-saas-engineering` | Builds multi-tenant SaaS: a deliberate isolation model, tenant scoping proven by cross-tenant tests, orgs and roles, entitlements,… |
+| `product-management` | Connects strategy to delivery: outcome goals, a roadmap of problems, stated prioritisation criteria, segmented feedback, recorded… |
 
 **Agents (8)**
 

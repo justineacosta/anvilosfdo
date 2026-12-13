@@ -1,9 +1,8 @@
 ---
 name: minimal-complete-change
 description: >-
-  Chooses the smallest change that fully solves the problem (tested, documented and safe) without speculative
-  abstractions, and records any deliberate shortcut as a debt marker with an observable upgrade trigger. Use while
-  planning and implementing any change, to avoid both over-engineering and hidden debt.
+  Chooses the smallest change that fully solves the problem (tested, documented, safe) and records deliberate shortcuts
+  as debt with an upgrade trigger. Use while planning or implementing any change.
 ---
 
 # Minimal Complete Change

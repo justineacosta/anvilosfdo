@@ -1,9 +1,8 @@
 ---
 name: seo
 description: >-
-  Entry point for search visibility work: identifies the SEO question (technical, content, local, international, e-commerce,
-  schema, analytics, AI answer engines), checks what data and tools are actually available, routes to the right SEO
-  specialist skills, and synthesises prioritised, evidence-based recommendations. Use for any SEO or search-visibility request.
+  Entry point for search visibility: identifies the SEO question, checks what data and tools exist, routes to the right
+  SEO skills and synthesises prioritised, evidence-based recommendations. Use for any SEO request.
 ---
 
 # SEO

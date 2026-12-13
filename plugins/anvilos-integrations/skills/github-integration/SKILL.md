@@ -1,9 +1,9 @@
 ---
 name: github-integration
 description: >-
-  Builds GitHub automation safely: Actions workflows with least-privilege permissions and SHA-pinned actions, GitHub
-  Apps or tokens with minimum scopes, verified webhooks, and API clients that respect rate limits. Never pushes,
-  merges or changes repository settings without the user's approval. Use for GitHub Actions, apps, webhooks and API work.
+  Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and tokens,
+  verified webhooks, rate-limit-aware clients; no pushes, merges or setting changes without approval. Use for Actions,
+  apps, webhooks and API work.
 ---
 
 # GitHub Integration

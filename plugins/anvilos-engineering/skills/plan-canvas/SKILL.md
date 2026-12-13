@@ -1,10 +1,9 @@
 ---
 name: plan-canvas
 description: >-
-  Plan Canvas: the visual planning and delivery-coordination layer. (A) shows or publishes the read-only delivery board rendered from
-  the Anvilos engine (requirements, tasks and dependencies, gates, risks, evidence); (B) produces interactive, annotatable design
-  mockups for UX decisions and registers them for the design gate. Use for visual/UX planning, redesigns, or when someone asks to see
-  a delivery's plan or progress.
+  Visual planning layer: the read-only delivery board rendered from the engine (requirements, tasks, gates, risks,
+  evidence) and annotatable UX mockups registered for the design gate. Use to see a delivery's plan or for visual/UX
+  planning.
 ---
 
 # Plan Canvas

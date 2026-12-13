@@ -1,9 +1,8 @@
 ---
 name: seo-schema
 description: >-
-  Audits and writes structured data: valid JSON-LD, the right schema.org types for each page, required and recommended
-  properties, markup that matches visible content, and no markup for things that aren't there, using jsonld_audit.py on
-  supplied files. Use when adding or reviewing structured data or rich-result eligibility.
+  Audits and writes structured data: valid JSON-LD, the right schema.org types, required properties, and markup that
+  matches visible content, checked with jsonld_audit.py. Use for structured data or rich-result eligibility.
 ---
 
 # Structured Data

@@ -1,9 +1,8 @@
 ---
 name: seo-local
 description: >-
-  Improves visibility for local searches: one useful page per real location, consistent business name, address and
-  phone across the site and listings, LocalBusiness structured data, genuine reviews and accurate business-profile
-  details maintained by the user. Use for businesses with physical locations or defined service areas.
+  Improves local search visibility: one useful page per real location, consistent name, address and phone, LocalBusiness
+  data, genuine reviews and accurate profiles. Use for businesses with locations or service areas.
 ---
 
 # Local SEO

@@ -1,9 +1,9 @@
 ---
 name: delivery-retrospective
 description: >-
-  Answers "How can the next delivery be better?" (Q10): analyses a delivery's recorded history, retries, failed evidence, budget use,
-  scope changes and review findings, and turns verified findings into improvement proposals. Use after a delivery, for
-  /anvilos-core:improve, or before `delivery complete`.
+  Answers Q10, "how can the next delivery be better?": analyses retries, failed evidence, budget, scope changes and
+  review findings into improvement proposals. Use after a delivery, for /anvilos-core:improve, or before `delivery
+  complete`.
 ---
 
 # Delivery Retrospective

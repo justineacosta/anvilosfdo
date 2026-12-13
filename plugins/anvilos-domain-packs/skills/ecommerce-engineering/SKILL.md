@@ -1,9 +1,9 @@
 ---
 name: ecommerce-engineering
 description: >-
-  Builds commerce flows correctly: catalogue and pricing, cart, checkout, payments through hosted provider fields,
-  server-side money, tax and inventory logic, an explicit order state machine, idempotent payment webhooks, refunds and
-  fulfilment. Use for e-commerce product and platform development.
+  Builds commerce flows correctly: catalogue, pricing, cart, hosted payment fields, server-side money, tax and
+  inventory, an order state machine, idempotent payment webhooks, refunds and fulfilment. Use for e-commerce
+  development.
 ---
 
 # E-commerce Engineering

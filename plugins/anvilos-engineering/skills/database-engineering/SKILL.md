@@ -1,9 +1,8 @@
 ---
 name: database-engineering
 description: >-
-  Designs and changes data models and queries: entities, keys and constraints, indexes, transactions and isolation, and
-  query performance, handing schema changes to safe migrations. Use when adding or changing tables, collections, relations
-  or important queries.
+  Designs data models and queries: keys, constraints, indexes, transactions and query performance, handing schema
+  changes to safe migrations. Use when adding or changing tables, relations or important queries.
 ---
 
 # Database Engineering

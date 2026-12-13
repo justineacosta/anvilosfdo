@@ -1,9 +1,8 @@
 ---
 name: api-contract-design
 description: >-
-  Designs API contracts before implementation: resources and operations, request and response shapes, error model,
-  authentication, versioning, pagination and idempotency, with contract tests. Use when adding or changing an HTTP, RPC or
-  event interface that other code, clients or services depend on.
+  Designs API contracts before code: resources, request/response shapes, errors, auth, versioning, pagination,
+  idempotency, contract tests. Use when adding or changing an HTTP, RPC or event interface others depend on.
 ---
 
 # API Contract Design

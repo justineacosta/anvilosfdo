@@ -1,9 +1,8 @@
 ---
 name: seo-competitor
 description: >-
-  Compares the site with named search competitors using evidence the user supplies or that can be legitimately
-  accessed: which page types and topics they cover, how their pages serve intent, structured data and site structure,
-  and where the site can realistically win, without inventing traffic, rankings or link counts. Use for competitive SEO analysis.
+  Compares the site with named search competitors from supplied or legitimately accessible evidence (coverage, intent
+  fit, structure) without inventing traffic or rankings. Use for competitive SEO analysis.
 ---
 
 # Competitor Analysis

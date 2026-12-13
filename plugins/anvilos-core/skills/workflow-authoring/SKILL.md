@@ -1,9 +1,8 @@
 ---
 name: workflow-authoring
 description: >-
-  Designs Anvilos workflows in both forms: portable Markdown playbooks (docs/anvilos/workflows) any session can follow,
-  and native dynamic workflow modules (plugins/<plugin>/workflows/*.js) that start with export const meta and fan out
-  bounded agents, with the playbook as the fallback. Use when creating or modifying a workflow.
+  Designs Anvilos workflows as portable Markdown playbooks and native dynamic workflow modules (*.js with export const
+  meta). Use when creating or modifying a workflow.
 ---
 
 # Workflow Authoring

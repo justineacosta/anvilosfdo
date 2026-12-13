@@ -1,9 +1,8 @@
 ---
 name: product-discovery
 description: >-
-  Frames a product problem before building: who has it, how they solve it today, what outcome would show success, the
-  riskiest assumptions and the cheapest way to test them, and what is out of scope. Use before committing to a new
-  product, a major feature or a change of direction.
+  Frames a product problem before building: who has it, today's workaround, the success outcome, riskiest assumptions
+  and the cheapest test, and what is out of scope. Use before a new product, major feature or change of direction.
 ---
 
 # Product Discovery
