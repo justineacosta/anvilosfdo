@@ -2,6 +2,7 @@
 name: workflow-planner
 description: Turns approved requirements into a dependency-aware, verifiable task plan (owners, owned paths, verification) ready to be added to the Anvilos engine.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 

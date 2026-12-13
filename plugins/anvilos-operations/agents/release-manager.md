@@ -2,6 +2,7 @@
 name: release-manager
 description: Prepares release readiness: collects evidence, checks migrations, rollback/forward-recovery, monitoring and approvals, and drafts the deployment plan. Never deploys.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

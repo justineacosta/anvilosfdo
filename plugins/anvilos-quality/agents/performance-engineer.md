@@ -2,6 +2,7 @@
 name: performance-engineer
 description: Profiles and reviews performance and scalability with measurement-based recommendations.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: accessibility-reviewer
 description: Audits semantic accessibility, keyboard behavior, focus, contrast, and responsive use.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

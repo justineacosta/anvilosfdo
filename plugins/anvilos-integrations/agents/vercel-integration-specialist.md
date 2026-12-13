@@ -2,6 +2,7 @@
 name: vercel-integration-specialist
 description: Reviews Vercel projects, deployments, environments, logs, and safe release paths.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

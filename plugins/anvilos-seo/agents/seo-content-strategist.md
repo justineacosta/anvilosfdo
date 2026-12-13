@@ -2,6 +2,7 @@
 name: seo-content-strategist
 description: Builds topic clusters, content briefs, prioritization, and internal-link plans.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

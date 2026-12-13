@@ -1,7 +1,8 @@
 ---
 name: workflow-state-auditor
 description: Audits recorded Anvilos delivery state against the repository and evidence (interrupted tasks, stale evidence, unowned changes) to support recovery decisions.
-model: sonnet
+model: haiku
+effort: low
 tools: Read, Grep, Glob, Bash
 ---
 

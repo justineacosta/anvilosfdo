@@ -2,6 +2,7 @@
 name: ai-agent-architect
 description: AI agent architect for tool use, autonomy boundaries, evaluation, and runtime safety.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

@@ -2,6 +2,7 @@
 name: database-architect
 description: Reviews data models, constraints, indexes, migrations, transactions, and integrity.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

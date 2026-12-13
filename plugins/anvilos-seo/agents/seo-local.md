@@ -2,6 +2,7 @@
 name: seo-local
 description: Local SEO specialist for business identity, location landing pages, local data, and reviews.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: migration-reviewer
 description: Read-only reviewer for schema/data migration safety, compatibility, lock and rollback risks.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

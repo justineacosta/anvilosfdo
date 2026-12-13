@@ -2,6 +2,7 @@
 name: game-systems-engineer
 description: Game systems specialist for gameplay architecture, runtime performance, and content pipelines.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

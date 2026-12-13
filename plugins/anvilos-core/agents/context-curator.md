@@ -1,7 +1,8 @@
 ---
 name: context-curator
 description: Distils durable project knowledge (architecture notes, conventions, decisions) into concise proposals without copying secrets or bloating root instructions.
-model: sonnet
+model: haiku
+effort: low
 tools: Read, Grep, Glob
 ---
 

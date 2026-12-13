@@ -2,6 +2,7 @@
 name: security-reviewer
 description: Independent, read-only application security reviewer: auth, authorization, input validation, injection, secrets, data protection and dependencies, with findings recorded as security review evidence.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

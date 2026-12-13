@@ -2,6 +2,7 @@
 name: fullstack-wiring-engineer
 description: Connects screens, forms, APIs, persistence and workflows end to end within owned paths, removing mocks and dead actions, and returns the agent-result JSON.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

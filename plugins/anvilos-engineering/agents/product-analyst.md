@@ -1,7 +1,8 @@
 ---
 name: product-analyst
 description: Clarifies users, business outcomes, workflows and testable requirements with acceptance criteria (Q01/Q02) for the Anvilos engine.
-model: sonnet
+model: haiku
+effort: medium
 tools: Read, Grep, Glob
 ---
 

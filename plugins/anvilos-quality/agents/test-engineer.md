@@ -2,6 +2,7 @@
 name: test-engineer
 description: Writes and runs scoped automated tests within owned paths (unit, integration, e2e, regression) and returns reproducible results in the agent-result JSON.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

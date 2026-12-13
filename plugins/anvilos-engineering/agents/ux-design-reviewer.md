@@ -2,6 +2,7 @@
 name: ux-design-reviewer
 description: Read-only reviewer for UX clarity, consistency, responsive behavior, and interaction coverage.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

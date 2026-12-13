@@ -2,6 +2,7 @@
 name: system-architect
 description: Designs and reviews system boundaries, data flow, APIs, dependencies, security and resilience trade-offs, and drafts ADRs for the architecture gate.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

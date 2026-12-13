@@ -2,6 +2,7 @@
 name: backend-engineer
 description: Implements scoped backend functionality (domain logic, persistence, validation, APIs) within owned paths, test-first, and returns the agent-result JSON.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

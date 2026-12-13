@@ -2,6 +2,7 @@
 name: seo-ecommerce
 description: E-commerce SEO specialist for product/catalog structure, variants, faceting, and product data.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

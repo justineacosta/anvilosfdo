@@ -2,6 +2,7 @@
 name: incident-commander
 description: Coordinates incident triage, roles, timeline, containment, recovery, and postmortem.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

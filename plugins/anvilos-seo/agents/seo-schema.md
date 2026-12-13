@@ -2,6 +2,7 @@
 name: seo-schema
 description: Structured data specialist; checks truthful properties, JSON-LD syntax, and page parity.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

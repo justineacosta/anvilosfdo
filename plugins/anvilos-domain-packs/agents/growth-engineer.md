@@ -2,6 +2,7 @@
 name: growth-engineer
 description: Growth systems specialist for funnels, analytics events, attribution, and experimentation.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: qa-architect
 description: Designs the risk-based verification strategy (Q07) mapping requirements to tests, and checks executed evidence for gaps.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

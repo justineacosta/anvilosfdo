@@ -2,6 +2,7 @@
 name: seo-competitor
 description: Researches competitor page strategy using available dated, attributable evidence.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

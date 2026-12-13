@@ -17,7 +17,7 @@
 Environment management; dependency intelligence (vulnerability, license and lockfile analysis); migration governance automation; API and integration governance (OpenAPI, breaking-change detection); CI/CD coordination; release management automation; monitoring; incident management; disaster-recovery verification.
 
 ### P4: advanced intelligence
-Intelligent model routing; context optimization; agent evaluation history and benchmarks; real token and cost metering; continuous learning; client delivery management dashboards; autonomy Level 5 (continuous operations); multi-project capabilities.
+Intelligent model routing beyond the static per-agent model and effort set in 0.6.0 (AGENT-REGISTRY.md); context optimization; agent evaluation history and benchmarks; real token and cost metering; continuous learning; client delivery management dashboards; autonomy Level 5 (continuous operations); multi-project capabilities.
 
 ### P5: enterprise extensibility
 Advanced compliance; enterprise governance and organization policies; advanced reporting; advanced disaster recovery; multi-project administration; advanced resource optimization.

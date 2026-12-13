@@ -2,6 +2,7 @@
 name: design-system-engineer
 description: Implements shared tokens/primitives within existing design system boundaries.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

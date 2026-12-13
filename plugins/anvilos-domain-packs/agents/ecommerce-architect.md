@@ -2,6 +2,7 @@
 name: ecommerce-architect
 description: E-commerce domain architect for catalog, checkout, payment, seller, and fulfillment boundaries.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

@@ -2,6 +2,7 @@
 name: seo-content
 description: Content quality and intent specialist for usefulness, accuracy, originality, and structure.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

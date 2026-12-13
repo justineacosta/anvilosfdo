@@ -2,6 +2,7 @@
 name: seo-technical
 description: Technical SEO specialist for crawling, indexing, canonicalization, sitemaps, rendering, and redirects.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 
