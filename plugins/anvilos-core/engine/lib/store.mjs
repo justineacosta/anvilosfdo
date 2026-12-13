@@ -68,7 +68,7 @@ export function load(projectDir, id) {
   return state;
 }
 
-function atomicWrite(file, text) {
+export function atomicWrite(file, text) {
   mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.${process.pid}.${randomBytes(6).toString('hex')}.tmp`;
   writeFileSync(tmp, text, { encoding: 'utf8', flag: 'wx' });

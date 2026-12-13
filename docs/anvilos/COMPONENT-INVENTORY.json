@@ -5,10 +5,11 @@
     "commands": 9,
     "workflows": 5,
     "engine": {
-      "modules": 38,
+      "modules": 39,
       "cli": "engine/cli.mjs",
       "data": [
         "delivery-paths",
+        "plugins",
         "gates",
         "routing",
         "quality-gates",

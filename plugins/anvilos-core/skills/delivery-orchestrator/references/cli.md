@@ -175,6 +175,9 @@ The only writer of `.anvilos/config.json`; `/anvilos-core:settings` and the `anv
 | `config preview (--input <file\|-> \| --preset <name>)` | Merges the change (objects merge, arrays replace, `null` deletes), validates it and checks the guardrails, then prints `path: before → after` and a `fingerprint`. Writes nothing |
 | `config apply (--input … \| --preset …) --expect <fingerprint>` | Writes only if the file still matches the preview; unknown keys are kept; 2-space JSON |
 
+| `config plugins` | Each Anvilos plugin's `enabledPlugins` value in local, project and user Claude Code settings, the effective state (narrowest scope wins) and `installScope` (narrowest scope where anvilos-core is on) |
+| `config plugins preview\|apply --enable a,b --disable c [--scope local\|project\|user] [--expect <fp>]` | Same preview/apply rules for plugin toggles in one settings file (default: `installScope`, else `project`); every other key is kept; `CORE_REQUIRED` refuses disabling anvilos-core. The user's settings folder honours `CLAUDE_CONFIG_DIR` |
+
 Refusals exit 2 with `{ ok:false, code, reasons }` under `--json`: `STALE` (the file changed since the preview), `INVALID` (schema), `GUARDRAIL` (a size's gate list lacks `scope` or `release`). An invalid-JSON config exits 1 and is never overwritten.
 
 ### `design`: Claude Design canvas handoff

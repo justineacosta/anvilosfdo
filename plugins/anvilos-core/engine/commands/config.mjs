@@ -1,14 +1,16 @@
-// config show | presets | preview | apply — project settings (.anvilos/config.json) with preview-then-save.
+// config show | presets | preview | apply | plugins — project settings (.anvilos/config.json) with preview-then-save.
 // The settings UI's only writer: /anvilos-core:settings and the anvilos-settings panel both call this group.
 import { EngineError } from '../lib/errors.mjs';
 import { validateConfig } from '../lib/schema.mjs';
-import { writeAnvilosJson } from '../lib/store.mjs';
+import { atomicWrite, writeAnvilosJson } from '../lib/store.mjs';
+import { loadData } from '../lib/data.mjs';
+import { SCOPES, settingsPath, readSettingsFile, readPluginStates, applyPluginChange } from '../lib/claude-settings.mjs';
 import {
   PRESETS, readConfigFile, applyChange, checkGuardrails, diffConfig, fingerprint, effectiveSettings,
 } from '../lib/settings.mjs';
-import { optFlag, print, readJsonInput, requireFlag } from './_shared.mjs';
+import { csvFlag, optFlag, print, readJsonInput, requireFlag } from './_shared.mjs';
 
-const SUBCOMMANDS = ['show', 'presets', 'preview', 'apply'];
+const SUBCOMMANDS = ['show', 'presets', 'preview', 'apply', 'plugins'];
 
 export default async function run(args, ctx) {
   const sub = args[0];
@@ -16,6 +18,7 @@ export default async function run(args, ctx) {
   if (sub === 'presets') { print(ctx, { presets: PRESETS }, (d) => Object.entries(d.presets).map(([n, p]) => `${n}: ${JSON.stringify(p)}`).join('\n')); return 0; }
   if (sub === 'preview') return previewOrApply(ctx, false);
   if (sub === 'apply') return previewOrApply(ctx, true);
+  if (sub === 'plugins') return plugins(args.slice(1), ctx);
   throw new EngineError('USAGE', `config needs one of: ${SUBCOMMANDS.join(', ')}`, 1);
 }
 
@@ -76,5 +79,45 @@ function previewOrApply(ctx, isApply) {
   if (!changes.length) { print(ctx, { ok: true, written: null, changes: [] }, 'No changes; nothing written.'); return 0; }
   writeAnvilosJson(ctx.projectDir, 'config.json', result);
   print(ctx, { ok: true, written: '.anvilos/config.json', changes }, (d) => [`Saved .anvilos/config.json (${d.changes.length} change(s)).`, ...d.changes.map(c => `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`)].join('\n'));
+  return 0;
+}
+
+// ---- config plugins [preview|apply] -------------------------------------------------------------------------------
+
+function plugins(args, ctx) {
+  const names = loadData('plugins').plugins;
+  const action = args[0];
+  if (action === undefined) {
+    const view = readPluginStates(ctx.projectDir, process.env, names);
+    print(ctx, view, (v) => [
+      `Install scope: ${v.installScope ?? 'unknown (anvilos-core not enabled in any settings file)'}`,
+      ...v.plugins.map(p => `${p.effective ? 'on ' : 'off'} ${p.name} (local ${p.local ?? '-'}, project ${p.project ?? '-'}, user ${p.user ?? '-'})`),
+    ].join('\n'));
+    return 0;
+  }
+  if (action !== 'preview' && action !== 'apply') throw new EngineError('USAGE', 'config plugins needs no action, preview or apply', 1);
+  const isApply = action === 'apply';
+  const expected = isApply ? requireFlag(ctx, 'expect', 'the fingerprint from config plugins preview') : null;
+  const enable = csvFlag(ctx, 'enable'), disable = csvFlag(ctx, 'disable');
+  if (!enable.length && !disable.length) throw new EngineError('USAGE', 'give --enable and/or --disable with plugin names', 1);
+  for (const n of [...enable, ...disable]) if (!names.includes(n)) throw new EngineError('USAGE', `unknown plugin '${n}'; use one of: ${names.join(', ')}`, 1);
+  const requested = optFlag(ctx, 'scope');
+  if (requested !== null && !SCOPES.includes(requested)) throw new EngineError('USAGE', `unknown scope '${requested}'; use one of: ${SCOPES.join(', ')}`, 1);
+  if (disable.includes('anvilos-core')) return refused(ctx, 'CORE_REQUIRED', ['anvilos-core is required by every other Anvilos plugin and cannot be turned off here']);
+  const scope = requested ?? readPluginStates(ctx.projectDir, process.env, names).installScope ?? 'project';
+  const file = settingsPath(scope, ctx.projectDir, process.env);
+  const current = readSettingsFile(file);
+  const change = { scope, enable: [...enable].sort(), disable: [...disable].sort() };
+  const fp = fingerprint(current.text, change);
+  if (isApply && expected !== fp) return refused(ctx, 'STALE', ['the settings file changed since the preview; review again']);
+  const result = applyPluginChange(current.raw, change);
+  const changes = diffConfig(current.raw, result).filter(c => c.path.startsWith('enabledPlugins.'));
+  const human = (d) => [`${d.scope} settings (${d.file}):`, ...(d.changes.length ? d.changes.map(c => `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`) : ['No changes.'])];
+  if (!isApply) {
+    print(ctx, { ok: true, scope, file, changes, fingerprint: fp }, (d) => [...human(d), `Fingerprint: ${d.fingerprint}`].join('\n'));
+    return 0;
+  }
+  if (changes.length) atomicWrite(file, JSON.stringify(result, null, 2) + '\n');
+  print(ctx, { ok: true, scope, file, changes, reload: '/reload-plugins' }, (d) => [...human(d), d.changes.length ? 'Saved. Run /reload-plugins to apply it to this session.' : 'Nothing written.'].join('\n'));
   return 0;
 }
