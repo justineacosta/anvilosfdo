@@ -3,8 +3,10 @@
 A settings panel beside the chat for Anvilos. Use it to choose a preset, set autonomy, pick the approval gates for each job size, set budgets (including token and cost limits), and turn Anvilos plugins on or off. Nothing is saved until you press **Preview** and then **Save**.
 
 ```text
-/anvilos-settings:panel
+/anvilos-settings
 ```
+
+`/anvilos-settings` opens the pane straight away. `/anvilos-settings:panel` does the same through Claude, which opens it with the plugin's `open_panel` tool.
 
 ## What it does
 

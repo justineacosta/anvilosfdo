@@ -52,7 +52,7 @@ async function load($: any, message: string | null = null) {
 
 async function openPanel($: any) {
   const opened = await $.ui.open({ id: PANE, title: 'Anvilos settings' })
-  void load($)
+  load($).catch(() => { /* the pane shows its loading or error view; nothing to report from here */ })
   return opened
 }
 
@@ -126,6 +126,12 @@ function change($: any, fn: (m: PanelModel) => PanelModel) {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    // A command the module registers is answered by its own hook, from the person's keystroke, so the pane opens
+    // without a model turn. /anvilos-settings:panel (commands/panel.md) reaches the model and uses the tool below.
+    await $.command.register({
+      name: 'anvilos-settings',
+      description: 'Open the Anvilos settings panel beside the chat (presets, autonomy, gates, budgets, plugins).',
+    })
     await $.tool.register({
       name: 'open_panel',
       description: 'Opens the Anvilos settings panel beside the chat (for /anvilos-settings:panel).',
@@ -142,7 +148,7 @@ export const register: Register = on => {
     return next(e)
   })
 
-  on('command.run', { command: 'anvilos-settings:panel' }, $ =>
+  on('command.run', { command: 'anvilos-settings' }, $ =>
     openPanel($)
       .then(() => ({ text: 'Anvilos settings panel opened. Nothing is saved until you press Preview, then Save.' }))
       .catch(err => ({ text: `The Anvilos settings panel could not open (${err?.message ?? String(err)}). Use /anvilos-core:settings instead.` })))
