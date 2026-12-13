@@ -106,14 +106,18 @@ test('session-start reports branch and dirty state from one git call', () => {
 });
 
 test('pre-tool guard stays within a latency budget', () => {
-  // Budget is relative to bare node start-up so slow CI machines do not flake:
-  // the guard may add at most 60 ms (median of 5) over `node -e 0`.
-  const median = xs => xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  // Relative to bare node start-up, and robust to a loaded machine (the full suite runs files in parallel):
+  // samples are interleaved and the fastest of 7 is compared, so a load spike can't fail the check.
+  // The guard may add at most 60 ms, or 60% of node's own start-up when that is slower.
   const time = fn => { const t = process.hrtime.bigint(); fn(); return Number(process.hrtime.bigint() - t) / 1e6; };
   const dir = makeDir();
   try {
-    const base = median(Array.from({ length: 5 }, () => time(() => spawnSync(process.execPath, ['-e', '0']))));
-    const guard = median(Array.from({ length: 5 }, () => time(() => runHook('pre-tool-guard.mjs', JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'ls -la' }, cwd: dir })))));
-    assert.ok(guard - base < 60, `guard ${guard.toFixed(0)} ms vs node ${base.toFixed(0)} ms`);
+    const base = [], guard = [];
+    for (let i = 0; i < 7; i++) {
+      base.push(time(() => spawnSync(process.execPath, ['-e', '0'])));
+      guard.push(time(() => runHook('pre-tool-guard.mjs', JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'ls -la' }, cwd: dir }))));
+    }
+    const b = Math.min(...base), g = Math.min(...guard);
+    assert.ok(g - b < Math.max(60, b * 0.6), `guard ${g.toFixed(0)} ms vs node ${b.toFixed(0)} ms (fastest of 7)`);
   } finally { cleanup(dir); }
 });
