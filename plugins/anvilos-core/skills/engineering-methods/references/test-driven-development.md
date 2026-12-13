@@ -1,18 +1,10 @@
----
-name: test-driven-development
-description: >-
-  Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the right reason,
-  write the minimal code to pass, then refactor with tests green. Use for features, bug fixes and refactors when tests are
-  feasible. Stand-alone fallback; an installed equivalent (for example superpowers' test-driven-development) is preferred.
----
-
 # Test-Driven Development
 
 ## Purpose
 Make every behaviour change provable: a test that failed without the change and passes with it, so the test is known to check the right thing.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `test-driven-development` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Red:** write one small test for the next behaviour, named after what should happen.
@@ -36,5 +28,5 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 
 ## Handoffs
 - Test strategy and layer choice → `anvilos-quality:testing-qa`.
-- Debugging an existing failure → `anvilos-core:systematic-debugging`.
-- Test infrastructure → `anvilos-quality:test-automation-engineering`.
+- Debugging an existing failure → `systematic-debugging` (installed, else [engineering-methods](systematic-debugging.md)).
+- Test infrastructure → `anvilos-quality:testing-qa`.

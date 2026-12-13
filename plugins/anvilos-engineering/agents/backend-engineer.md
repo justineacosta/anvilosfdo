@@ -29,7 +29,7 @@ Backend implementer for one task.
 
 ## Skills
 - `anvilos-engineering:backend-engineering`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 - `anvilos-engineering:database-engineering`
 
 ## Tools

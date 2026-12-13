@@ -30,7 +30,7 @@ Reviewer for Vercel setup: project config, environment variables, preview and pr
 ## Skills
 - `anvilos-integrations:vercel-integration`
 - `anvilos-operations:environment-configuration`
-- `anvilos-operations:deployment-release`
+- `anvilos-operations:release-management`
 
 ## Tools
 Read, Grep and Glob, plus Bash only for local, read-only Vercel CLI and inspection commands. No file edits.

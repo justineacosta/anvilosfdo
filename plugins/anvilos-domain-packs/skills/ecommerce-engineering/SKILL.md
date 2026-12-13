@@ -15,7 +15,7 @@ Take orders and money correctly: the right price, the right stock, exactly one c
 - Building or changing catalogue, pricing, cart, checkout, payments, orders, refunds or fulfilment.
 - Integrating a payment, tax or shipping provider.
 - Fixing double charges, overselling or wrong totals.
-- Not for e-commerce SEO: use `anvilos-seo:seo-ecommerce`. Not for general provider client mechanics: use `anvilos-integrations:external-service-integration`.
+- Not for e-commerce SEO: use `anvilos-seo:seo-ecommerce`. Not for general provider client mechanics: use `anvilos-integrations:integration-engineering`.
 
 ## Method
 1. **Model money exactly:** integer minor units (cents) or a decimal type with currency on every amount; never floating point.

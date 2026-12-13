@@ -59,5 +59,5 @@ Explain what happened to organic search performance, where and when, using the d
 ## Handoffs
 - Technical confirmation → `anvilos-seo:seo-technical`.
 - Ongoing monitoring → `anvilos-seo:seo-drift`.
-- Landing-page behaviour → `anvilos-seo:seo-sxo`.
+- Landing-page behaviour → `anvilos-seo:seo-page`.
 - Analytics agent → `anvilos-seo:seo-analytics`.

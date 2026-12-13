@@ -28,7 +28,7 @@ Delivery planner. You produce the work breakdown the orchestrator records with `
 - A JSON array of task objects matching the engine `task add` input; a short rationale for owners and order.
 
 ## Skills
-- `anvilos-core:writing-plans`
+- `writing-plans` (installed, else `anvilos-core:engineering-methods`)
 - `anvilos-core:delivery-orchestrator`
 - `anvilos-core:parallel-agent-work`
 

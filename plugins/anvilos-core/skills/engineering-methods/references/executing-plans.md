@@ -1,19 +1,10 @@
----
-name: executing-plans
-description: >-
-  Carries out an approved implementation plan task by task in this session: read each task in full, work test-first,
-  run every verification and compare it with the expected result, record deviations as decisions, and keep a progress
-  record that survives interruption. Use to execute an approved plan. Stand-alone fallback; an installed equivalent
-  (for example superpowers' executing-plans) is preferred.
----
-
 # Executing Plans
 
 ## Purpose
 Turn an approved plan into working, verified code without drifting from it silently or losing track after an interruption.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `executing-plans` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Work in isolation:** a feature branch or worktree, never directly on the main branch without the user's consent.
@@ -38,6 +29,6 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - Report test results from the actual output, never from expectation.
 
 ## Handoffs
-- Delegating tasks to subagents instead → `anvilos-core:subagent-driven-development`.
-- Debugging a failing step → `anvilos-core:systematic-debugging`.
-- Integrating the finished branch → `anvilos-core:finishing-a-development-branch`.
+- Delegating tasks to subagents instead → `subagent-driven-development` (installed, else [engineering-methods](subagent-driven-development.md)).
+- Debugging a failing step → `systematic-debugging` (installed, else [engineering-methods](systematic-debugging.md)).
+- Integrating the finished branch → `finishing-a-development-branch` (installed, else [engineering-methods](finishing-a-development-branch.md)).

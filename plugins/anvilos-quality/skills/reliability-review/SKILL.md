@@ -61,5 +61,5 @@ A checkout change calls a new tax service. Review findings: the HTTP client has 
 ## Handoffs
 - Production monitoring and alerts → `anvilos-operations:observability-operations`.
 - Data integrity and transactions → `anvilos-engineering:database-engineering`.
-- Release and rollback → `anvilos-operations:deployment-release`.
+- Release and rollback → `anvilos-operations:release-management`.
 - Independent operational review → `anvilos-operations:sre-reviewer`.

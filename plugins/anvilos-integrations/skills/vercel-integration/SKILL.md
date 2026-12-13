@@ -15,7 +15,7 @@ Deploy to Vercel with each environment correctly configured, previews that can't
 - Linking a repository to Vercel or changing project settings.
 - Adding or changing environment variables, domains, rewrites, headers or caching.
 - Choosing function runtime, region or limits.
-- Not for general configuration design: use `anvilos-operations:environment-configuration`. Not for release decisions: use `anvilos-operations:deployment-release`.
+- Not for general configuration design: use `anvilos-operations:environment-configuration`. Not for release decisions: use `anvilos-operations:release-management`.
 
 ## Method
 1. **Discover the setup:** whether the Vercel CLI is installed and linked (`vercel --version`, `vercel whoami`), the framework, and the project's environments.
@@ -60,6 +60,6 @@ Adding Stripe to a Next.js app on Vercel: `STRIPE_SECRET_KEY` is set for product
 
 ## Handoffs
 - Configuration and secrets design → `anvilos-operations:environment-configuration`.
-- Release process and rollback → `anvilos-operations:deployment-release`.
+- Release process and rollback → `anvilos-operations:release-management`.
 - Performance and caching → `anvilos-quality:performance-engineering`.
 - Vercel review agent → `anvilos-integrations:vercel-integration-specialist`.

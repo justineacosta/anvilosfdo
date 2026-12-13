@@ -61,5 +61,5 @@ Split `users.name` into `first_name` and `last_name`. Release 1 (expand): add bo
 
 ## Handoffs
 - Schema design → `anvilos-engineering:database-engineering`.
-- Coordinating with code deploys → `anvilos-operations:deployment-release`.
+- Coordinating with code deploys → `anvilos-operations:release-management`.
 - Independent review → agent `anvilos-operations:migration-reviewer`.

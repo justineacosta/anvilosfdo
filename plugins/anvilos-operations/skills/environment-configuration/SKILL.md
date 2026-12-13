@@ -59,4 +59,4 @@ A new email provider needs `EMAIL_API_KEY` and `EMAIL_FROM`. The config schema m
 - Pipelines and secret-store wiring → `anvilos-operations:cloud-devops`.
 - Vercel environment scoping → `anvilos-integrations:vercel-integration`.
 - Secret leaks and rotation → `anvilos-quality:security-engineering`.
-- Release sequencing → `anvilos-operations:deployment-release`.
+- Release sequencing → `anvilos-operations:release-management`.

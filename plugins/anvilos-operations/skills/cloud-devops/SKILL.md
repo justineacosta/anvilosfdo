@@ -15,7 +15,7 @@ Make building, testing and deploying the software repeatable and safe, with ever
 - Setting up or changing CI/CD (GitHub Actions, GitLab CI or similar).
 - Writing or changing Dockerfiles, compose files, Kubernetes manifests, Terraform, Pulumi or CloudFormation.
 - Creating a new environment (preview, staging, production) or changing cloud permissions.
-- Not for runtime configuration values and secrets handling: use `anvilos-operations:environment-configuration`. Not for running a release: use `anvilos-operations:deployment-release`.
+- Not for runtime configuration values and secrets handling: use `anvilos-operations:environment-configuration`. Not for running a release: use `anvilos-operations:release-management`.
 
 ## Method
 1. **Read what exists:** pipelines, infrastructure code, state backend, environments and who can deploy where.
@@ -59,6 +59,6 @@ Make building, testing and deploying the software repeatable and safe, with ever
 
 ## Handoffs
 - Configuration values and secrets → `anvilos-operations:environment-configuration`.
-- Running the deploy → `anvilos-operations:deployment-release`.
+- Running the deploy → `anvilos-operations:release-management`.
 - Monitoring the new environment → `anvilos-operations:observability-operations`.
 - Pipeline and infrastructure implementation agent → `anvilos-operations:devops-engineer`.

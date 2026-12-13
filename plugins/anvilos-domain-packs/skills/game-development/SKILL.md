@@ -61,6 +61,6 @@ An original puzzle-platformer for the web: the core loop is "swap gravity to rea
 
 ## Handoffs
 - Performance profiling → `anvilos-quality:performance-engineering`.
-- Test-first logic → `anvilos-core:test-driven-development`.
+- Test-first logic → `test-driven-development` (installed, else `anvilos-core:engineering-methods`).
 - Mobile builds → `anvilos-domain-packs:mobile-engineering`.
 - Game systems implementation agent → `anvilos-domain-packs:game-systems-engineer`.

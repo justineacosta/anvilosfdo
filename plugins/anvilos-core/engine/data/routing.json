@@ -1,5 +1,16 @@
 {
   "$comment": "Routing table (spec §9, §23 subset), converted from skills/anvilos/references/routing-matrix.md. Bare names resolve by capabilityPreference (installed equivalents such as superpowers win over bundled anvilos-core copies). primary/specialists are skills; agents are agents.",
+  "methodFallbacks": {
+    "$comment": "0.6.0: bare method names resolve to an installed skill first (for example superpowers); with none installed they resolve to this fallback skill. The old anvilos-core:<method> names map here too.",
+    "brainstorming": "anvilos-core:engineering-methods",
+    "writing-plans": "anvilos-core:engineering-methods",
+    "executing-plans": "anvilos-core:engineering-methods",
+    "subagent-driven-development": "anvilos-core:engineering-methods",
+    "systematic-debugging": "anvilos-core:engineering-methods",
+    "test-driven-development": "anvilos-core:engineering-methods",
+    "finishing-a-development-branch": "anvilos-core:engineering-methods",
+    "worktree-management": "anvilos-core:engineering-methods"
+  },
   "intents": {
     "new-feature": {
       "primary": [
@@ -116,7 +127,7 @@
         "anvilos-operations:release-management"
       ],
       "specialists": [
-        "anvilos-operations:deployment-release",
+        "anvilos-operations:release-management",
         "anvilos-operations:observability-operations"
       ],
       "agents": [
@@ -151,7 +162,7 @@
       ],
       "specialists": [
         "anvilos-integrations:mcp-integration",
-        "anvilos-integrations:external-service-integration"
+        "anvilos-integrations:integration-engineering"
       ],
       "agents": [
         "anvilos-integrations:mcp-architect",

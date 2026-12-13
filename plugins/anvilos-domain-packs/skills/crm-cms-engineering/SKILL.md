@@ -14,7 +14,7 @@ Give teams accurate customer records and content they can safely edit, review an
 - Building customer, contact, company, deal or pipeline features.
 - Building content types, editorial workflows, previews or publishing.
 - Integrating an external CRM or headless CMS with the application.
-- Not for marketing tracking and experiments: use `anvilos-domain-packs:growth-marketing-engineering`. Not for provider client mechanics: use `anvilos-integrations:external-service-integration`.
+- Not for marketing tracking and experiments: use `anvilos-domain-packs:growth-marketing-engineering`. Not for provider client mechanics: use `anvilos-integrations:integration-engineering`.
 
 ## Method
 1. **Model the records or content types:** fields, types, required fields, relationships and lifecycle states (for example draft → in review → published → archived; lead → qualified → won/lost).
@@ -58,7 +58,7 @@ Give teams accurate customer records and content they can safely edit, review an
 A blog on a headless CMS: posts have draft, in review and published states; authors edit drafts, editors approve and publish. The app caches published posts and invalidates them on the CMS's publish webhook, upserting by entry ID so repeated webhooks are harmless. Every edit is versioned, and an editor can restore yesterday's version. A test proves an author can't publish.
 
 ## Handoffs
-- Field mapping and sync with providers → `anvilos-integrations:external-service-integration`.
+- Field mapping and sync with providers → `anvilos-integrations:integration-engineering`.
 - Webhooks → `anvilos-integrations:webhook-engineering`.
 - Personal data → `anvilos-quality:privacy-data-governance`.
 - CRM/CMS specialist agent → `anvilos-domain-packs:crm-cms-specialist`.

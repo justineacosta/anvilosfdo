@@ -58,5 +58,5 @@ After a migration, a Search Console links export (dated this week) shows 140 ref
 ## Handoffs
 - Redirect implementation → `anvilos-seo:seo-technical`.
 - Competitive context → `anvilos-seo:seo-competitor`.
-- Content worth linking to → `anvilos-seo:seo-content-brief`.
+- Content worth linking to → `anvilos-seo:seo-content`.
 - Competitor analysis agent → `anvilos-seo:seo-competitor`.

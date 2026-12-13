@@ -28,9 +28,8 @@ Test implementer for one task.
 - Tests in owned paths; agent-result JSON with commands and outcomes.
 
 ## Skills
-- `anvilos-quality:test-automation-engineering`
 - `anvilos-quality:testing-qa`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 
 ## Tools
 Read, Grep, Glob, Edit, Write and Bash, limited to the task's owned paths and verification commands.

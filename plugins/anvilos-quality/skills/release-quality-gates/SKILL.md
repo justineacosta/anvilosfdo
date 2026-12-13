@@ -57,4 +57,4 @@ Readiness: BLOCKED. Reasons: `code-review` FAILED (open high finding on input va
 ## Handoffs
 - Failing tests → `anvilos-quality:testing-qa`; failing reviews → `anvilos-quality:code-review` or `anvilos-quality:security-engineering`.
 - Operational readiness (rollback, monitoring, backups) → `anvilos-operations:release-management` (agent `anvilos-operations:release-manager`).
-- Deployment after approval → `anvilos-operations:deployment-release`.
+- Deployment after approval → `anvilos-operations:release-management`.

@@ -29,7 +29,7 @@ Implementer for game systems: game loop, state, input, physics, saves and perfor
 
 ## Skills
 - `anvilos-domain-packs:game-development`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 - `anvilos-quality:performance-engineering`
 
 ## Tools

@@ -30,7 +30,7 @@ Implementer for data pipelines, transformations, analytics events and warehouse 
 ## Skills
 - `anvilos-domain-packs:data-engineering-analytics`
 - `anvilos-engineering:data-contract-engineering`
-- `anvilos-core:test-driven-development`
+- `test-driven-development` (installed, else `anvilos-core:engineering-methods`)
 
 ## Tools
 Read, Grep, Glob, Write, Edit and Bash, limited to the task's owned paths and verification commands.

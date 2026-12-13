@@ -65,7 +65,7 @@ test('programmatic pages need a real service area, a data-based threshold and hu
 
 test('example wording: no page split from a query export, and average position is not a rank', () => {
   assert.doesNotMatch(read(`${S}/skills/seo-keyword-research/SKILL.md`), /3,100 impressions, split between two blog posts/);
-  assert.doesNotMatch(read(`${S}/skills/seo-sxo/SKILL.md`), /ranks third/);
+  assert.doesNotMatch(read(`${S}/skills/seo-page/references/seo-sxo.md`), /ranks third/);
 });
 
 test('hreflang guidance matches what the script checks; es-la is valid but means Laos', () => {

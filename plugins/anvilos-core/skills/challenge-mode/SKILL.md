@@ -71,8 +71,8 @@ Every command is `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs" <command>`. Refere
 A 3-hour accuracy challenge: confirm the settings, `challenge start`, scope approved, task T-001; submit a 0.62 baseline at minute 20; the guard blocks a pasted label list; in the secure phase rerun and submit the honest 0.79 attempt and write `challenge report`. Full walk-through in the reference.
 
 ## Handoffs
-- Tests for the solution's own code → `anvilos-core:test-driven-development`.
-- A score that drops or output that is wrong → `anvilos-core:systematic-debugging`.
+- Tests for the solution's own code → `test-driven-development` (installed, else `anvilos-core:engineering-methods`).
+- A score that drops or output that is wrong → `systematic-debugging` (installed, else `anvilos-core:engineering-methods`).
 - Keeping the change small → `anvilos-core:minimal-complete-change`.
 - Test design for a system challenge's demo → `anvilos-quality:testing-qa`.
 - A normal delivery after the challenge → `anvilos-core:delivery-orchestrator`.

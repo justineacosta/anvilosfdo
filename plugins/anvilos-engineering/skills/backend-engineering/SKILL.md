@@ -60,5 +60,5 @@ Task: `POST /orders`. The handler validates the body with a schema (422 on failu
 ## Handoffs
 - Contract questions → `anvilos-engineering:api-contract-design`.
 - Data changes → `anvilos-engineering:database-engineering`.
-- External providers → `anvilos-integrations:external-service-integration`.
+- External providers → `anvilos-integrations:integration-engineering`.
 - Implementation agent → `anvilos-engineering:backend-engineer`; review → `anvilos-quality:code-reviewer`.

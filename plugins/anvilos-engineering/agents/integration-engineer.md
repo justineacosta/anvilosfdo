@@ -29,7 +29,6 @@ Implementer for third-party integrations: clients, webhooks, retries and sync, w
 
 ## Skills
 - `anvilos-integrations:integration-engineering`
-- `anvilos-integrations:external-service-integration`
 - `anvilos-integrations:webhook-engineering`
 - `anvilos-integrations:integration-testing`
 

@@ -1,19 +1,10 @@
----
-name: worktree-management
-description: >-
-  Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored location,
-  one branch per worktree, a clean baseline test run before starting, and removal that never forces away uncommitted
-  files. Use when isolation protects the current working tree or lets writers work in parallel. Stand-alone fallback;
-  an installed equivalent (for example superpowers' worktree-management or using-git-worktrees) is preferred.
----
-
 # Worktree Management
 
 ## Purpose
 Give each risky or parallel piece of work its own working directory and branch, so it can't disturb other work, and clean up without losing anything.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `worktree-management` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Check whether you're already isolated:** compare `git rev-parse --git-dir` with `git rev-parse --git-common-dir`; if they differ, you're in a worktree already.
@@ -38,4 +29,4 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 
 ## Handoffs
 - Running several writers at once → `anvilos-core:parallel-agent-work`.
-- Integrating and cleaning up after the work → `anvilos-core:finishing-a-development-branch`.
+- Integrating and cleaning up after the work → `finishing-a-development-branch` (installed, else [engineering-methods](finishing-a-development-branch.md)).

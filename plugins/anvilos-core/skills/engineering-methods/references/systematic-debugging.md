@@ -1,18 +1,10 @@
----
-name: systematic-debugging
-description: >-
-  Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fix the cause
-  with a regression test. Use for bugs, failing tests, regressions and unexpected behaviour. Stand-alone fallback; an
-  installed equivalent (for example superpowers' systematic-debugging) is preferred.
----
-
 # Systematic Debugging
 
 ## Purpose
 Fix the actual cause of a defect, proven by a test that failed before the fix and passes after, instead of patching symptoms.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `systematic-debugging` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Reproduce reliably:** capture the exact input, environment and steps; turn them into a failing automated test where possible.
@@ -36,6 +28,6 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - A task completes only with passing evidence recorded after the last change.
 
 ## Handoffs
-- Writing the regression test → `anvilos-core:test-driven-development`.
+- Writing the regression test → `test-driven-development` (installed, else [engineering-methods](test-driven-development.md)).
 - What else the fix could affect → `anvilos-quality:regression-analysis`.
 - Production incidents → `anvilos-operations:incident-response`.

@@ -30,7 +30,7 @@ Content strategist: keyword groups from real data, topic clusters with pillar an
 ## Skills
 - `anvilos-seo:seo-keyword-research`
 - `anvilos-seo:seo-topic-clusters`
-- `anvilos-seo:seo-content-brief`
+- `anvilos-seo:seo-content`
 
 ## Tools
 Read, Grep and Glob, plus Bash only for running the plugin's local, read-only SEO scripts (`python <plugin>/scripts/<script>.py …`) on supplied files; find the scripts folder with Glob `**/anvilos-seo/scripts/*.py`. No file edits.

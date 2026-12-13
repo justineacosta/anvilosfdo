@@ -29,7 +29,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Kind | Count |
 |---|---|
 | Agents | 57 |
-| Skills | 99 |
+| Skills | 85 |
 | Commands | 22 |
 | Native workflows | 13 |
 | Playbooks | 24 |
@@ -104,29 +104,20 @@ The generated block is replaced on each run and the text above it is preserved. 
 | Name | Description | Location |
 |---|---|---|
 | anvilos-core:agent-authoring | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and ef | plugins/anvilos-core/skills/agent-authoring/SKILL.md |
-| anvilos-core:anvilos | Anvilos entry point and router. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos | plugins/anvilos-core/skills/anvilos/SKILL.md |
+| anvilos-core:anvilos | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "a | plugins/anvilos-core/skills/anvilos/SKILL.md |
 | anvilos-core:anvilos-status | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actio | plugins/anvilos-core/skills/anvilos-status/SKILL.md |
-| anvilos-core:brainstorming | Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, ap | plugins/anvilos-core/skills/brainstorming/SKILL.md |
 | anvilos-core:challenge-mode | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores | plugins/anvilos-core/skills/challenge-mode/SKILL.md |
 | anvilos-core:change-impact-analysis | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with r | plugins/anvilos-core/skills/change-impact-analysis/SKILL.md |
 | anvilos-core:delivery-orchestrator | Full Delivery Orchestrator: runs multi-step delivery through the ten-question contract with the engine recordi | plugins/anvilos-core/skills/delivery-orchestrator/SKILL.md |
 | anvilos-core:delivery-retrospective | Answers Q10, "how can the next delivery be better?": analyses retries, failed evidence, budget, scope changes | plugins/anvilos-core/skills/delivery-retrospective/SKILL.md |
-| anvilos-core:executing-plans | Carries out an approved implementation plan task by task in this session: read each task in full, work test-fi | plugins/anvilos-core/skills/executing-plans/SKILL.md |
-| anvilos-core:finishing-a-development-branch | Closes out finished work safely: run the full suite on the branch, confirm the base branch, then offer the use | plugins/anvilos-core/skills/finishing-a-development-branch/SKILL.md |
+| anvilos-core:engineering-methods | Stand-alone fallback for core engineering methods (brainstorming, writing and executing plans, subagent-driven | plugins/anvilos-core/skills/engineering-methods/SKILL.md |
 | anvilos-core:minimal-complete-change | Chooses the smallest change that fully solves the problem (tested, documented, safe) and records deliberate sh | plugins/anvilos-core/skills/minimal-complete-change/SKILL.md |
 | anvilos-core:parallel-agent-work | Runs agents concurrently without collisions: explicit dependencies, non-overlapping owned paths, engine task b | plugins/anvilos-core/skills/parallel-agent-work/SKILL.md |
 | anvilos-core:plugin-authoring | Builds or changes an Anvilos plugin: plugin.json, folder layout, marketplace entry, version fields in step, an | plugins/anvilos-core/skills/plugin-authoring/SKILL.md |
 | anvilos-core:skill-authoring | Writes or revises an Anvilos skill: a precise trigger description, the 9-section standard, real engine command | plugins/anvilos-core/skills/skill-authoring/SKILL.md |
-| anvilos-core:subagent-driven-development | Executes a plan by giving each task to a fresh implementer agent with a complete task contract, then having an | plugins/anvilos-core/skills/subagent-driven-development/SKILL.md |
-| anvilos-core:systematic-debugging | Finds the root cause of a bug through evidence: reproduce, isolate, form and test one hypothesis at a time, fi | plugins/anvilos-core/skills/systematic-debugging/SKILL.md |
-| anvilos-core:test-driven-development | Red, green, refactor for behaviour changes: write a failing test for the behaviour, watch it fail for the righ | plugins/anvilos-core/skills/test-driven-development/SKILL.md |
-| anvilos-core:using-anvilos | Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate p | plugins/anvilos-core/skills/using-anvilos/SKILL.md |
 | anvilos-core:workflow-authoring | Designs Anvilos workflows as portable Markdown playbooks and native dynamic workflow modules (*.js with export | plugins/anvilos-core/skills/workflow-authoring/SKILL.md |
 | anvilos-core:workflow-resume | Resumes an interrupted Anvilos delivery by reconciling recorded state with the repository and continuing from | plugins/anvilos-core/skills/workflow-resume/SKILL.md |
-| anvilos-core:worktree-management | Creates, uses and cleans up Git worktrees so risky or parallel work happens in isolation: a git-ignored locati | plugins/anvilos-core/skills/worktree-management/SKILL.md |
-| anvilos-core:writing-plans | Turns an approved design into a small, testable, dependency-ordered implementation plan: files, interfaces, ex | plugins/anvilos-core/skills/writing-plans/SKILL.md |
-| anvilos-domain-packs:ai-agent-engineering | Builds LLM agents and agent features with bounded autonomy: a small, typed tool set, permissions per action cl | plugins/anvilos-domain-packs/skills/ai-agent-engineering/SKILL.md |
-| anvilos-domain-packs:ai-automation-engineering | Builds business workflow automations that include an AI step: explicit triggers, structured and validated mode | plugins/anvilos-domain-packs/skills/ai-automation-engineering/SKILL.md |
+| anvilos-domain-packs:ai-engineering | Builds LLM agents and AI-step automations with bounded autonomy: typed tools, per-action permissions, approval | plugins/anvilos-domain-packs/skills/ai-engineering/SKILL.md |
 | anvilos-domain-packs:crm-cms-engineering | Builds CRM and CMS features: customer records and pipelines, draft/review/publish content models, roles, audit | plugins/anvilos-domain-packs/skills/crm-cms-engineering/SKILL.md |
 | anvilos-domain-packs:data-engineering-analytics | Builds data pipelines and analytics: contracted ingestion, idempotent loads, layered transforms, tested qualit | plugins/anvilos-domain-packs/skills/data-engineering-analytics/SKILL.md |
 | anvilos-domain-packs:ecommerce-engineering | Builds commerce flows correctly: catalogue, pricing, cart, hosted payment fields, server-side money, tax and i | plugins/anvilos-domain-packs/skills/ecommerce-engineering/SKILL.md |
@@ -151,9 +142,8 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-engineering:product-discovery | Frames a product problem before building: who has it, today's workaround, the success outcome, riskiest assump | plugins/anvilos-engineering/skills/product-discovery/SKILL.md |
 | anvilos-engineering:requirements-engineering | Turns a request into testable requirements (actors, flows, rules, acceptance criteria, non-functional needs, s | plugins/anvilos-engineering/skills/requirements-engineering/SKILL.md |
 | anvilos-integrations:browser-automation | Drives a real browser against the user's own app on a local or approved test environment: stable journeys, rol | plugins/anvilos-integrations/skills/browser-automation/SKILL.md |
-| anvilos-integrations:external-service-integration | Integrates third-party SaaS APIs (payments, email, messaging, CRM, storage, auth providers): sandbox-first dev | plugins/anvilos-integrations/skills/external-service-integration/SKILL.md |
 | anvilos-integrations:github-integration | Builds GitHub automation safely: least-privilege Actions with SHA-pinned actions, minimal-scope apps and token | plugins/anvilos-integrations/skills/github-integration/SKILL.md |
-| anvilos-integrations:integration-engineering | Designs and builds integrations between systems: choosing sync or async patterns, contracts at the boundary, r | plugins/anvilos-integrations/skills/integration-engineering/SKILL.md |
+| anvilos-integrations:integration-engineering | Designs and builds integrations between systems and with third-party SaaS APIs: sync or async patterns, bounda | plugins/anvilos-integrations/skills/integration-engineering/SKILL.md |
 | anvilos-integrations:integration-testing | Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked f | plugins/anvilos-integrations/skills/integration-testing/SKILL.md |
 | anvilos-integrations:mcp-integration | Integrates MCP servers safely: discover what is configured, choose servers and scopes, least-privilege credent | plugins/anvilos-integrations/skills/mcp-integration/SKILL.md |
 | anvilos-integrations:supabase-integration | Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key serve | plugins/anvilos-integrations/skills/supabase-integration/SKILL.md |
@@ -162,12 +152,11 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-integrations:webhook-engineering | Designs authenticated, replay-safe, idempotent webhooks: raw-body signature checks, timestamp tolerance, event | plugins/anvilos-integrations/skills/webhook-engineering/SKILL.md |
 | anvilos-operations:cloud-devops | Builds CI/CD, containers and infrastructure-as-code that are reproducible, least-privilege and reversible, val | plugins/anvilos-operations/skills/cloud-devops/SKILL.md |
 | anvilos-operations:database-migrations | Plans and runs schema and data migrations safely: expand/contract steps, backfills, lock risks, verified backu | plugins/anvilos-operations/skills/database-migrations/SKILL.md |
-| anvilos-operations:deployment-release | Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verificatio | plugins/anvilos-operations/skills/deployment-release/SKILL.md |
 | anvilos-operations:environment-configuration | Keeps runtime config correct per environment: a typed schema validated at start-up, secrets from a store and n | plugins/anvilos-operations/skills/environment-configuration/SKILL.md |
 | anvilos-operations:incident-response | Runs an incident from detection to postmortem: severity, timeline, containment options with risks (the user ap | plugins/anvilos-operations/skills/incident-response/SKILL.md |
 | anvilos-operations:maintenance-operations | Keeps a running system healthy: dependency and runtime upgrades, certificate and secret expiry, retention and | plugins/anvilos-operations/skills/maintenance-operations/SKILL.md |
 | anvilos-operations:observability-operations | Makes systems observable: structured logs, metrics, traces, health checks, dashboards, SLOs and actionable ale | plugins/anvilos-operations/skills/observability-operations/SKILL.md |
-| anvilos-operations:release-management | Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitor | plugins/anvilos-operations/skills/release-management/SKILL.md |
+| anvilos-operations:release-management | Plans and runs releases: scope, versioning, notes, readiness (rollback, monitoring, backups), go/no-go, then p | plugins/anvilos-operations/skills/release-management/SKILL.md |
 | anvilos-quality:accessibility-audit | Audits and fixes accessibility against WCAG 2.2 AA (semantics, keyboard and focus, contrast, forms, motion) wi | plugins/anvilos-quality/skills/accessibility-audit/SKILL.md |
 | anvilos-quality:code-review | Independent review of a change against its task: correctness, regressions, security, data integrity and mainta | plugins/anvilos-quality/skills/code-review/SKILL.md |
 | anvilos-quality:dependency-supply-chain | Reviews dependencies and build inputs: vulnerabilities, licences, pinning and lockfiles, provenance and update | plugins/anvilos-quality/skills/dependency-supply-chain/SKILL.md |
@@ -177,8 +166,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-quality:release-quality-gates | Decides release readiness from the quality gates: what each gate needs, blocking versus warning, and clearing | plugins/anvilos-quality/skills/release-quality-gates/SKILL.md |
 | anvilos-quality:reliability-review | Reviews behaviour under failure: timeouts, retries, idempotency, overload, partial failure, data integrity and | plugins/anvilos-quality/skills/reliability-review/SKILL.md |
 | anvilos-quality:security-engineering | Reviews and hardens application security (authn, authz, input handling, secrets, sessions, data exposure) with | plugins/anvilos-quality/skills/security-engineering/SKILL.md |
-| anvilos-quality:test-automation-engineering | Builds and repairs the test infrastructure itself: suite layout, fixtures and factories, isolated test data an | plugins/anvilos-quality/skills/test-automation-engineering/SKILL.md |
-| anvilos-quality:testing-qa | Plans and runs risk-based testing: chooses the right test layer for each risk, writes deterministic tests, and | plugins/anvilos-quality/skills/testing-qa/SKILL.md |
+| anvilos-quality:testing-qa | Plans risk-based testing and builds the test infrastructure: the right layer per risk, deterministic tests, fi | plugins/anvilos-quality/skills/testing-qa/SKILL.md |
 | anvilos-quality:threat-modeling | Models how a system could be attacked: assets, trust boundaries, data flows, STRIDE threats and abuse cases, t | plugins/anvilos-quality/skills/threat-modeling/SKILL.md |
 | anvilos-seo:seo | Entry point for search visibility: identifies the SEO question, checks what data and tools exist, routes to th | plugins/anvilos-seo/skills/seo/SKILL.md |
 | anvilos-seo:seo-agentic-readiness | Checks whether AI agents can understand and use the site safely: semantic HTML, server-rendered key content, p | plugins/anvilos-seo/skills/seo-agentic-readiness/SKILL.md |
@@ -186,8 +174,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-seo:seo-audit | Runs a scoped site-wide SEO audit: agreed inputs, local scripts on supplied files, specialist checks, findings | plugins/anvilos-seo/skills/seo-audit/SKILL.md |
 | anvilos-seo:seo-backlinks | Analyses supplied backlink data: referring domains, relevance, anchors, lost and broken links, risky patterns | plugins/anvilos-seo/skills/seo-backlinks/SKILL.md |
 | anvilos-seo:seo-competitor | Compares the site with named search competitors from supplied or legitimately accessible evidence (coverage, i | plugins/anvilos-seo/skills/seo-competitor/SKILL.md |
-| anvilos-seo:seo-content | Reviews content quality for search and readers: does it satisfy the search intent, is it accurate, current, or | plugins/anvilos-seo/skills/seo-content/SKILL.md |
-| anvilos-seo:seo-content-brief | Writes a content brief a writer can work from: the target query and intent, the reader and their task, the ang | plugins/anvilos-seo/skills/seo-content-brief/SKILL.md |
+| anvilos-seo:seo-content | Reviews content for search intent, accuracy, originality and expertise, and writes briefs a writer can work fr | plugins/anvilos-seo/skills/seo-content/SKILL.md |
 | anvilos-seo:seo-drift | Compares SEO signals against a recorded baseline (robots.txt, sitemaps, titles, canonicals, meta robots, hrefl | plugins/anvilos-seo/skills/seo-drift/SKILL.md |
 | anvilos-seo:seo-ecommerce | E-commerce SEO: category and product pages, faceted navigation without crawl traps, variant canonicals, out-of | plugins/anvilos-seo/skills/seo-ecommerce/SKILL.md |
 | anvilos-seo:seo-geo | Generative engine optimisation: makes content easier for AI answer engines to understand and cite (clear answe | plugins/anvilos-seo/skills/seo-geo/SKILL.md |
@@ -195,11 +182,10 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-seo:seo-international | Sets up multilingual and multi-region sites: locale URLs, valid hreflang with return links and x-default, cons | plugins/anvilos-seo/skills/seo-international/SKILL.md |
 | anvilos-seo:seo-keyword-research | Organises keyword opportunities from real data (Search Console, the user's tools, site search, customer langua | plugins/anvilos-seo/skills/seo-keyword-research/SKILL.md |
 | anvilos-seo:seo-local | Improves local search visibility: one useful page per real location, consistent name, address and phone, Local | plugins/anvilos-seo/skills/seo-local/SKILL.md |
-| anvilos-seo:seo-page | Audits a single page end to end: the query and intent it targets, title and meta description, headings, conten | plugins/anvilos-seo/skills/seo-page/SKILL.md |
+| anvilos-seo:seo-page | Audits one page end to end (intent, title, meta, headings, depth, links, canonical, structured data, page expe | plugins/anvilos-seo/skills/seo-page/SKILL.md |
 | anvilos-seo:seo-programmatic | Plans template-generated page sets that each give unique value: enough distinct data per page, quality thresho | plugins/anvilos-seo/skills/seo-programmatic/SKILL.md |
 | anvilos-seo:seo-schema | Audits and writes structured data: valid JSON-LD, the right schema.org types, required properties, and markup | plugins/anvilos-seo/skills/seo-schema/SKILL.md |
 | anvilos-seo:seo-sitemap | Checks XML sitemaps for validity, coverage and honesty (canonical, indexable, 200-status URLs, accurate lastmo | plugins/anvilos-seo/skills/seo-sitemap/SKILL.md |
-| anvilos-seo:seo-sxo | Search experience optimisation: checks that what a searcher sees in results matches what they find on landing, | plugins/anvilos-seo/skills/seo-sxo/SKILL.md |
 | anvilos-seo:seo-technical | Diagnoses crawling, rendering and indexing: robots, noindex, canonicals, redirects and status codes, duplicate | plugins/anvilos-seo/skills/seo-technical/SKILL.md |
 | anvilos-seo:seo-topic-clusters | Designs topic architecture: pillar and cluster pages, two-way internal links, coverage gaps, and pages to merg | plugins/anvilos-seo/skills/seo-topic-clusters/SKILL.md |
 

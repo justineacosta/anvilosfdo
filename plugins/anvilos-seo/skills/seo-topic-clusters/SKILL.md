@@ -14,7 +14,7 @@ Organise the site's content so each subject is covered completely and clearly, w
 - Planning a content programme or restructuring a blog or knowledge base.
 - Many pages overlap or compete, or important subjects have gaps.
 - Internal linking is ad hoc.
-- Not for single-page briefs: use `anvilos-seo:seo-content-brief`.
+- Not for single-page briefs: use `anvilos-seo:seo-content`.
 
 ## Method
 1. **List the subjects** the audience needs, from keyword research, customer questions and the product's areas.
@@ -58,6 +58,6 @@ A home-insurance site has 60 blog posts, eight of them on "flood cover" with ove
 
 ## Handoffs
 - Keyword evidence → `anvilos-seo:seo-keyword-research`.
-- Briefs for gap pages → `anvilos-seo:seo-content-brief`.
+- Briefs for gap pages → `anvilos-seo:seo-content`.
 - Content quality of existing pages → `anvilos-seo:seo-content`.
 - Content strategy agent → `anvilos-seo:seo-content-strategist`.

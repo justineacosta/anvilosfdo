@@ -13,7 +13,7 @@ Turn a repeated multi-phase job into a workflow that can be followed step by ste
 ## When to use
 - A job has several phases or parallel analysis steps that recur (audit, feature delivery, release readiness).
 - An existing workflow needs a new phase, agent or output.
-- Not for one-off plans: use `anvilos-core:writing-plans`. Not for single skills: use `anvilos-core:skill-authoring`.
+- Not for one-off plans: use `writing-plans` (installed, else `anvilos-core:engineering-methods`). Not for single skills: use `anvilos-core:skill-authoring`.
 
 ## Method
 1. **Define inputs, phases and outputs:** what the workflow needs, each phase's goal and what it hands to the next, and the final deliverable.
@@ -57,7 +57,7 @@ Turn a repeated multi-phase job into a workflow that can be followed step by ste
 A "dependency-upgrade" workflow: the playbook has three phases (inventory, upgrade in batches, verify) with an approval before merging. The native module's meta lists the same three phases; the inventory phase runs two read-only agents in `parallel` (supply-chain auditor and codebase scout), and the upgrade phase is left to the implementer agent through the orchestrator. The validator first failed because a comment came before `export const meta`; moving it below fixed the parse.
 
 ## Handoffs
-- One-off implementation plans → `anvilos-core:writing-plans`.
+- One-off implementation plans → `writing-plans` (installed, else `anvilos-core:engineering-methods`).
 - Delegation contracts for agents → `anvilos-core:delivery-orchestrator`.
 - Running agents in parallel safely → `anvilos-core:parallel-agent-work`.
 - Resuming an interrupted workflow → `anvilos-core:workflow-resume`.

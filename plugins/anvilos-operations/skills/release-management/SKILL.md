@@ -1,9 +1,9 @@
 ---
 name: release-management
 description: >-
-  Plans and coordinates a release: scope and versioning, release notes, operational readiness (rollback, monitoring,
-  backups, runbook), go/no-go and communication. Use for release preparation deliveries, before release approval, or when
-  shipping a version to users.
+  Plans and runs releases: scope, versioning, notes, readiness (rollback, monitoring, backups), go/no-go, then
+  promotion, progressive rollout, health checks and rollback, with approval per environment for production. Use for
+  release prep and deployments.
 ---
 
 # Release Management
@@ -12,10 +12,10 @@ description: >-
 Ship a known set of changes in a predictable way: versioned, documented, with a tested way back, people informed, and the operational quality gate backed by evidence.
 
 ## When to use
+- Also covers executing deployments: environment promotion, pre-deploy checks, progressive rollout, health verification and rollback, with explicit per-environment approval for production (merged from `deployment-release` in 0.6.0): follow [references/deployment-release.md](references/deployment-release.md).
 - Release-preparation deliveries, or large deliveries (the engine requires the `operational` gate for both).
 - Before asking for release approval on any delivery that reaches users.
 - Coordinating several changes into one version.
-- Not for executing the deployment itself: use `anvilos-operations:deployment-release`.
 
 ## Method
 1. **Freeze the scope:** list what is in the release (tasks, changes, requirements) and what isn't; confirm every included task is done.
@@ -66,6 +66,5 @@ Release 1.4.0 (minor: CSV export and coupon codes; no breaking changes). Rollbac
 
 ## Handoffs
 - Readiness and gates → `anvilos-quality:release-quality-gates`.
-- Executing the deploy → `anvilos-operations:deployment-release`.
 - Data changes → `anvilos-operations:database-migrations`.
 - Release agent → `anvilos-operations:release-manager`.

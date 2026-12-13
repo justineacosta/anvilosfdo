@@ -28,7 +28,6 @@ Independent, read-only reviewer of third-party API usage: scopes, rate limits, e
 - Review evidence JSON for `evidence record`: kind review, gate code-review (security for scope or secret findings), relatesTo task ids, findings[] (title, severity, status open, evidence, recommendation); agent-result JSON.
 
 ## Skills
-- `anvilos-integrations:external-service-integration`
 - `anvilos-integrations:integration-engineering`
 - `anvilos-quality:security-engineering`
 

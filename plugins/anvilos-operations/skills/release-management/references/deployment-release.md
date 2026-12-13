@@ -1,11 +1,4 @@
----
-name: deployment-release
-description: >-
-  Executes deployments safely: environment promotion, pre-deploy checks, progressive rollout, health verification and
-  rollback, with explicit per-environment approval for production. Use when deploying to staging or production, setting up
-  a deploy process, or rolling back.
----
-
+<!-- Merged into anvilos-operations:release-management in 0.6.0 (was anvilos-operations:release-management). -->
 # Deployment and Release
 
 ## Purpose

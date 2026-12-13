@@ -28,7 +28,6 @@ Release manager for the delivery.
 
 ## Skills
 - `anvilos-operations:release-management`
-- `anvilos-operations:deployment-release`
 - `anvilos-operations:database-migrations`
 - `anvilos-operations:observability-operations`
 

@@ -3,7 +3,7 @@ description: Assess release readiness and prepare a deployment plan (never deplo
 argument-hint: "[version or scope]"
 ---
 
-Use `release-management` and `deployment-release`. With an active Anvilos delivery, use the `anvilos-core:delivery-orchestrator` skill's engine to:
+Use `release-management` (planning, go/no-go and deployment). With an active Anvilos delivery, use the `anvilos-core:delivery-orchestrator` skill's engine to:
 
 1. Run `quality readiness` (APPROVED / APPROVED WITH WARNINGS / BLOCKED / NOT READY).
 2. Run `report render q08` and `report render q09`, and present every blocker.

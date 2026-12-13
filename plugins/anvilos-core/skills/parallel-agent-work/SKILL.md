@@ -13,7 +13,7 @@ Finish independent work faster with several agents while guaranteeing that no tw
 ## When to use
 - A plan has tasks with no dependencies between them (for example backend and frontend for an agreed API).
 - Read-only analysis can be split across agents (security, tests, architecture).
-- Not for sequential work where each step needs the previous one's output. Not for choosing the plan itself: use `anvilos-core:writing-plans`.
+- Not for sequential work where each step needs the previous one's output. Not for choosing the plan itself: use `writing-plans` (installed, else `anvilos-core:engineering-methods`).
 
 ## Method
 1. **Make dependencies explicit:** each task's `dependsOn`, and the interfaces it consumes and produces.
@@ -56,7 +56,7 @@ Finish independent work faster with several agents while guaranteeing that no tw
 Plan: T-001 API contract (done), T-002 backend orders endpoint (`src/api/orders/**`), T-003 frontend orders page (`src/web/orders/**`), T-004 end-to-end test (depends on T-002 and T-003). With T-001 done, `task next` lists T-002 and T-003 as ready together, and `task plan` shows T-004 after them. Both implementers start; T-003's result touches `src/shared/types.ts`, which is flagged, and the user accepts it as part of the contract. The combined suite passes, and T-004 starts.
 
 ## Handoffs
-- Writing the plan and contracts → `anvilos-core:writing-plans`.
-- Worktree setup and cleanup → `anvilos-core:worktree-management`.
+- Writing the plan and contracts → `writing-plans` (installed, else `anvilos-core:engineering-methods`).
+- Worktree setup and cleanup → `worktree-management` (installed, else `anvilos-core:engineering-methods`).
 - Delegation template → `anvilos-core:delivery-orchestrator`.
-- Executing with subagents per task → `anvilos-core:subagent-driven-development`.
+- Executing with subagents per task → `subagent-driven-development` (installed, else `anvilos-core:engineering-methods`).

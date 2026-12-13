@@ -1,11 +1,4 @@
----
-name: seo-content-brief
-description: >-
-  Writes a content brief a writer can work from: the target query and intent, the reader and their task, the angle
-  that makes the piece worth reading, an outline, questions to answer, sources, internal links, and how success will
-  be measured. Use before writing or commissioning a new page or a major rewrite.
----
-
+<!-- Merged into anvilos-seo:seo-content in 0.6.0 (was anvilos-seo:seo-content). -->
 # Content Brief
 
 ## Purpose

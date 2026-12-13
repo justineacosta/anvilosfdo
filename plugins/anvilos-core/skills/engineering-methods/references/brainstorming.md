@@ -1,18 +1,10 @@
----
-name: brainstorming
-description: >-
-  Clarifies what the user actually wants, and why, before creative or ambiguous work: one question at a time, approaches with
-  trade-offs, then a short agreed design. Use before new features, redesigns or materially ambiguous requests. Stand-alone
-  fallback; an installed equivalent (for example superpowers' brainstorming) is preferred.
----
-
 # Brainstorming
 
 ## Purpose
 Settle intent before building: what the user wants, for whom, why, and what would make it a failure, so the many small decisions during the work go the way they would choose.
 
 ## Fallback
-When an installed equivalent exists (for example superpowers' skill of the same name), the registry prefers it and this skill should not be used. This is the stand-alone method for environments without it.
+Prefer an installed skill named `brainstorming` (for example superpowers'). This file is the stand-alone method, loaded through `anvilos-core:engineering-methods` when none is installed.
 
 ## Method
 1. **Look before asking:** read the request, project instructions and relevant code so you never ask what the project already answers.
@@ -35,6 +27,6 @@ When an installed equivalent exists (for example superpowers' skill of the same 
 - Approval is recorded only with the user's own words (`approve scope --statement "…"`).
 
 ## Handoffs
-- Turning the design into tasks → `anvilos-core:writing-plans`.
+- Turning the design into tasks → `writing-plans` (installed, else [engineering-methods](writing-plans.md)).
 - Requirements detail → `anvilos-engineering:requirements-engineering`.
 - Product framing → `anvilos-engineering:product-discovery`.

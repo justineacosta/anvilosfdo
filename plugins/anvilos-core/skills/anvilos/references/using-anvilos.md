@@ -1,11 +1,4 @@
----
-name: using-anvilos
-description: >-
-  Explains how Anvilos fits together: skills hold the method, agents are bounded workers, workflows coordinate phases,
-  the core engine records state, evidence and approvals, and hooks add light context. Covers how capabilities are
-  discovered, chosen and handed off. Use at session start in an Anvilos project, or when choosing which component to use.
----
-
+<!-- Merged into anvilos-core:anvilos in 0.6.0 (was anvilos-core:anvilos). -->
 # Using Anvilos
 
 ## Purpose
