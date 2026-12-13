@@ -2,6 +2,7 @@
 name: supply-chain-auditor
 description: Reviews dependencies, license exposure, lockfiles, build scripts, and provenance.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

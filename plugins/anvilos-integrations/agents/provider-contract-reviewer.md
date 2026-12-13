@@ -2,6 +2,7 @@
 name: provider-contract-reviewer
 description: Read-only reviewer for third-party API contracts, scopes, rate limits, and error semantics.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

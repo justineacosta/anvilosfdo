@@ -2,6 +2,7 @@
 name: seo-geo
 description: AI search/citation readiness analyst; avoids unsupported claims about ranking or citations.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

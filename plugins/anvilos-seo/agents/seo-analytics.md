@@ -2,6 +2,7 @@
 name: seo-analytics
 description: Analyzes supplied Search Console/analytics exports and reports metric definitions/limitations.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: devops-engineer
 description: Implements scoped CI/CD and environment automation with explicit production safeguards.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

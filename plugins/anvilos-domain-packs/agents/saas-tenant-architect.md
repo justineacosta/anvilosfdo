@@ -2,6 +2,7 @@
 name: saas-tenant-architect
 description: Multi-tenant SaaS architect for tenant isolation, identity, entitlements, and offboarding.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

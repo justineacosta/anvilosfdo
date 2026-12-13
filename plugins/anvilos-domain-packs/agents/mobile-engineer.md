@@ -2,6 +2,7 @@
 name: mobile-engineer
 description: Mobile specialist for platform behavior, lifecycle, offline state, and mobile UX.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT, makeDir, cleanup } from './helpers/fixture.mjs';
 import { scanCapabilities, findCapability, parseFrontmatter, AGENT_CONTRACT_SECTIONS } from '../plugins/anvilos-core/engine/lib/registry.mjs';
@@ -88,4 +88,26 @@ test('the validator uses the registry list of contract sections', () => {
   assert.match(v, /AGENT_CONTRACT_SECTIONS/);
   assert.doesNotMatch(v, /const CONTRACT_SECTIONS=\[/);
   assert.doesNotMatch(v, /AGENTS_PENDING/);
+});
+
+test('model and effort routing policy (0.6.0): every agent declares both, by role', () => {
+  const RANK = { low: 0, medium: 1, high: 2, xhigh: 3, max: 4 };
+  const all = {};
+  for (const plugin of readdirSync(path.join(REPO_ROOT, 'plugins'))) {
+    const dir = path.join(REPO_ROOT, 'plugins', plugin, 'agents');
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) {
+      const { data } = parseFrontmatter(readFileSync(path.join(dir, f), 'utf8'));
+      all[data.name] = data;
+      assert.ok(['haiku', 'sonnet', 'opus', 'fable', 'inherit'].includes(data.model), `${data.name} model ${data.model}`);
+      assert.ok(data.effort in RANK, `${data.name} effort ${data.effort}`);
+    }
+  }
+  assert.equal(Object.keys(all).length, 57);
+  // Haiku is reserved for read-heavy, low-judgement work; changing this list is a deliberate decision.
+  const haiku = Object.keys(all).filter(n => all[n].model === 'haiku').sort();
+  assert.deepEqual(haiku, ['codebase-scout', 'context-curator', 'documentation-specialist', 'product-analyst', 'workflow-state-auditor']);
+  for (const n of haiku) assert.ok(RANK[all[n].effort] <= RANK.medium, `${n}: haiku agents run at low or medium effort`);
+  for (const n of Object.keys(all).filter(n => all[n].model === 'opus')) assert.equal(all[n].effort, 'xhigh', `${n}: opus agents are the architects and security reviewers`);
+  for (const n of ['code-reviewer', 'plan-reviewer', 'qa-architect', 'test-engineer', 'backend-engineer', 'frontend-engineer']) assert.ok(RANK[all[n].effort] >= RANK.high, `${n} needs at least high effort`);
 });

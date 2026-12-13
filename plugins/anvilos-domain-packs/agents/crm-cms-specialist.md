@@ -2,6 +2,7 @@
 name: crm-cms-specialist
 description: CRM/CMS specialist for customer lifecycle, content publishing, roles, audit trails, and workflows.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob
 ---
 

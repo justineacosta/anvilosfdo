@@ -14,6 +14,20 @@
 >
 > Each contract covers Role, Responsibilities, Scope boundaries, Inputs, Outputs, Skills, Tools, Permissions, Dependencies, Quality expectations, Handoff, Completion criteria, Method and Required report. Reviewers, analysts and planners are read-only; only implementers can edit. The validator enforces the contract sections, and `CAPABILITY-AUDIT.md` lists the completeness of every agent.
 
+## Model and effort routing (0.6.0)
+
+Every agent declares a `model` and an `effort` in its frontmatter. The validator rejects an agent without both, and `anvilos-tests/agents.test.mjs` checks the policy below. Claude Code uses these fields when it starts the subagent; a per-call `model` or `effort`, or the `CLAUDE_CODE_SUBAGENT_MODEL` / `CLAUDE_CODE_EFFORT_LEVEL` environment variables, override them.
+
+| Tier | Agents | Model | Effort | Why |
+|---|---|---|---|---|
+| Read-heavy, low judgement | `codebase-scout`, `context-curator`, `workflow-state-auditor` | haiku | low | Reconnaissance and reconciliation: many reads, short structured reports. Lower effort means fewer, consolidated tool calls |
+| Structured writing | `documentation-specialist`, `product-analyst` | haiku | medium | Clear, bounded output; the orchestrator and the scope gate review it |
+| Architecture and security | `system-architect`, `ai-agent-architect`, `ecommerce-architect`, `saas-tenant-architect`, `security-reviewer`, `threat-modeler` | opus | xhigh | Hardest reasoning, where a miss is expensive |
+| Implementers and reviewers | every other engineering, quality, operations and domain agent, plus `delivery-lead`, `plan-reviewer`, `incident-commander`, `seo-lead` | sonnet | high | Coding and independent review need at least `high` |
+| Script-driven analysis and planning | the 11 SEO specialists, `workflow-planner`, `release-manager`, the provider specialists (`github-integration-engineer`, `vercel-`, `supabase-`, `browser-automation-specialist`, `crm-cms-specialist`) | sonnet | medium | They mostly run local scripts or follow a checklist |
+
+The exact value for every agent is in [CAPABILITY-AUDIT.md](CAPABILITY-AUDIT.md) and the usage guide appendix. Moving an agent to another model is a deliberate change: update this table, the test, and the CHANGELOG.
+
 Agents are bounded workers. The model field is a preference, not a guarantee of availability or entitlement. Claude Code applies the tool allowlist declared in each agent file; a coordinator must still check the actual runtime capabilities.
 
 ## anvilos-core

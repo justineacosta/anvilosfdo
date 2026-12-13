@@ -2,6 +2,7 @@
 name: codebase-scout
 description: Read-only investigator: maps architecture, entry points, modules, data flows, conventions and the files relevant to a change, with exact paths.
 model: haiku
+effort: low
 tools: Read, Grep, Glob
 ---
 

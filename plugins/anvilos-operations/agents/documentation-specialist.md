@@ -1,7 +1,8 @@
 ---
 name: documentation-specialist
 description: Produces accurate technical, operational, and user-facing documentation.
-model: sonnet
+model: haiku
+effort: medium
 tools: Read, Grep, Glob, Write, Edit
 ---
 

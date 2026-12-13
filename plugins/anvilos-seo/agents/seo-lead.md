@@ -2,6 +2,7 @@
 name: seo-lead
 description: Coordinates an evidence-based SEO audit and delegates only relevant categories.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Bash
 ---
 

@@ -2,6 +2,7 @@
 name: seo-performance
 description: Performance and Core Web Vitals analyst; separates measured data from source-level hypotheses.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

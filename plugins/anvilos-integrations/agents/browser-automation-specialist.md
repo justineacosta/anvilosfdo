@@ -2,6 +2,7 @@
 name: browser-automation-specialist
 description: Creates reliable browser automation and reports actual viewport/browser test evidence.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

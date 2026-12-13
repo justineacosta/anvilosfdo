@@ -2,6 +2,7 @@
 name: api-architect
 description: Reviews API resources, request/response contracts, compatibility, validation, and errors.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

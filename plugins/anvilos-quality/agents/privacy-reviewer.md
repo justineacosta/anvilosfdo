@@ -2,6 +2,7 @@
 name: privacy-reviewer
 description: Reviews data lifecycle, minimization, retention, access, and sensitive logging.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

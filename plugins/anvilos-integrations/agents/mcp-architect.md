@@ -2,6 +2,7 @@
 name: mcp-architect
 description: Reviews MCP server selection, tools, scopes, schemas, transport, and least-privilege configuration.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

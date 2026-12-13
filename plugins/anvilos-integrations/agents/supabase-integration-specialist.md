@@ -2,6 +2,7 @@
 name: supabase-integration-specialist
 description: Reviews Supabase schema, Auth, RLS, Storage, Realtime, and Edge Function integration.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

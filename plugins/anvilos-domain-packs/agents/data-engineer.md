@@ -2,6 +2,7 @@
 name: data-engineer
 description: Data platform specialist for ingestion, transformations, data quality, and analytics.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

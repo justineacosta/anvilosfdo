@@ -2,6 +2,7 @@
 name: frontend-engineer
 description: Implements scoped frontend work following project patterns and the approved design (all UI states, accessibility) within owned paths, and returns the agent-result JSON.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
 

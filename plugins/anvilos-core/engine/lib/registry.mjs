@@ -51,7 +51,7 @@ function missingSections(body) {
 }
 
 function entry(base, extra) {
-  return { tools: [], model: null, contractComplete: null, missingSections: [], description: '', ...base, ...extra, qualifiedName: `${base.plugin}:${extra.name ?? base.name}` };
+  return { tools: [], model: null, effort: null, contractComplete: null, missingSections: [], description: '', ...base, ...extra, qualifiedName: `${base.plugin}:${extra.name ?? base.name}` };
 }
 
 /** Scan one plugin directory (has .claude-plugin/plugin.json or is a plugin root). */
@@ -67,7 +67,7 @@ function scanPlugin(pluginDir, source, root, pluginName) {
     const miss = missingSections(body);
     out.push(entry(base, {
       kind: 'agent', name: data.name || path.basename(p, '.md'), description: data.description || '', location: rel(root, p),
-      tools: (data.tools || '').split(',').map(s => s.trim()).filter(Boolean), model: data.model || null,
+      tools: (data.tools || '').split(',').map(s => s.trim()).filter(Boolean), model: data.model || null, effort: data.effort || null,
       contractComplete: miss.length === 0, missingSections: miss,
     }));
   }
@@ -213,8 +213,8 @@ export function renderAudit(registry) {
     if (!xs.length) continue;
     lines.push('', `## ${KIND_TITLES[k]}`, '');
     if (k === 'agent') {
-      lines.push('| Agent | Tools | Model | Contract | Location |', '|---|---|---|---|---|');
-      for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell(e.tools.join(', '))} | ${cell(e.model)} | ${e.contractComplete ? 'complete' : `missing ${e.missingSections.length}/${AGENT_CONTRACT_SECTIONS.length}`} | ${cell(e.location)} |`);
+      lines.push('| Agent | Tools | Model | Effort | Contract | Location |', '|---|---|---|---|---|---|');
+      for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell(e.tools.join(', '))} | ${cell(e.model)} | ${cell(e.effort)} | ${e.contractComplete ? 'complete' : `missing ${e.missingSections.length}/${AGENT_CONTRACT_SECTIONS.length}`} | ${cell(e.location)} |`);
     } else {
       lines.push('| Name | Description | Location |', '|---|---|---|');
       for (const e of xs) lines.push(`| ${cell(e.qualifiedName)} | ${cell((e.description || '').slice(0, 110))} | ${cell(e.location)} |`);

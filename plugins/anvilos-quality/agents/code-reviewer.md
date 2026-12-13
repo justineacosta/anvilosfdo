@@ -2,6 +2,7 @@
 name: code-reviewer
 description: Independent, read-only code reviewer: correctness, regressions, security, maintainability and plan compliance, with findings recorded as review evidence.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

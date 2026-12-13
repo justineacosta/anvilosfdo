@@ -2,6 +2,7 @@
 name: delivery-lead
 description: Sub-coordinator for one bounded workstream of an Anvilos delivery: sequences its tasks, checks integration points and synthesizes results for the orchestrator. Read-only; never records state itself.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

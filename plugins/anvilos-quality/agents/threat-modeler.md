@@ -2,6 +2,7 @@
 name: threat-modeler
 description: Maps assets, actors, trust boundaries, abuse cases, controls, and residual risk.
 model: opus
+effort: xhigh
 tools: Read, Grep, Glob
 ---
 

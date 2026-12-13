@@ -2,6 +2,7 @@
 name: seo-international
 description: Reviews international URLs, hreflang, language targeting, and locale consistency.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Bash
 ---
 

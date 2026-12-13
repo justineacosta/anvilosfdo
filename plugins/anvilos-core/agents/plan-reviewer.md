@@ -2,6 +2,7 @@
 name: plan-reviewer
 description: Independent, read-only reviewer of delivery plans: completeness, sequencing, ownership, traceability, verification and risk coverage before the implementation-readiness gate.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

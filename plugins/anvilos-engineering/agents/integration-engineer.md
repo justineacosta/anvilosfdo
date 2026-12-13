@@ -2,6 +2,7 @@
 name: integration-engineer
 description: Connects internal modules and external providers using explicit contracts and failure handling.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

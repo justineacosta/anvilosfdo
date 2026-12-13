@@ -2,6 +2,7 @@
 name: github-integration-engineer
 description: Works on scoped GitHub repository/PR/issue automation; requires approval for writes.
 model: sonnet
+effort: medium
 tools: Read, Grep, Glob, Write, Edit, Bash
 ---
 

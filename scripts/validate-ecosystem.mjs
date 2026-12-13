@@ -4,6 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGENT_CONTRACT_SECTIONS } from '../plugins/anvilos-core/engine/lib/registry.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+// Model and effort routing policy (docs/anvilos/AGENT-REGISTRY.md): every agent declares both.
+const AGENT_MODELS=['haiku','sonnet','opus','fable','inherit'];
+const AGENT_EFFORTS=['low','medium','high','xhigh','max'];
 const errors=[]; const warnings=[]; let skills=0, agents=0, commands=0, workflows=0, plugins=0;
 const readJson=(p)=>{try{return JSON.parse(readFileSync(p,'utf8'));}catch(e){errors.push(`${path.relative(root,p)}: invalid JSON (${e.message})`);return null;}};
 const marketPath=path.join(root,'.claude-plugin','marketplace.json');
@@ -19,7 +22,7 @@ for (const entry of market?.plugins||[]) {
     const p=path.join(dir,folder); if (!existsSync(p)) continue;
     for (const file of walk(p)) {
       if (folder==='skills' && path.basename(file)==='SKILL.md') {skills++; checkFrontmatter(file,'name'); checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
-      if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name'); checkAgentContract(file, entry.name);}
+      if (folder==='agents' && file.endsWith('.md')) {agents++; checkFrontmatter(file,'name'); checkAgentContract(file, entry.name); checkAgentRouting(file);}
       if (folder==='commands' && file.endsWith('.md')) {commands++; checkFrontmatter(file,'description'); checkEngineRefs(file, entry.name);}
       if (folder==='workflows' && file.endsWith('.js')) {
         workflows++;
@@ -38,6 +41,13 @@ function checkAgentContract(file, plugin){
   const text=readFileSync(file,'utf8');
   const missing=AGENT_CONTRACT_SECTIONS.filter(sct=>!new RegExp(`^## ${sct}[ \\t]*$`,'m').test(text));
   if(missing.length) errors.push(`${path.relative(root,file)}: agent is missing contract sections: ${missing.join(', ')}`);
+}
+function checkAgentRouting(file){
+  const text=readFileSync(file,'utf8'); const end=text.indexOf('\n---',4); const fm=end>0?text.slice(4,end):'';
+  const rel=path.relative(root,file);
+  const model=(fm.match(/^model:\s*(\S+)\s*$/m)||[])[1]; const effort=(fm.match(/^effort:\s*(\S+)\s*$/m)||[])[1];
+  if(!AGENT_MODELS.includes(model)) errors.push(`${rel}: model must be one of ${AGENT_MODELS.join('|')} (got ${model||'none'})`);
+  if(!AGENT_EFFORTS.includes(effort)) errors.push(`${rel}: effort must be one of ${AGENT_EFFORTS.join('|')} (got ${effort||'none'})`);
 }
 function checkEngineRefs(file, plugin){
   const text=readFileSync(file,'utf8');

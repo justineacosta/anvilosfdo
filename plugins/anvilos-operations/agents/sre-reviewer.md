@@ -2,6 +2,7 @@
 name: sre-reviewer
 description: Read-only reviewer for SLOs, failure modes, observability, capacity, and recoverability.
 model: sonnet
+effort: high
 tools: Read, Grep, Glob
 ---
 

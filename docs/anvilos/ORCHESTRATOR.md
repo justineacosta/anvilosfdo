@@ -118,6 +118,7 @@ Registering a design mockup adds the design gate, and so does importing a Claude
 - **Claude Design canvases are read only through Claude's artifacts tools** (owner only). The engine works on local snapshots; fidelity is a checklist plus independent review, not pixel comparison.
 - **Installed-plugin discovery is best effort.** It walks `~/.claude/plugins` (depth 6), and its status is reported as unknown when that can't be read.
 - **Change-impact references are text matches** (`git grep`), not a language-aware call graph; the model must analyse them.
+- **Model and effort per agent are static** (frontmatter, policy in [AGENT-REGISTRY.md](AGENT-REGISTRY.md)). The orchestrator doesn't yet pick a model per task, and the quality effect of the 0.6.0 Haiku moves is not measured by a live eval.
 - **Budgets count dispatches, retries and writers.** Real token and cost metering is roadmap P4.
 - **Engine access from other plugins goes through anvilos-core skills**, because `${CLAUDE_PLUGIN_ROOT}` points at the containing plugin. Without anvilos-core, those commands say that evidence wasn't recorded.
 - **P3 (production delivery automation), P4 and P5 are not implemented.** Release readiness and deployment plans are assessments; deployment is always performed or explicitly authorized by a human.
