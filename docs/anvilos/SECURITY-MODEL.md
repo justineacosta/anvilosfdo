@@ -35,6 +35,8 @@
   - It **never** returns allow or deny.
   - It has a 3 s timeout, fails open (prints nothing) on any error, and makes no network calls.
 
+All three hooks run in exec form (`"command": "node"` with the script in `args`), so no shell is started in front of them and the plugin path is passed as one argument with no shell quoting. They share one PreToolUse matcher, `Bash|PowerShell`. SessionStart makes a single `git status --short --branch` call, checks project markers by existence only (it never reads lockfiles), and loads the engine only when `.anvilos/active` exists.
+
 No hook reads secrets, modifies files, or launches agents. Each hook has tests (`anvilos-tests/hooks.test.mjs`, `anvilos-tests/engine/guard.test.mjs`).
 
 ## Approvals and evidence (0.2.0)

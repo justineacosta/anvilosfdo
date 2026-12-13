@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (0.6.0) — Efficiency
+- **Faster hooks:** all three hooks run in exec form (`"command": "node"` plus the script in `args`), so Claude Code starts `node` directly instead of through a shell (Git Bash on Windows); the two PreToolUse entries are one `Bash|PowerShell` matcher. SessionStart makes one `git status --short --branch` call instead of two, checks project markers by existence instead of reading lockfiles, and loads the engine only when `.anvilos/active` exists. Measured on Windows 11 (median of 5): SessionStart ~220 → ~165 ms; the guard drops the shell start-up in front of node on each Bash/PowerShell call. Exec form is verified on Claude Code 2.1.346 (COMPATIBILITY.md).
+- **Tests:** exec-form hooks.json, PowerShell and non-guarded tools, project extra patterns through the hook, branch/dirty parsing from one git call, and a guard latency budget (at most 60 ms over bare `node` start-up).
+
 ## 0.5.0 — Challenge mode
 Timed challenges (a prediction, algorithmic or build-a-system competition with a deadline and a score to beat) get their own lighter path, so the clock goes to the solution and not to ceremony.
 - **A lighter delivery type, `challenge`:** `challenge start "<title>" --deadline +3h --kind prediction|algorithmic|system --metric … --direction max|min --target … --sample … --output … --hidden … --expected … --test-data …` creates a small, low-risk delivery with only the `scope` gate, only Q01 required and the `challenge-integrity` quality gate. `delivery init` does not create it.

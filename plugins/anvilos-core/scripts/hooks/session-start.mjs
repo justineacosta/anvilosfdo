@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
@@ -11,13 +11,21 @@ function git(args, cwd) {
   const r = spawnSync('git', args, { cwd, encoding: 'utf8', timeout: 1500, windowsHide: true, shell: false });
   return r.status === 0 ? r.stdout.trim() : '';
 }
+function parseBranch(header) {
+  if (!header.startsWith('## ')) return '';
+  const h = header.slice(3);
+  if (h.startsWith('HEAD (no branch)')) return '';
+  const m = h.match(/^(?:No commits yet on |Initial commit on )(.+)$/);
+  if (m) return m[1].trim();
+  return h.split('...')[0].split(' ')[0].trim();
+}
 const input = readInput();
 const cwd = path.resolve(input.cwd || process.cwd());
-const branch = git(['branch', '--show-current'], cwd);
-const dirty = git(['status', '--short'], cwd);
-const packageFiles = ['package.json','pnpm-lock.yaml','yarn.lock','package-lock.json','bun.lockb','bun.lock','pyproject.toml','Cargo.toml','go.mod'].filter(f => {
-  try { return readFileSync(path.join(cwd, f)); } catch { return false; }
-});
+// One git spawn: `status --short --branch` gives the branch header plus the dirty list.
+const [header = '', ...changes] = git(['status', '--short', '--branch'], cwd).split('\n');
+const branch = parseBranch(header);
+const dirty = changes.filter(Boolean).join('\n');
+const packageFiles = ['package.json','pnpm-lock.yaml','yarn.lock','package-lock.json','bun.lockb','bun.lock','pyproject.toml','Cargo.toml','go.mod'].filter(f => existsSync(path.join(cwd, f))); // existence only: never read lockfiles
 const context = [
   'Anvilos session context (read-only):',
   `Project directory: ${cwd}`,
@@ -27,7 +35,8 @@ const context = [
   'Inspect project instructions and current state before editing. Do not read or print .env files or secrets.'
 ];
 // Active delivery summary (recovery after interruptions). Bounded, read-only, never fatal.
-try {
+// Only load the engine when a delivery is marked active; most sessions have none.
+if (existsSync(path.join(cwd, '.anvilos', 'active'))) try {
   const store = await import('../../engine/lib/store.mjs');
   const id = store.getActive(cwd);
   if (id) {

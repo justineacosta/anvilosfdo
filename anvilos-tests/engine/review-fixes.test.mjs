@@ -177,7 +177,7 @@ test('I8: guard handles the PowerShell tool and hooks.json registers it', () => 
     const out = guardDecision({ tool_name: 'PowerShell', tool_input: { command: 'npm publish' }, cwd: dir });
     assert.equal(out.hookSpecificOutput.permissionDecision, 'ask');
     const hooks = JSON.parse(readFileSync(path.join(ENGINE_LIB, '..', '..', 'hooks', 'hooks.json'), 'utf8')).hooks.PreToolUse;
-    assert.ok(hooks.some(h => h.matcher === 'PowerShell'));
+    assert.ok(hooks.some(h => h.matcher.split('|').includes('PowerShell')));
   } finally { cleanup(dir); }
 });
 
