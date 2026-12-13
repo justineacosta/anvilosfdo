@@ -80,12 +80,12 @@ A new group in `plugins/anvilos-core/engine/cli.mjs` (`commands/config.mjs`). Ev
 | Gates small | scope, release | scope, release | scope, implementation, release |
 | Gates standard | scope, implementation, release | scope, release | scope, architecture, implementation, release |
 | Gates large | all five | all five | all five |
-| Dispatches small / standard / large | 15 / 40 / (default 40) | 10 / 30 / 60 | 15 / 40 / (default 40) |
+| Dispatches small / standard / large | 15 / 40 / 120 | 10 / 30 / 60 | 15 / 40 / 120 |
 | Token cap small / standard / large | none | 1.5M / 6M / 15M | none |
 | Cost cap small / standard / large | none | $3 / $12 / $30 | none |
 | Retries per task | 3 | 2 | 2 |
 | Parallel writers | 3 | 3 | 1 |
-| Accessibility review for UI changes | unchanged | unchanged | on |
+| Accessibility review for UI changes | on (default) | unchanged | on |
 
 A preset writes explicit values for the keys it covers and leaves all other keys alone. Picking one in either front end shows the preview before anything is saved.
 
