@@ -28,6 +28,45 @@ export function coreRootCandidates(pluginRoot, version) {
   return [`${parent(root)}/anvilos-core`, `${parent(parent(root))}/anvilos-core/${version}`];
 }
 
+/**
+ * One engine caller for the panel, built over the host's calls ($.fs, $.env, $.process, $.session):
+ * deps = { pluginRoot, projectRoot(), exists(path), readText(path), getEnv(name), run(argv, { cwd, stdin, timeoutMs }) }.
+ * It never rejects (every failure is a { ok:false } result), runs only the `config` group, finds core once and
+ * forgets it when a run fails, so an updated install is found again.
+ */
+export function createEngine(deps) {
+  let core = null;
+  async function findCore() {
+    if (core) return core;
+    let version = '';
+    try { version = JSON.parse(await deps.readText(`${slash(deps.pluginRoot)}/.claude-plugin/plugin.json`)).version || ''; } catch { version = ''; }
+    for (const c of coreRootCandidates(deps.pluginRoot, version)) {
+      try { if (await deps.exists(`${c}/engine/cli.mjs`)) return (core = c); } catch { /* refused: try the next */ }
+    }
+    try {
+      const home = (await deps.getEnv('USERPROFILE')) || (await deps.getEnv('HOME'));
+      const config = (await deps.getEnv('CLAUDE_CONFIG_DIR')) || (home ? `${slash(home)}/.claude` : null);
+      if (config) {
+        const c = coreRootFromInstalled(JSON.parse(await deps.readText(`${slash(config)}/plugins/installed_plugins.json`)), await deps.projectRoot());
+        if (c && (await deps.exists(`${c}/engine/cli.mjs`))) return (core = c);
+      }
+    } catch { /* not found */ }
+    return null;
+  }
+  return async function engine(args, stdin) {
+    if (args[0] !== 'config') return { ok: false, code: 'BOUNDARY', reasons: ['the settings panel may only run the engine\'s config command'] };
+    try {
+      const root = await findCore();
+      if (!root) return { ok: false, code: 'NO_CORE', reasons: ["can't find anvilos-core's engine; use /anvilos-core:settings instead"] };
+      const r = await deps.run(engineArgv(root, args), { cwd: await deps.projectRoot(), stdin, timeoutMs: 60000 });
+      return parseEngineResult(r.stdout, r.stderr, r.exitCode);
+    } catch (err) {
+      core = null;
+      return { ok: false, code: 'ERROR', reasons: [`the engine could not run: ${err?.message ?? String(err)}`] };
+    }
+  };
+}
+
 /** anvilos-core's installPath from Claude Code's installed_plugins.json: this project's install first, then user scope. */
 export function coreRootFromInstalled(installed, projectRoot) {
   const entries = installed?.plugins?.['anvilos-core@anvilos'];

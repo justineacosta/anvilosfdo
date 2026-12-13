@@ -18,7 +18,7 @@ Let the user set up `.anvilos/config.json` and turn Anvilos plugins on or off wi
 
 ## Method
 Engine: `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`.
-1. **Show where things stand.** Run `config show --json` and summarise in a few lines: autonomy, gates per size, budgets, the accessibility rule, unknown keys kept as they are, and any warnings. A `BAD_CONFIG` error means the file is not valid JSON: say so, name the file, and stop; never overwrite it.
+1. **Show where things stand.** Run `config show --json` and summarise in a few lines: autonomy, gates per size, budgets, the accessibility rule, unknown keys kept as they are, and any warnings. `invalid` lists schema errors: say delivery commands refuse the config until they are fixed, and offer to fix them first. A `BAD_CONFIG` error means the file is not valid JSON: say so, name the file, and stop; never overwrite it.
 2. **Offer the panel.** Run `config plugins --json`. If `anvilos-settings` is `effective: true`, offer "open the panel instead" (`/anvilos-settings:panel`) before going on.
 3. **Ask what to change.** One multi-select question: Preset, General, Gates, Budgets, Plugins. If the command named a section or preset, start there.
 4. **Ask each setting with selection menus,** recommended value first, current value marked:
@@ -27,7 +27,7 @@ Engine: `node "${CLAUDE_PLUGIN_ROOT}/engine/cli.mjs"`.
    - **Gates:** per size, add or remove architecture, design and implementation. Scope and release are always on; never offer removing them.
    - **Budgets:** per size, agent dispatches, token limit (`estimatedTokens`) and cost limit (`estimatedCostUsd`, API list-price equivalent); retries per task; parallel writers.
    - **Plugins:** each Anvilos plugin on or off, with the scope (default: `installScope`; local, project or user) and the file it will edit. anvilos-core can't be turned off.
-5. **Preview.** Build one change object (only the keys being changed; `null` removes a key) and run `config preview --input - --json` with it on stdin, or `config preview --preset <name> --json`. For plugins run `config plugins preview --enable … --disable … --scope <s> --json`. Show every `path: before → after` and ask Save / Edit / Cancel.
+5. **Preview.** Build one change object (only the keys being changed; `null` removes a key) and run `config preview --input - --json` with it on stdin, or `config preview --preset <name> --json`. For plugins run `config plugins preview --enable … --disable … --scope <s> --json`. Show every `path: before → after` and any `warnings` (a narrower scope overrides the change, so it would not take effect; offer that scope instead), then ask Save / Edit / Cancel.
 6. **Save on the user's word only.** Run the same command as `apply` with `--expect <fingerprint>` from the preview. Report what was written. After a plugin change, tell the user to run `/reload-plugins`.
 7. **Refusals** (exit 2): explain in plain words and go back to step 4. `GUARDRAIL`: a size's gates must keep scope and release; `INVALID`: the value is outside the schema; `STALE`: the file changed since the preview, so show the new state and preview again; `CORE_REQUIRED`: anvilos-core stays on.
 

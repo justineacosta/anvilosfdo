@@ -6,6 +6,7 @@ export type PanelModel = {
   settings: Record<string, any>
   unknownKeys: string[]
   warnings: string[]
+  invalid: string[]
   presets: Record<string, Record<string, unknown>>
   plugins: { name: string; local: boolean | null; project: boolean | null; user: boolean | null; effective: boolean }[]
   pending: Record<string, unknown>
@@ -24,6 +25,7 @@ export type PanelView = {
     pluginChanges: PanelChange[]
     pluginFingerprint: string | null
     pluginFile: string | null
+    pluginWarnings: string[]
   } | null
 }
 

@@ -56,7 +56,7 @@ Run `claude plugin validate <path-to-plugin>` for each plugin. Anvilos `validate
 
 ## Uninstall
 
-Use Claude Code's supported plugin uninstall command for the exact installed plugin and scope. Anvilos does not automatically remove marketplace registrations or edit user/project settings because those may be shared with other plugins.
+Use Claude Code's supported plugin uninstall command for the exact installed plugin and scope. Anvilos does not automatically remove marketplace registrations or edit user/project settings because those may be shared with other plugins. The only settings Anvilos ever changes are the `enabledPlugins` entries for its own plugins, and only when you turn one on or off through `/anvilos-core:settings` or the settings panel after previewing the change.
 
 ## Windows
 

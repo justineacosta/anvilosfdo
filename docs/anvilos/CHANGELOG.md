@@ -20,6 +20,15 @@ GitHub release: [v0.7.0](https://github.com/justineacosta/anvilosfdo/releases/ta
 - **Presets:** Balanced (today's defaults), Lean (standard jobs at scope + release, fewer dispatches and retries, token and cost caps of 1.5M/$3, 6M/$12 and 15M/$30), and Strict (more gates, one parallel writer, two retries).
 - **Token and cost limits in the schema:** `budgets.<size>.estimatedTokens` and `estimatedCostUsd`. The engine already enforced them; they are now documented and validated. They use metered numbers after `budget meter --record`.
 - **Plugin boundary exception:** `anvilos-settings` is the only non-core plugin that runs the engine, and only its `config` group. `anvilos-tests/settings-panel.test.mjs` enforces this, and ORCHESTRATOR and SECURITY-MODEL record it.
+- **Fixed after the final review:**
+  - `config show` now agrees with what the engine loads. A config with a UTF-8 BOM loads everywhere; before, `loadConfig` refused it. Schema errors are listed as `invalid`, and a wrong-typed file no longer crashes the text view.
+  - Balanced and Strict clear the token and cost caps a Lean preset wrote.
+  - `config plugins preview` warns when a narrower scope overrides the change, and refuses the same plugin in `--enable` and `--disable`.
+  - In the panel:
+    - engine calls never hang it (a spawn failure or timeout becomes an error, and core is looked up again);
+    - a failed or stale save keeps your edits;
+    - capability preference is editable;
+    - edit-view buttons have no hotkeys, so typing can't press Cancel.
 - **Docs:** the usage guide (§2.4 settings, the command tables, limits; the out-of-date "metering is roadmap P4" line is gone), README, ANVILOS.md, CLI, the engine reference, COMPATIBILITY, SECURITY-MODEL, ORCHESTRATOR, the core README and a new plugin README. The spike notes are in `docs/anvilos/specs/spike-settings-panel.md`.
 
 ## 0.6.0 — Efficiency (2026-12-13)

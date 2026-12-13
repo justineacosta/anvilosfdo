@@ -5,9 +5,9 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { REPO_ROOT } from './helpers/fixture.mjs';
 import {
-  TABS, createModel, setValue, choosePreset, togglePlugin, setPluginScope, isLocked, pendingConfigChange, pendingPluginChange, pendingCount, formatChange,
+  TABS, CAPABILITY_ORDERS, createModel, setValue, choosePreset, togglePlugin, setPluginScope, isLocked, pendingConfigChange, pendingPluginChange, pendingCount, formatChange, refreshFromShow,
 } from '../plugins/anvilos-settings/hooks/model.mjs';
-import { engineArgv, parseEngineResult, coreRootCandidates, coreRootFromInstalled } from '../plugins/anvilos-settings/hooks/engine-client.mjs';
+import { engineArgv, parseEngineResult, coreRootCandidates, coreRootFromInstalled, createEngine } from '../plugins/anvilos-settings/hooks/engine-client.mjs';
 import { PRESETS, effectiveSettings } from '../plugins/anvilos-core/engine/lib/settings.mjs';
 
 const show = { exists: false, ...effectiveSettings({}) };
@@ -68,6 +68,31 @@ test('plugin toggles default to installScope; anvilos-core cannot be turned off'
   assert.equal(pendingPluginChange(m), null, 'back to its current state: nothing pending');
 });
 
+test('capability preference can be reordered from the panel', () => {
+  assert.equal(CAPABILITY_ORDERS.length, 6);
+  assert.ok(CAPABILITY_ORDERS.every(o => o.length === 3 && new Set(o).size === 3));
+  const m = setValue(fresh(), 'capabilityPreference', ['project', 'installed', 'bundled']);
+  assert.deepEqual(pendingConfigChange(m), { capabilityPreference: ['project', 'installed', 'bundled'] });
+});
+
+test('refreshFromShow keeps pending edits after a stale save and shows the new file state', () => {
+  let m = setValue(fresh(), 'autonomy', 2);
+  m = togglePlugin(m, 'anvilos-seo', true);
+  const newer = { exists: true, ...effectiveSettings({ projectId: 'shop' }) };
+  const r = refreshFromShow(m, newer);
+  assert.equal(r.original.projectId, 'shop');
+  assert.equal(r.settings.projectId, 'shop');
+  assert.equal(r.settings.autonomy, 2);
+  assert.deepEqual(pendingConfigChange(r), { autonomy: 2 });
+  assert.deepEqual(pendingPluginChange(r).enable, ['anvilos-seo']);
+});
+
+test('the model lists schema errors with the warnings', () => {
+  const bad = { exists: true, ...effectiveSettings({ autonomy: 9 }) };
+  const m = createModel({ show: bad, presets: PRESETS, plugins });
+  assert.deepEqual(m.invalid, ['autonomy: must be an integer 1–4']);
+});
+
 test('formatChange shows path: before → after', () => {
   assert.equal(formatChange({ path: 'autonomy', before: 3, after: 2 }), 'autonomy: 3 → 2');
   assert.equal(formatChange({ path: 'budgets.small.estimatedCostUsd', after: 3 }), 'budgets.small.estimatedCostUsd: (none) → 3');
@@ -107,6 +132,78 @@ test('coreRootFromInstalled prefers this project, then user scope', () => {
   assert.equal(coreRootFromInstalled(installed, 'E:/Elsewhere'), 'C:/cache/user');
   assert.equal(coreRootFromInstalled({ plugins: {} }, 'E:/x'), null);
   assert.equal(coreRootFromInstalled(null, 'E:/x'), null);
+});
+
+// ---- createEngine: never rejects, finds core once, forgets it when a run fails ---------------------------------------
+
+function fakeHost({ files = {}, run, installed = null }) {
+  const calls = { exists: 0, run: 0 };
+  return {
+    calls,
+    deps: {
+      pluginRoot: 'E:/repo/plugins/anvilos-settings',
+      projectRoot: async () => 'E:/work/app',
+      exists: async (p) => { calls.exists++; if (files.throws) throw new Error('refused'); return Boolean(files[p]); },
+      readText: async (p) => {
+        if (p.endsWith('plugin.json')) return '{"version":"0.7.0"}';
+        if (p.endsWith('installed_plugins.json') && installed) return JSON.stringify(installed);
+        throw new Error('missing');
+      },
+      getEnv: async (k) => (k === 'USERPROFILE' ? 'C:/Users/x' : undefined),
+      run: async (argv, init) => { calls.run++; return run(argv, init); },
+    },
+  };
+}
+
+test('createEngine runs config through the sibling core and parses the result', async () => {
+  const h = fakeHost({ files: { 'E:/repo/plugins/anvilos-core/engine/cli.mjs': true }, run: (argv, init) => ({ exitCode: 0, stdout: JSON.stringify({ argv, cwd: init.cwd, stdin: init.stdin ?? null }), stderr: '' }) });
+  const engine = createEngine(h.deps);
+  const r = await engine(['config', 'show'], '{"a":1}');
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.data.argv, ['node', 'E:/repo/plugins/anvilos-core/engine/cli.mjs', 'config', 'show', '--json']);
+  assert.equal(r.data.cwd, 'E:/work/app');
+  assert.equal(r.data.stdin, '{"a":1}');
+  await engine(['config', 'presets']);
+  assert.equal(h.calls.exists, 1, 'core found once and cached');
+});
+
+test('createEngine turns a rejected run into an error result and forgets the core', async () => {
+  let n = 0;
+  const h = fakeHost({ files: { 'E:/repo/plugins/anvilos-core/engine/cli.mjs': true }, run: () => { n++; if (n === 1) throw new Error('spawn node ENOENT'); return { exitCode: 0, stdout: '{"ok":true}', stderr: '' }; } });
+  const engine = createEngine(h.deps);
+  const r = await engine(['config', 'show']);
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'ERROR');
+  assert.match(r.reasons[0], /ENOENT/);
+  const again = await engine(['config', 'show']);
+  assert.equal(again.ok, true);
+  assert.equal(h.calls.exists, 2, 'core looked up again after the failure');
+});
+
+test('createEngine reports NO_CORE when nothing is found and when the file checks are refused', async () => {
+  const none = createEngine(fakeHost({ files: {}, run: () => ({ exitCode: 0, stdout: '{}', stderr: '' }) }).deps);
+  const r = await none(['config', 'show']);
+  assert.equal(r.code, 'NO_CORE');
+  const refused = createEngine(fakeHost({ files: { throws: true }, run: () => ({ exitCode: 0, stdout: '{}', stderr: '' }) }).deps);
+  const r2 = await refused(['config', 'show']);
+  assert.equal(r2.ok, false);
+  assert.equal(r2.code, 'NO_CORE');
+});
+
+test('createEngine falls back to installed_plugins.json for this project', async () => {
+  const installed = { plugins: { 'anvilos-core@anvilos': [{ scope: 'project', projectPath: 'E:\\work\\app', installPath: 'C:\\cache\\core' }] } };
+  const h = fakeHost({ files: { 'C:/cache/core/engine/cli.mjs': true }, installed, run: (argv) => ({ exitCode: 0, stdout: JSON.stringify({ argv }), stderr: '' }) });
+  const r = await createEngine(h.deps)(['config', 'show']);
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.data.argv[1], 'C:/cache/core/engine/cli.mjs');
+});
+
+test('createEngine only ever runs the config group', async () => {
+  const h = fakeHost({ files: { 'E:/repo/plugins/anvilos-core/engine/cli.mjs': true }, run: () => ({ exitCode: 0, stdout: '{}', stderr: '' }) });
+  const r = await createEngine(h.deps)(['status']);
+  assert.equal(r.ok, false);
+  assert.equal(r.code, 'BOUNDARY');
+  assert.equal(h.calls.run, 0);
 });
 
 // ---- plugin boundary: anvilos-settings may call only the engine's `config` group --------------------------------

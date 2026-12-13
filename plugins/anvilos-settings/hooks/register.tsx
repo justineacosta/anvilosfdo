@@ -5,10 +5,10 @@ import type { Register } from 'claude-code'
 
 import type { PanelModel, PanelView } from '../types'
 import {
-  TABS, GATE_ORDER, createModel, setValue, choosePreset, togglePlugin, setPluginScope, isLocked,
-  pendingConfigChange, pendingPluginChange, pendingCount, formatChange,
+  TABS, GATE_ORDER, CAPABILITY_ORDERS, createModel, setValue, choosePreset, togglePlugin, setPluginScope, isLocked,
+  pendingConfigChange, pendingPluginChange, pendingCount, formatChange, refreshFromShow,
 } from './model.mjs'
-import { engineArgv, parseEngineResult, coreRootCandidates, coreRootFromInstalled } from './engine-client.mjs'
+import { createEngine } from './engine-client.mjs'
 
 const PANE = 'anvilos-settings'
 const SIZES = ['small', 'standard', 'large']
@@ -21,32 +21,20 @@ const view = atom({ plugin: 'anvilos-settings', key: 'view' } as const, IDLE)
 type Engine = { ok: boolean; data?: any; code?: string; reasons?: string[] }
 
 export const register: Register = on => {
-  let coreRoot: string | null = null
-
-  async function findCore($: any): Promise<string | null> {
-    if (coreRoot) return coreRoot
-    let version = ''
-    try { version = JSON.parse(String(await $.fs.read(`${$.plugin.root}/.claude-plugin/plugin.json`))).version } catch { version = '' }
-    for (const c of coreRootCandidates($.plugin.root, version)) {
-      if (await $.fs.exists(`${c}/engine/cli.mjs`)) return (coreRoot = c)
-    }
-    try {
-      const home = (await $.env.get('USERPROFILE')) || (await $.env.get('HOME'))
-      const config = (await $.env.get('CLAUDE_CONFIG_DIR')) || (home ? `${home}/.claude` : null)
-      if (config) {
-        const installed = JSON.parse(String(await $.fs.read(`${config}/plugins/installed_plugins.json`)))
-        const c = coreRootFromInstalled(installed, await $.session.root())
-        if (c && (await $.fs.exists(`${c}/engine/cli.mjs`))) return (coreRoot = c)
-      }
-    } catch { /* fall through: not found */ }
-    return null
-  }
+  // One engine caller for the module; `host` is the latest hook's $, so every call uses a live engine interface.
+  let host: any = null
+  const caller = createEngine({
+    get pluginRoot() { return host.plugin.root },
+    projectRoot: () => host.session.root(),
+    exists: (path: string) => host.fs.exists(path),
+    readText: async (path: string) => String(await host.fs.read(path)),
+    getEnv: (name: string) => host.env.get(name),
+    run: (argv: string[], init: { cwd: string; stdin?: string; timeoutMs: number }) => host.process.run(argv, init),
+  })
 
   async function engine($: any, args: string[], stdin?: string): Promise<Engine> {
-    const core = await findCore($)
-    if (!core) return { ok: false, code: 'NO_CORE', reasons: ["can't find anvilos-core's engine; use /anvilos-core:settings instead"] }
-    const r = await $.process.run(engineArgv(core, args), { cwd: await $.session.root(), stdin })
-    return parseEngineResult(r.stdout, r.stderr, r.exitCode)
+    host = $
+    return caller(args, stdin)
   }
 
   async function load($: any, message: string | null = null) {
@@ -73,7 +61,7 @@ export const register: Register = on => {
     if (!m) return
     const change = pendingConfigChange(m)
     const plug = pendingPluginChange(m)
-    const out: NonNullable<PanelView['preview']> = { changes: [], fingerprint: null, pluginChanges: [], pluginFingerprint: null, pluginFile: null }
+    const out: NonNullable<PanelView['preview']> = { changes: [], fingerprint: null, pluginChanges: [], pluginFingerprint: null, pluginFile: null, pluginWarnings: [] }
     if (Object.keys(change).length) {
       const r = await engine($, ['config', 'preview', '--input', '-'], JSON.stringify(change))
       if (!r.ok) return update($, view, v => ({ ...v, mode: 'edit', errors: r.reasons ?? [], message: null }))
@@ -89,19 +77,23 @@ export const register: Register = on => {
       out.pluginChanges = r.data.changes
       out.pluginFingerprint = r.data.fingerprint
       out.pluginFile = r.data.file
+      out.pluginWarnings = r.data.warnings ?? []
     }
     await update($, view, () => ({ mode: 'preview', message: null, errors: [], preview: out }))
   }
 
   async function save($: any) {
-    const m = await read($, model)
+    let m = await read($, model)
     const v = await read($, view)
     if (!m || !v.preview) return
     const notes: string[] = []
     if (v.preview.fingerprint) {
       const r = await engine($, ['config', 'apply', '--input', '-', '--expect', v.preview.fingerprint], JSON.stringify(pendingConfigChange(m)))
-      if (!r.ok) return stale($, r)
-      notes.push(`Saved .anvilos/config.json (${r.data.changes.length} change(s)).`)
+      if (!r.ok) return failed($, m, r, notes)
+      if (r.data.written) notes.push(`Saved .anvilos/config.json (${r.data.changes.length} change(s)).`)
+      m = { ...m, pending: {} } // saved: only the plugin part (if any) is still pending
+      const saved = m
+      await update($, model, () => saved)
     }
     const plug = pendingPluginChange(m)
     if (plug && v.preview.pluginFingerprint) {
@@ -109,17 +101,23 @@ export const register: Register = on => {
       if (plug.enable.length) args.push('--enable', plug.enable.join(','))
       if (plug.disable.length) args.push('--disable', plug.disable.join(','))
       const r = await engine($, args)
-      if (!r.ok) return stale($, r)
+      if (!r.ok) return failed($, m, r, notes)
       notes.push(`Saved ${plug.scope} plugin settings. Run /reload-plugins to apply them.`)
     }
     $.ui.toast(notes.join(' ') || 'Nothing to save.')
     await load($, notes.join(' ') || null)
   }
 
-  async function stale($: any, r: Engine) {
-    const reasons = r.code === 'STALE' ? ['The file changed since you opened it; review again.'] : (r.reasons ?? [])
-    await load($)
-    await update($, view, v => ({ ...v, errors: reasons }))
+  /** A save step failed: re-read the files, keep the unsaved edits, and say what was already saved. */
+  async function failed($: any, m: PanelModel, r: Engine, notes: string[]) {
+    const reasons = r.code === 'STALE' ? ['The file changed since you opened the panel. Your edits are kept; review them and preview again.'] : (r.reasons ?? [])
+    const [show, plugins] = await Promise.all([engine($, ['config', 'show']), engine($, ['config', 'plugins'])])
+    let next: PanelModel = m
+    if (show.ok) next = refreshFromShow(next, show.data) as PanelModel
+    if (plugins.ok) next = { ...next, plugins: plugins.data.plugins }
+    const kept = next
+    await update($, model, () => kept)
+    await update($, view, () => ({ ...IDLE, mode: 'edit', message: notes.join(' ') || null, errors: reasons }))
   }
 
   const change = ($: any, fn: (m: PanelModel) => PanelModel) =>
@@ -178,6 +176,7 @@ export const register: Register = on => {
           {p.changes.map(c => <Text>  {formatChange(c)}</Text>)}
           {p.pluginChanges.length > 0 && <Text>{p.pluginFile}</Text>}
           {p.pluginChanges.map(c => <Text>  {formatChange(c)}</Text>)}
+          {p.pluginWarnings.map(w => <Text color="yellow">Warning: {w}</Text>)}
           {p.changes.length + p.pluginChanges.length === 0 && <Text dimColor>No changes.</Text>}
           {errors}
           <Box>
@@ -214,10 +213,11 @@ export const register: Register = on => {
             <Select key="autonomy" label="Autonomy" value={String(s.autonomy)} options={[1, 2, 3, 4].map(n => ({ value: String(n), label: n === 3 ? '3 supervised (default)' : ['1 advisory', '2 planning', '', '4 controlled autonomy'][n - 1] }))} onSelect={val => change($, x => setValue(x, 'autonomy', Number(val)) as PanelModel)} />
             <Select key="a11y" label="Accessibility review for UI changes" value={s.quality?.requireAccessibilityReviewForUiChanges ? 'on' : 'off'} options={[{ value: 'on', label: 'On' }, { value: 'off', label: 'Off' }]} onSelect={val => change($, x => setValue(x, 'quality.requireAccessibilityReviewForUiChanges', val === 'on') as PanelModel)} />
             <Input key="projectId" label="Project ID" value={s.projectId ?? ''} placeholder="(none)" onSubmit={val => change($, x => setValue(x, 'projectId', val.trim() || null) as PanelModel)} />
-            <Text dimColor>Capability preference: {(s.capabilityPreference ?? []).join(' → ')}</Text>
+            <Select key="capabilityPreference" label="Capability preference (first wins)" value={(s.capabilityPreference ?? []).join(',')} options={CAPABILITY_ORDERS.map(o => ({ value: o.join(','), label: o.join(' → ') }))} onSelect={val => change($, x => setValue(x, 'capabilityPreference', val.split(',')) as PanelModel)} />
             <Text dimColor>Guarded commands (read-only, edit by hand): {(s.sensitiveOperations?.extraPatterns ?? []).join(', ') || 'none'}</Text>
             {m.unknownKeys.length > 0 && <Text dimColor>Other keys kept as they are: {m.unknownKeys.join(', ')}</Text>}
             {m.warnings.map(w => <Text color="yellow">Warning: {w}</Text>)}
+            {m.invalid.map(w => <Text color="red">Invalid: {w} (delivery commands refuse this config until it is fixed)</Text>)}
           </Box>
         )
       }
@@ -281,8 +281,9 @@ export const register: Register = on => {
         {v.message && <Text color="green">{v.message}</Text>}
         <Box>
           <Text>{count} pending change{count === 1 ? '' : 's'} </Text>
-          <Button key="preview" label="Preview" hotkey="p" onPress={() => preview($)} />
-          <Button key="cancel" label="Cancel" hotkey="c" onPress={() => load($)} />
+          {/* No hotkeys here: this view has text inputs, and a typed letter must never press Cancel. */}
+          <Button key="preview" label="Preview" onPress={() => preview($)} />
+          <Button key="cancel" label="Cancel" onPress={() => load($)} />
         </Box>
       </Box>
     )

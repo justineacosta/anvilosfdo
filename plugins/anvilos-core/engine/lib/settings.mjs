@@ -5,17 +5,21 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { EngineError } from './errors.mjs';
 import { anvilosRoot, defaultConfig } from './store.mjs';
+import { validateConfig } from './schema.mjs';
 
 /** Gates every job size keeps: no setting removes the scope or release approval. */
 export const LOCKED_GATES = Object.freeze(['scope', 'release']);
 
 const ALL_GATES = ['scope', 'architecture', 'design', 'implementation', 'release'];
 
+// Balanced and Strict have no token or cost caps: null removes any a previous preset (Lean) wrote.
+const NO_CAPS = Object.freeze({ estimatedTokens: null, estimatedCostUsd: null });
+
 /** One-pick profiles; each writes explicit values for the keys it covers. Balanced equals defaultConfig(). */
 export const PRESETS = Object.freeze({
   balanced: {
     gates: { bySize: { small: ['scope', 'release'], standard: ['scope', 'implementation', 'release'], large: [...ALL_GATES] } },
-    budgets: { small: { agentDispatches: 15 }, standard: { agentDispatches: 40 }, large: { agentDispatches: 120 }, retriesPerTask: 3, parallelWriters: 3 },
+    budgets: { small: { agentDispatches: 15, ...NO_CAPS }, standard: { agentDispatches: 40, ...NO_CAPS }, large: { agentDispatches: 120, ...NO_CAPS }, retriesPerTask: 3, parallelWriters: 3 },
     quality: { requireAccessibilityReviewForUiChanges: true },
   },
   lean: {
@@ -30,7 +34,7 @@ export const PRESETS = Object.freeze({
   },
   strict: {
     gates: { bySize: { small: ['scope', 'implementation', 'release'], standard: ['scope', 'architecture', 'implementation', 'release'], large: [...ALL_GATES] } },
-    budgets: { small: { agentDispatches: 15 }, standard: { agentDispatches: 40 }, large: { agentDispatches: 120 }, retriesPerTask: 2, parallelWriters: 1 },
+    budgets: { small: { agentDispatches: 15, ...NO_CAPS }, standard: { agentDispatches: 40, ...NO_CAPS }, large: { agentDispatches: 120, ...NO_CAPS }, retriesPerTask: 2, parallelWriters: 1 },
     quality: { requireAccessibilityReviewForUiChanges: true },
   },
 });
@@ -112,8 +116,9 @@ export function serializeConfig(obj) { return JSON.stringify(obj, null, 2) + '\n
 
 const KNOWN_KEYS = new Set([...Object.keys(defaultConfig()), '$schema']);
 
-/** Defaults merged with the file, where each leaf came from, unknown top-level keys and guardrail warnings. */
-export function effectiveSettings(raw) {
+/** Defaults merged with the file, where each leaf came from, unknown top-level keys, guardrail warnings and schema errors. */
+export function effectiveSettings(rawIn) {
+  const raw = isObj(rawIn) ? rawIn : {};
   const settings = applyChange(defaultConfig(), raw);
   const fromFile = leaves(raw);
   const sources = {};
@@ -121,5 +126,5 @@ export function effectiveSettings(raw) {
     sources[p] = [...fromFile.keys()].some(f => f === p || f.startsWith(`${p}.`) || p.startsWith(`${f}.`)) ? 'file' : 'default';
   }
   const unknownKeys = Object.keys(raw || {}).filter(k => !KNOWN_KEYS.has(k));
-  return { settings, sources, unknownKeys, warnings: checkGuardrails(raw) };
+  return { settings, sources, unknownKeys, warnings: checkGuardrails(raw), invalid: validateConfig(rawIn) };
 }

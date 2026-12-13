@@ -5,7 +5,7 @@ import {
   LOCKED_GATES, PRESETS, readConfigFile, applyChange, checkGuardrails, diffConfig, fingerprint, serializeConfig, effectiveSettings,
 } from '../../plugins/anvilos-core/engine/lib/settings.mjs';
 import { validateConfig } from '../../plugins/anvilos-core/engine/lib/schema.mjs';
-import { defaultConfig } from '../../plugins/anvilos-core/engine/lib/store.mjs';
+import { defaultConfig, loadConfig } from '../../plugins/anvilos-core/engine/lib/store.mjs';
 
 test('locked gates are scope and release', () => {
   assert.deepEqual([...LOCKED_GATES], ['scope', 'release']);
@@ -13,7 +13,7 @@ test('locked gates are scope and release', () => {
 
 test('presets pass validateConfig and checkGuardrails', () => {
   for (const [name, p] of Object.entries(PRESETS)) {
-    assert.deepEqual(validateConfig(p), [], name);
+    assert.deepEqual(validateConfig(applyChange({}, p)), [], name);
     assert.deepEqual(checkGuardrails(p), [], name);
   }
 });
@@ -36,6 +36,36 @@ test('lean and strict carry the spec values', () => {
   assert.deepEqual(PRESETS.strict.gates.bySize.standard, ['scope', 'architecture', 'implementation', 'release']);
   assert.equal(PRESETS.strict.budgets.parallelWriters, 1);
   assert.equal(PRESETS.strict.budgets.retriesPerTask, 2);
+});
+
+test('balanced and strict clear token and cost caps (so Lean then Strict drops them)', () => {
+  for (const name of ['balanced', 'strict']) {
+    for (const size of ['small', 'standard', 'large']) {
+      assert.equal(PRESETS[name].budgets[size].estimatedTokens, null, `${name}.${size}`);
+      assert.equal(PRESETS[name].budgets[size].estimatedCostUsd, null, `${name}.${size}`);
+    }
+  }
+  const afterLean = applyChange({}, PRESETS.lean);
+  const afterStrict = applyChange(afterLean, PRESETS.strict);
+  assert.equal(afterStrict.budgets.small.estimatedCostUsd, undefined);
+  assert.equal(afterStrict.budgets.small.agentDispatches, 15);
+});
+
+test('loadConfig accepts a config with a BOM, as config show does', () => {
+  const dir = makeDir();
+  try {
+    writeFile(dir, '.anvilos/config.json', '\uFEFF{ "autonomy": 2 }\r\n');
+    assert.equal(loadConfig(dir).autonomy, 2);
+  } finally { cleanup(dir); }
+});
+
+test('effectiveSettings reports schema errors as invalid and survives wrong types', () => {
+  assert.deepEqual(effectiveSettings({ autonomy: 9 }).invalid, ['autonomy: must be an integer 1–4']);
+  assert.ok(effectiveSettings({ gates: { bySize: { small: 'scope' } } }).invalid.length > 0);
+  assert.ok(effectiveSettings({ gates: 'x' }).invalid.length > 0);
+  const arr = effectiveSettings([1]);
+  assert.deepEqual(arr.invalid, ['config: must be an object']);
+  assert.deepEqual(arr.unknownKeys, []);
 });
 
 test('applyChange merges, replaces arrays, deletes on null, keeps unknown keys', () => {

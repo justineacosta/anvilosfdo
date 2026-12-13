@@ -206,7 +206,7 @@ export function loadConfig(projectDir) {
   const f = path.join(anvilosRoot(projectDir), 'config.json');
   if (!existsSync(f)) return defaultConfig();
   let cfg;
-  try { cfg = JSON.parse(readFileSync(f, 'utf8')); }
+  try { cfg = JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } // Windows editors write a BOM
   catch { throw new EngineError('BAD_CONFIG', `config is not valid JSON: ${f}`, 1); }
   const errors = validateConfig(cfg);
   if (errors.length) throw new EngineError('BAD_CONFIG', `invalid config (${f}): ${errors.join('; ')}`, 1);

@@ -70,6 +70,26 @@ test('preview defaults to installScope and writes nothing; apply keeps every oth
   } finally { t.done(); }
 });
 
+test('preview warns when a narrower scope overrides the change', () => {
+  const t = setup();
+  try {
+    writeJson(t.dir, '.claude/settings.local.json', { enabledPlugins: { 'anvilos-quality@anvilos': true } });
+    const r = t.run(['preview', '--disable', 'anvilos-quality', '--scope', 'project']);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(r.json.overridden, [{ name: 'anvilos-quality', scope: 'local', value: true }]);
+    assert.match(r.json.warnings[0], /anvilos-quality.*local/);
+    const quiet = t.run(['preview', '--disable', 'anvilos-quality', '--scope', 'local']);
+    assert.deepEqual(quiet.json.overridden, []);
+  } finally { t.done(); }
+});
+
+test('the same plugin in --enable and --disable is a usage error', () => {
+  const t = setup();
+  try {
+    assert.equal(t.run(['preview', '--enable', 'anvilos-seo', '--disable', 'anvilos-seo']).status, 1);
+  } finally { t.done(); }
+});
+
 test('a settings file with a BOM and CRLF parses', () => {
   const t = setup();
   try {

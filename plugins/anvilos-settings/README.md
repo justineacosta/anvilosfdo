@@ -16,7 +16,8 @@ A settings panel beside the chat for Anvilos. Use it to choose a preset, set aut
   - `anvilos-core` stays on.
   - Settings the panel doesn't know about are kept as they are.
   - Guarded-command patterns (`sensitiveOperations.extraPatterns`) are shown read-only; edit them by hand.
-- **Plugins:** changes go to the scope you pick: local, project or user. The default is the scope Anvilos was installed in. Run `/reload-plugins` after saving.
+- **Plugins:** changes go to the scope you pick: local, project or user. The default is the scope Anvilos was installed in. If a narrower scope already sets that plugin, which would win, Preview warns you. Run `/reload-plugins` after saving.
+- **If a save fails:** if the file changed, or one part saved and the next didn't, the panel keeps your unsaved edits, re-reads the files and tells you what was already saved.
 - **One-time hint:** in a project with no `.anvilos/config.json`, the first session shows a short toast pointing to the panel.
 
 ## How it works

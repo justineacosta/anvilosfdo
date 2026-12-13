@@ -4,6 +4,11 @@
 export const TABS = Object.freeze(['Preset', 'General', 'Gates', 'Budgets', 'Plugins']);
 export const GATE_ORDER = Object.freeze(['scope', 'architecture', 'design', 'implementation', 'release']);
 const LOCKED = new Set(['scope', 'release']);
+/** Every order of the three capability sources, for the General tab's picker. */
+export const CAPABILITY_ORDERS = Object.freeze([
+  ['installed', 'bundled', 'project'], ['installed', 'project', 'bundled'], ['bundled', 'installed', 'project'],
+  ['bundled', 'project', 'installed'], ['project', 'installed', 'bundled'], ['project', 'bundled', 'installed'],
+]);
 const CORE = 'anvilos-core';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -50,11 +55,28 @@ export function createModel({ show, presets, plugins }) {
     settings: clone(show.settings),
     unknownKeys: [...(show.unknownKeys || [])],
     warnings: [...(show.warnings || [])],
+    invalid: [...(show.invalid || [])],
     presets: clone(presets),
     plugins: clone(plugins.plugins || []),
     pending: {},
     pluginPending: { scope: plugins.installScope || 'project', enable: [], disable: [] },
   };
+}
+
+/** After the file changed under us (a stale save): take the file's new state, keep every pending edit on top of it. */
+export function refreshFromShow(model, show) {
+  const m = clone(model);
+  m.original = clone(show.settings);
+  m.unknownKeys = [...(show.unknownKeys || [])];
+  m.warnings = [...(show.warnings || [])];
+  m.invalid = [...(show.invalid || [])];
+  const merge = (base, over) => {
+    const out = clone(base) ?? {};
+    for (const [k, v] of Object.entries(over || {})) out[k] = isObj(v) && isObj(out[k]) ? merge(out[k], v) : clone(v);
+    return out;
+  };
+  m.settings = merge(m.original, m.pending);
+  return m;
 }
 
 /** Change one setting by dot path; setting it back to its saved value clears it from the pending change. */

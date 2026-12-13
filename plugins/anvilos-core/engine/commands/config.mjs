@@ -27,12 +27,20 @@ function show(ctx) {
   const view = { exists: file.exists, ...effectiveSettings(file.raw) };
   print(ctx, view, (v) => [
     v.exists ? 'Settings from .anvilos/config.json (defaults fill the rest):' : 'No .anvilos/config.json: Anvilos defaults apply.',
-    `Autonomy ${v.settings.autonomy} · gates ${Object.entries(v.settings.gates.bySize).map(([s, g]) => `${s} [${g.join(', ')}]`).join(' · ')}`,
+    `Autonomy ${JSON.stringify(v.settings.autonomy)} · gates ${gatesText(v.settings.gates)}`,
     `Budgets ${JSON.stringify(v.settings.budgets)}`,
     ...(v.unknownKeys.length ? [`Other keys kept as they are: ${v.unknownKeys.join(', ')}`] : []),
+    ...v.invalid.map(w => `Invalid: ${w} (delivery commands refuse this config until it is fixed)`),
     ...v.warnings.map(w => `Warning: ${w}`),
   ].join('\n'));
   return 0;
+}
+
+/** Gate lists for the text view, tolerant of a hand-edited file of the wrong shape (show reports those as invalid). */
+function gatesText(gates) {
+  const bySize = gates && typeof gates === 'object' ? gates.bySize : null;
+  if (!bySize || typeof bySize !== 'object') return JSON.stringify(gates);
+  return Object.entries(bySize).map(([s, g]) => `${s} [${Array.isArray(g) ? g.join(', ') : JSON.stringify(g)}]`).join(' · ');
 }
 
 /** The change a request asks for: exactly one of --input (file or -) and --preset. */
@@ -100,6 +108,8 @@ function plugins(args, ctx) {
   const expected = isApply ? requireFlag(ctx, 'expect', 'the fingerprint from config plugins preview') : null;
   const enable = csvFlag(ctx, 'enable'), disable = csvFlag(ctx, 'disable');
   if (!enable.length && !disable.length) throw new EngineError('USAGE', 'give --enable and/or --disable with plugin names', 1);
+  const both = enable.filter(n => disable.includes(n));
+  if (both.length) throw new EngineError('USAGE', `a plugin can't be both enabled and disabled: ${both.join(', ')}`, 1);
   for (const n of [...enable, ...disable]) if (!names.includes(n)) throw new EngineError('USAGE', `unknown plugin '${n}'; use one of: ${names.join(', ')}`, 1);
   const requested = optFlag(ctx, 'scope');
   if (requested !== null && !SCOPES.includes(requested)) throw new EngineError('USAGE', `unknown scope '${requested}'; use one of: ${SCOPES.join(', ')}`, 1);
@@ -112,12 +122,22 @@ function plugins(args, ctx) {
   if (isApply && expected !== fp) return refused(ctx, 'STALE', ['the settings file changed since the preview; review again']);
   const result = applyPluginChange(current.raw, change);
   const changes = diffConfig(current.raw, result).filter(c => c.path.startsWith('enabledPlugins.'));
-  const human = (d) => [`${d.scope} settings (${d.file}):`, ...(d.changes.length ? d.changes.map(c => `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`) : ['No changes.'])];
+  // A value in a narrower scope wins, so a change saved here would not take effect for those plugins.
+  const states = readPluginStates(ctx.projectDir, process.env, names).plugins;
+  const narrower = SCOPES.slice(0, SCOPES.indexOf(scope));
+  const overridden = [];
+  for (const [n, want] of [...enable.map(n => [n, true]), ...disable.map(n => [n, false])]) {
+    const row = states.find(p => p.name === n);
+    const s = narrower.find(x => row?.[x] !== null && row?.[x] !== undefined);
+    if (s && row[s] !== want) overridden.push({ name: n, scope: s, value: row[s] });
+  }
+  const warnings = overridden.map(o => `${o.name} is ${o.value ? 'on' : 'off'} in ${o.scope} settings, which win over ${scope}; change it in ${o.scope} for it to take effect`);
+  const human = (d) => [`${d.scope} settings (${d.file}):`, ...(d.changes.length ? d.changes.map(c => `${c.path}: ${fmt(c.before)} → ${fmt(c.after)}`) : ['No changes.']), ...d.warnings.map(w => `Warning: ${w}`)];
   if (!isApply) {
-    print(ctx, { ok: true, scope, file, changes, fingerprint: fp }, (d) => [...human(d), `Fingerprint: ${d.fingerprint}`].join('\n'));
+    print(ctx, { ok: true, scope, file, changes, overridden, warnings, fingerprint: fp }, (d) => [...human(d), `Fingerprint: ${d.fingerprint}`].join('\n'));
     return 0;
   }
   if (changes.length) atomicWrite(file, JSON.stringify(result, null, 2) + '\n');
-  print(ctx, { ok: true, scope, file, changes, reload: '/reload-plugins' }, (d) => [...human(d), d.changes.length ? 'Saved. Run /reload-plugins to apply it to this session.' : 'Nothing written.'].join('\n'));
+  print(ctx, { ok: true, scope, file, changes, overridden, warnings, reload: '/reload-plugins' }, (d) => [...human(d), d.changes.length ? 'Saved. Run /reload-plugins to apply it to this session.' : 'Nothing written.'].join('\n'));
   return 0;
 }

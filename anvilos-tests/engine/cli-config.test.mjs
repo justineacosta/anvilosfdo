@@ -43,6 +43,38 @@ test('config show on invalid JSON exits 1 naming the file', () => {
   } finally { cleanup(dir); }
 });
 
+test('config show reports schema errors and never crashes on wrong types', () => {
+  const dir = makeDir();
+  try {
+    writeJson(dir, '.anvilos/config.json', { autonomy: 9 });
+    const j = runEngine(['config', 'show', '--json'], { cwd: dir });
+    assert.equal(j.status, 0, j.stderr);
+    assert.deepEqual(j.json.invalid, ['autonomy: must be an integer 1–4']);
+    const h = runEngine(['config', 'show'], { cwd: dir });
+    assert.match(h.stdout, /Invalid: autonomy/);
+    for (const cfg of [{ gates: { bySize: { small: 'scope' } } }, { gates: 'x' }, { budgets: 'x' }, [1]]) {
+      writeJson(dir, '.anvilos/config.json', cfg);
+      const r = runEngine(['config', 'show'], { cwd: dir });
+      assert.equal(r.status, 0, `${JSON.stringify(cfg)}: ${r.stderr}`);
+      assert.match(r.stdout, /Invalid:/);
+    }
+  } finally { cleanup(dir); }
+});
+
+test('preview of Strict after Lean removes the token and cost caps', () => {
+  const dir = makeDir();
+  try {
+    const p1 = preview(dir, ['--preset', 'lean']);
+    runEngine(['config', 'apply', '--preset', 'lean', '--expect', p1.json.fingerprint, '--json'], { cwd: dir });
+    const p2 = preview(dir, ['--preset', 'strict']);
+    assert.equal(p2.status, 0, p2.stderr);
+    assert.ok(p2.json.changes.some(c => c.path === 'budgets.small.estimatedCostUsd' && c.before === 3 && c.after === undefined));
+    const a = runEngine(['config', 'apply', '--preset', 'strict', '--expect', p2.json.fingerprint, '--json'], { cwd: dir });
+    assert.equal(a.status, 0, a.stderr);
+    assert.equal(JSON.parse(readFileSync(CFG(dir), 'utf8')).budgets.small.estimatedCostUsd, undefined);
+  } finally { cleanup(dir); }
+});
+
 test('config presets lists balanced, lean and strict', () => {
   const dir = makeDir();
   try {
