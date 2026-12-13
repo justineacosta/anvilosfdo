@@ -1,6 +1,6 @@
 # Anvilos usage guide
 
-**Version 0.7.0.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
+**Version 0.7.1.** Anvilos is a set of Claude Code plugins that turn Claude into a governed software-delivery team. The **Full Delivery Orchestrator** is a skill plus a deterministic engine. It plans work, delegates to specialist agents, checks evidence, and stops at the approval gates you control.
 
 **Pick your path:**
 
@@ -121,7 +121,7 @@ Then, in Claude Code:
 /reload-plugins
 ```
 
-Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.7.0.
+Check with `claude plugin list`: each `anvilos-*@anvilos` plugin should show `✔ enabled` and version 0.7.1.
 
 **Other ways to load the plugins**
 - **Try without installing** (this session only; settings untouched):
@@ -140,7 +140,7 @@ claude plugin marketplace remove anvilos
 
 ### 2.4 Optional project configuration
 
-The easy way (0.7.0): run `/anvilos-core:settings`, or open the panel beside the chat with `/anvilos-settings:panel`. Both offer presets (Balanced, today's defaults; Lean; Strict), then let you adjust autonomy, gates, budgets and which Anvilos plugins are on. They show every change as old → new, and save only after you confirm. They keep the scope and release gates on for every size, leave keys they don't know alone, and refuse to save if the file changed after you previewed. Both go through the engine's `config` command (`config show`, `preview`, `apply --expect <fingerprint>`, `config plugins`).
+The easy way (0.7.0): run `/anvilos-core:settings`, or open the panel beside the chat with `/anvilos-settings`. The panel opens at once. `/anvilos-settings:panel` does the same through Claude. Both offer presets (Balanced, today's defaults; Lean; Strict), then let you adjust autonomy, gates, budgets and which Anvilos plugins are on. They show every change as old → new, and save only after you confirm. They keep the scope and release gates on for every size, leave keys they don't know alone, and refuse to save if the file changed after you previewed. Both go through the engine's `config` command (`config show`, `preview`, `apply --expect <fingerprint>`, `config plugins`).
 
 Or create `.anvilos/config.json` in your app by hand. It is validated against `schemas/anvilos-config.schema.json`:
 
