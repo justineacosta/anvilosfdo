@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PreToolUse (Bash) guard: escalates sensitive operations to a permission prompt. Fails open (prints nothing).
+// PreToolUse (Bash/PowerShell) guard: escalates sensitive operations to a permission prompt. Fails open (prints nothing).
 import { readFileSync } from 'node:fs';
 try {
   const input = JSON.parse(readFileSync(0, 'utf8') || '{}');

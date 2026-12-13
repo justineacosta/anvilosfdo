@@ -83,7 +83,7 @@ All of these need explicit approval, and Claude Code also asks before running su
 
 | Need | Version | Why |
 |---|---|---|
-| [Claude Code](https://claude.com/claude-code) | 2.1.x (tested on 2.1.332) | Runs the plugins |
+| [Claude Code](https://claude.com/claude-code) | 2.1.x (tested on 2.1.332; hooks verified in exec form on 2.1.346) | Runs the plugins |
 | Node.js | 20 or newer (20.15.1+ recommended; tested on 26.7.0) | Runs the engine, hooks and CLI |
 | Git | any recent | Change tracking, evidence freshness, recovery |
 | Python | 3.10 or newer (**only** for the SEO helper scripts) | `plugins/anvilos-seo/scripts/*.py` |

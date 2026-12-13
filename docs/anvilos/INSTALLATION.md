@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Claude Code installed and authenticated.
+- Claude Code installed and authenticated. The hooks use exec form (`command` + `args`), verified on 2.1.346; see [COMPATIBILITY.md](COMPATIBILITY.md).
 - Node.js 20+ for Anvilos helper CLI.
 - Python 3.10+ for local SEO helpers.
 - Git recommended for project inventory, worktrees, and debt scanning.
