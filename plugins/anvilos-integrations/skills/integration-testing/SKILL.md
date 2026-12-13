@@ -1,9 +1,8 @@
 ---
 name: integration-testing
 description: >-
-  Tests the boundaries between the app and its databases, queues and providers: real local dependencies where cheap,
-  recorded or contract-checked fakes for third parties, provider sandboxes for end-to-end confidence, and every failure
-  response the provider documents. Use when testing external or internal integrations.
+  Tests boundaries with databases, queues and providers: real local dependencies where cheap, contract-checked fakes,
+  sandboxes, and every documented failure response. Use when testing internal or external integrations.
 ---
 
 # Integration Testing

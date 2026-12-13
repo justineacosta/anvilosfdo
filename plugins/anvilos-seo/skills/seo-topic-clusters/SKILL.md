@@ -1,9 +1,8 @@
 ---
 name: seo-topic-clusters
 description: >-
-  Designs content architecture around topics: pillar pages for broad subjects, cluster pages for specific questions,
-  internal links that connect them in both directions, coverage gaps against the audience's needs, and pages to merge
-  or retire. Uses link_extract.py on supplied pages to map current links. Use for content architecture and topical coverage.
+  Designs topic architecture: pillar and cluster pages, two-way internal links, coverage gaps, and pages to merge or
+  retire, mapping current links with link_extract.py. Use for content architecture and topical coverage.
 ---
 
 # Topic Clusters

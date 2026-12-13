@@ -1,9 +1,9 @@
 ---
 name: seo-agentic-readiness
 description: >-
-  Checks whether automated agents (AI assistants browsing or acting for a user) can understand and use the site
-  safely: semantic HTML and accessible labels, server-rendered key content, predictable URLs and forms, machine-readable
-  facts, documented APIs or feeds, and clear rules for what automated clients may do. Use when preparing a site for AI agents.
+  Checks whether AI agents can understand and use the site safely: semantic HTML, server-rendered key content,
+  predictable URLs and forms, machine-readable facts, and rules for automated clients. Use when preparing a site for AI
+  agents.
 ---
 
 # Agentic Readiness

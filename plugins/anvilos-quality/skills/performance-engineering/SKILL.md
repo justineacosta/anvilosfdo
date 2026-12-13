@@ -1,9 +1,8 @@
 ---
 name: performance-engineering
 description: >-
-  Measures before it optimises: sets a budget, takes a reproducible baseline, profiles to find the real bottleneck
-  (rendering, API latency, queries, payload, memory), fixes the biggest cost first and re-measures. Use when performance
-  is a requirement, a budget is at risk, or users or data show something is slow.
+  Measures before optimising: budget, reproducible baseline, profile the real bottleneck, fix the biggest cost,
+  re-measure. Use when performance is a requirement, a budget is at risk, or something is slow.
 ---
 
 # Performance Engineering

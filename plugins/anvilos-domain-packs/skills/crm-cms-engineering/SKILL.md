@@ -1,9 +1,8 @@
 ---
 name: crm-cms-engineering
 description: >-
-  Builds CRM and CMS features: customer records and pipelines, content models with draft, review and publish states,
-  role-based permissions, audit trails, previews, and sync with external CRM or CMS platforms with a clear source of
-  truth. Use for CRM, CMS, customer portal and admin content work.
+  Builds CRM and CMS features: customer records and pipelines, draft/review/publish content models, roles, audit trails,
+  previews and sync with an explicit source of truth. Use for CRM, CMS, portals and admin content.
 ---
 
 # CRM and CMS Engineering

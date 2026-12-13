@@ -1,8 +1,8 @@
 ---
 name: dependency-supply-chain
 description: >-
-  Reviews third-party dependencies and build inputs: known vulnerabilities, licences, pinning and lockfiles, provenance and
-  update risk. Use when adding or upgrading dependencies, before release, or when advisories or licence questions come up.
+  Reviews dependencies and build inputs: vulnerabilities, licences, pinning and lockfiles, provenance and update risk.
+  Use when adding or upgrading dependencies, before release, or on an advisory.
 ---
 
 # Dependency and Supply Chain

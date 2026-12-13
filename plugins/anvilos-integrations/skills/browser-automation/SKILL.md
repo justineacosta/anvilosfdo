@@ -1,9 +1,8 @@
 ---
 name: browser-automation
 description: >-
-  Automates a real browser against the user's own app on a local or approved test environment: stable end-to-end
-  journeys with role-based selectors, seeded test data, traces and screenshots on failure, and no third-party logins
-  or CAPTCHAs. Use for end-to-end tests, UI verification and screenshots of the app being built.
+  Drives a real browser against the user's own app on a local or approved test environment: stable journeys, role-based
+  selectors, seeded data, traces on failure, no third-party logins. Use for end-to-end tests, UI checks and screenshots.
 ---
 
 # Browser Automation

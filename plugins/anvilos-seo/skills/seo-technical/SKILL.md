@@ -1,9 +1,9 @@
 ---
 name: seo-technical
 description: >-
-  Diagnoses whether search engines can crawl, render and index a site: robots rules, meta robots and noindex,
-  canonicals, redirects and status codes, duplicate URLs, internal link discovery and JavaScript rendering, using
-  supplied files and the plugin's local audit scripts. Use for technical SEO diagnosis, migrations and indexing problems.
+  Diagnoses crawling, rendering and indexing: robots, noindex, canonicals, redirects and status codes, duplicates,
+  internal discovery and JavaScript rendering, with the local audit scripts. Use for technical SEO, migrations and
+  indexing problems.
 ---
 
 # Technical SEO

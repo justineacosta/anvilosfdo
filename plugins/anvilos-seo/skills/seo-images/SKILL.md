@@ -1,9 +1,8 @@
 ---
 name: seo-images
 description: >-
-  Reviews images for search and users: descriptive alt text, meaningful file names, modern formats, explicit
-  dimensions, responsive sizes, lazy loading below the fold, and the largest image's effect on page load. Use when
-  optimising image-heavy pages, image search visibility or image-related page speed.
+  Reviews images for search and users: alt text, file names, modern formats, dimensions, responsive sizes, lazy loading
+  and the largest image's load cost. Use for image-heavy pages, image search or image page speed.
 ---
 
 # Images

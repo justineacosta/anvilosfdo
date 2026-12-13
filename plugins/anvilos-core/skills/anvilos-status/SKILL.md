@@ -1,8 +1,8 @@
 ---
 name: anvilos-status
 description: >-
-  Shows the state of Anvilos deliveries (phase, gates, contract gaps, tasks, readiness, risks, budget, next actions) and the
-  capabilities actually available. Use for /anvilos-core:status or whenever someone asks where a delivery stands.
+  Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use
+  for /anvilos-core:status or any "where are we" question.
 ---
 
 # Anvilos Status

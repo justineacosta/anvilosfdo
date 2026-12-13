@@ -1,9 +1,8 @@
 ---
 name: webhook-engineering
 description: >-
-  Designs webhook producers and consumers that are authenticated, replay-safe and idempotent: signature verification
-  over the raw body, timestamp tolerance, deduplication by event ID, fast acknowledgement with background processing,
-  retries with backoff and a dead-letter path. Use when sending or receiving webhooks.
+  Designs authenticated, replay-safe, idempotent webhooks: raw-body signature checks, timestamp tolerance, event-ID
+  dedup, fast acknowledgement, retries with backoff and a dead-letter path. Use when sending or receiving webhooks.
 ---
 
 # Webhook Engineering

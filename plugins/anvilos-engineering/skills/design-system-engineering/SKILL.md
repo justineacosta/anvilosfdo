@@ -1,9 +1,8 @@
 ---
 name: design-system-engineering
 description: >-
-  Builds and governs the design system: semantic design tokens, theming (including dark mode), reusable components with clear
-  APIs and states, and usage rules, including converting Claude Design tokens into the project's theme. Use when establishing,
-  extending or auditing tokens and shared components.
+  Builds and governs the design system: semantic tokens, theming and dark mode, reusable components and usage rules,
+  including Claude Design token conversion. Use for tokens and shared components.
 ---
 
 # Design System Engineering

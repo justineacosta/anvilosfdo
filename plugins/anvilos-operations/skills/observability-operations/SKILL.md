@@ -1,9 +1,8 @@
 ---
 name: observability-operations
 description: >-
-  Makes systems observable and operable: structured logs, metrics, traces, health checks, dashboards, service-level
-  objectives and actionable alerts. Use when adding a service or feature that must be watched in production, when alerts are
-  noisy or missing, or when diagnosing production behaviour.
+  Makes systems observable: structured logs, metrics, traces, health checks, dashboards, SLOs and actionable alerts. Use
+  for a service that must be watched in production, noisy or missing alerts, or diagnosing production.
 ---
 
 # Observability Operations

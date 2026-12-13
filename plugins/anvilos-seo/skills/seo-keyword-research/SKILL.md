@@ -1,9 +1,8 @@
 ---
 name: seo-keyword-research
 description: >-
-  Organises keyword opportunities from real data: queries from Search Console, the user's keyword tools, site search,
-  support and sales language, grouped by intent and topic and prioritised by business relevance and evidence quality,
-  with every number sourced and dated. Use for keyword research, content prioritisation and mapping queries to pages.
+  Organises keyword opportunities from real data (Search Console, the user's tools, site search, customer language)
+  grouped by intent and prioritised, every number sourced and dated. Use for keyword research and query-to-page mapping.
 ---
 
 # Keyword Research

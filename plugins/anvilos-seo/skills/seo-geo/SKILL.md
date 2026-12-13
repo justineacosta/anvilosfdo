@@ -1,9 +1,9 @@
 ---
 name: seo-geo
 description: >-
-  Generative engine optimisation (GEO): makes content easier for AI answer engines to understand, trust and cite:
-  clear answers near the top, sourced facts, named authors, consistent entity information, structured data, and access
-  rules the user has decided for AI crawlers, without promising citations or rankings. Use for AI search and citation readiness.
+  Generative engine optimisation: makes content easier for AI answer engines to understand and cite (clear answers,
+  sourced facts, authors, entities, structured data, AI crawler rules), without promising citations. Use for AI search
+  readiness.
 ---
 
 # AI Answer Engines (GEO)

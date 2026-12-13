@@ -1,9 +1,8 @@
 ---
 name: application-audit
 description: >-
-  Assesses an existing application before changing it: structure and stack, how it builds, tests and deploys, risk hotspots,
-  test gaps, security and data concerns, and technical debt, producing an evidence-backed discovery report. Use when joining
-  an unfamiliar codebase, before a large change, or for a health check.
+  Assesses an existing app before changing it: stack, build/test/deploy, risk hotspots, test gaps, security and debt, as
+  an evidence-backed report. Use for an unfamiliar codebase, before a large change, or a health check.
 ---
 
 # Application Audit

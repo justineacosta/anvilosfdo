@@ -1,9 +1,8 @@
 ---
 name: documentation-handoff
 description: >-
-  Writes documentation for a named audience (users, developers, operators, the next maintainer) that matches what the
-  code actually does: setup, usage, API reference, architecture notes, runbooks and handoff summaries, with every
-  command and example checked. Ends with a docs report. Use when substantial work needs documenting or handing over.
+  Writes docs for a named audience that match what the code does (setup, usage, API, architecture, runbooks, handoff)
+  with every command checked, ending in a docs report. Use when work needs documenting or handing over.
 ---
 
 # Documentation and Handoff

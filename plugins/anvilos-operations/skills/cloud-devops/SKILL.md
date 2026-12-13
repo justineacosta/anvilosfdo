@@ -1,9 +1,9 @@
 ---
 name: cloud-devops
 description: >-
-  Builds CI/CD pipelines, containers and infrastructure-as-code that are reproducible, least-privilege and reversible:
-  validated locally with lint, plan or dry-run, never applied or deployed without explicit approval. Use when creating
-  or changing pipelines, Dockerfiles, Terraform or other infrastructure code, or cloud environments.
+  Builds CI/CD, containers and infrastructure-as-code that are reproducible, least-privilege and reversible, validated
+  by lint, plan or dry-run, never applied without approval. Use for pipelines, Dockerfiles, Terraform and cloud
+  environments.
 ---
 
 # Cloud and DevOps

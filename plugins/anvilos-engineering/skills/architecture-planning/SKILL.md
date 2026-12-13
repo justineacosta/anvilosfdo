@@ -1,9 +1,9 @@
 ---
 name: architecture-planning
 description: >-
-  Designs the structure of a system or major feature: components and boundaries, data and integration flows, quality
-  attributes and trade-offs, recorded as architecture notes and ADRs for the architecture gate. Use for new products, large
-  deliveries, cross-cutting changes, or decisions that are expensive to reverse.
+  Designs system or feature structure: components, boundaries, data and integration flows, trade-offs, recorded as
+  architecture notes and ADRs for the architecture gate. Use for new products, cross-cutting or hard-to-reverse
+  decisions.
 ---
 
 # Architecture Planning

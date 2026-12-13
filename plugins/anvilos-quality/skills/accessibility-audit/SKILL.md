@@ -1,9 +1,8 @@
 ---
 name: accessibility-audit
 description: >-
-  Audits and fixes accessibility against WCAG 2.2 AA: semantics, keyboard and focus, contrast, forms, motion and responsive
-  use, combining automated checks with manual testing. Use for any UI change, design review before handoff, or when the
-  accessibility quality gate is required.
+  Audits and fixes accessibility against WCAG 2.2 AA (semantics, keyboard and focus, contrast, forms, motion) with
+  automated and manual checks. Use for UI changes, design review, or the accessibility gate.
 ---
 
 # Accessibility Audit

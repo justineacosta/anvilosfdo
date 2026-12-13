@@ -1,9 +1,8 @@
 ---
 name: seo-backlinks
 description: >-
-  Analyses backlink data the user supplies (Search Console links report or a link tool's export): referring domains,
-  relevance, anchor text distribution, lost and broken links, risky patterns, and earned-link opportunities, without
-  link buying or schemes. Use when backlink data is available and link health or opportunities are in question.
+  Analyses supplied backlink data: referring domains, relevance, anchors, lost and broken links, risky patterns and
+  earned-link opportunities, never link schemes. Use when link health or opportunities are in question.
 ---
 
 # Backlinks

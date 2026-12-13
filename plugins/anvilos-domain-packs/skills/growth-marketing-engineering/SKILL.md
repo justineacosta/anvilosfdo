@@ -1,9 +1,8 @@
 ---
 name: growth-marketing-engineering
 description: >-
-  Builds measurable growth systems: a documented tracking plan with typed events, consent-aware analytics, experiments
-  with stable assignment, pre-set metrics and enough sample size, feature flags with kill switches, attribution and
-  lifecycle messaging hooks. Use for marketing technology, analytics instrumentation and growth experiments.
+  Builds measurable growth systems: typed tracking plan, consent-aware analytics, experiments with stable assignment and
+  pre-set metrics, flags with kill switches, attribution. Use for martech, instrumentation and experiments.
 ---
 
 # Growth and Marketing Engineering

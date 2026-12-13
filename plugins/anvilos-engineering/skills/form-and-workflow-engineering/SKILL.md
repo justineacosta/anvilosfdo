@@ -1,9 +1,8 @@
 ---
 name: form-and-workflow-engineering
 description: >-
-  Builds forms and multi-step workflows: field validation on client and server, error messaging, saving and resuming
-  progress, permissions per step, state transitions and safe submission. Use for sign-up, checkout, onboarding, approvals,
-  wizards and any data-entry flow.
+  Builds forms and multi-step flows: client and server validation, error messages, save and resume, per-step
+  permissions, state transitions, safe submission. Use for sign-up, checkout, onboarding, approvals and wizards.
 ---
 
 # Form and Workflow Engineering

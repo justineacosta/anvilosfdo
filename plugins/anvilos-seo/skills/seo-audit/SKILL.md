@@ -1,9 +1,8 @@
 ---
 name: seo-audit
 description: >-
-  Runs a scoped, site-wide SEO audit: agrees scope and inputs, runs the local scripts on supplied files, brings in the
-  specialist checks that apply, and delivers findings with evidence, severity, confidence and a validation method,
-  prioritised into a plan. Follows the audit output contract in references/audit-output.md. Use for site-wide audits.
+  Runs a scoped site-wide SEO audit: agreed inputs, local scripts on supplied files, specialist checks, findings with
+  evidence, severity and confidence, prioritised into a plan. Use for site-wide audits.
 ---
 
 # SEO Audit

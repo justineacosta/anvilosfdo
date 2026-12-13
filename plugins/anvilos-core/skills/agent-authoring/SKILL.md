@@ -1,9 +1,8 @@
 ---
 name: agent-authoring
 description: >-
-  Writes or revises an Anvilos specialist agent: a bounded role, the 14-section contract the validator enforces,
-  least-privilege tools that match the contract text, the standard permissions, real skills, and the agent-result
-  report. Use when creating or changing a subagent in any Anvilos plugin.
+  Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort.
+  Use when creating or changing a subagent in an Anvilos plugin.
 ---
 
 # Agent Authoring
@@ -18,7 +17,7 @@ Produce an agent that does one bounded job well, can't do more than its job need
 
 ## Method
 1. **Define the job in one sentence:** implementer, reviewer, analyst or coordinator, for which domain. If it needs two sentences, it may be two agents.
-2. **Write the frontmatter:** `name` (matching the file name), a specific `description` (what it does and when to use it), `model` (a preference, not a guarantee) and `tools`.
+2. **Write the frontmatter:** `name` (matching the file name), a specific `description` (what it does and when to use it), `model` (a preference, not a guarantee), `effort` (low, medium, high or xhigh by the tier table in `docs/anvilos/AGENT-REGISTRY.md`; the validator requires both) and `tools`.
 3. **Pick least-privilege tools:**
    - reviewers, auditors and analysts: `Read, Grep, Glob`, plus `Bash` only for read-only checks, said so in the Tools section;
    - implementers: add `Edit, Write, Bash`, limited to owned paths and verification commands.

@@ -1,9 +1,9 @@
 ---
 name: change-impact-analysis
 description: >-
-  Answers "What will be affected?" (Q03) for a proposed change: affected files, modules, APIs, data, permissions, workflows, tests and
-  docs, with regression and compatibility risks, backed by engine-generated reference facts. Use before significant modifications,
-  for /anvilos-core:impact, or when a scope change is proposed.
+  Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with
+  regression risks from engine reference facts. Use before significant changes, for /anvilos-core:impact, or on a scope
+  change.
 ---
 
 # Change Impact Analysis

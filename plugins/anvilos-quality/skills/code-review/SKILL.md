@@ -1,9 +1,9 @@
 ---
 name: code-review
 description: >-
-  Independent review of a change against its task and requirements: correctness, regressions, security, data integrity and
-  maintainability, with calibrated severities and findings recorded as code-review evidence. Use for every implementation task
-  in standard and large deliveries and before merging.
+  Independent review of a change against its task: correctness, regressions, security, data integrity and
+  maintainability, with calibrated severities recorded as review evidence. Use for implementation tasks and before
+  merging.
 ---
 
 # Code Review

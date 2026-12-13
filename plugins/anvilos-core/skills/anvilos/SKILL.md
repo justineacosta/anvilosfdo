@@ -1,11 +1,9 @@
 ---
 name: anvilos
 description: >-
-  Primary Anvilos entry point and skill router. Use whenever the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",
-  "start anvilos", or otherwise asks for Anvilos by name, with or without a task. Also use for broad development requests or when the
-  correct Anvilos capability is unclear. Classifies a request, discovers which capabilities are actually available, selects the lightest
-  safe path, and hands multi-step deliveries to the delivery-orchestrator. With no task it checks for an active delivery and offers
-  resume, status or a short command menu.
+  Anvilos entry point and router. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help",
+  "start anvilos" or names Anvilos, or when the right Anvilos capability is unclear. Picks the lightest safe path and
+  hands multi-step deliveries to the delivery-orchestrator; with no task, offers resume, status or a command menu.
 ---
 
 # Anvilos

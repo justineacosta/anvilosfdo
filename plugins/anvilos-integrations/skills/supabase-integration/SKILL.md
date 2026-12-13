@@ -1,9 +1,8 @@
 ---
 name: supabase-integration
 description: >-
-  Builds Supabase-backed apps safely: schema changes as migrations, row-level security enabled with tested policies on
-  every exposed table, the service-role key kept server-side, Storage bucket policies, Auth configuration and Edge
-  Functions that validate input and identity. Use when building or reviewing anything on Supabase.
+  Builds on Supabase safely: migrations, RLS with tested policies on every exposed table, service-role key server-side
+  only, Storage policies, Auth and validated Edge Functions. Use for anything on Supabase.
 ---
 
 # Supabase Integration

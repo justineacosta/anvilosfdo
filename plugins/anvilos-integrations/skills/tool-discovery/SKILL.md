@@ -1,9 +1,9 @@
 ---
 name: tool-discovery
 description: >-
-  Finds out which CLIs, MCP servers, connectors, plugins and credentials are actually available in this session before
-  choosing how to do a task, and picks the least-privileged one that works. Never installs, connects or authenticates
-  anything without the user's approval. Use whenever a task needs an external tool or availability is unclear.
+  Finds which CLIs, MCP servers, connectors, plugins and credentials are actually available before choosing an approach,
+  preferring the least-privileged; installs or connects nothing without approval. Use when a task needs an external
+  tool.
 ---
 
 # Tool Discovery

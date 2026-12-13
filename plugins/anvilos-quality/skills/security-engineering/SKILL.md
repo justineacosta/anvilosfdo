@@ -1,9 +1,9 @@
 ---
 name: security-engineering
 description: >-
-  Reviews and hardens application security: authentication, authorization, input handling, secrets, session and data exposure,
-  with findings recorded as security review evidence. Use when a change touches auth, user input, data access, secrets, file
-  handling, webhooks or external calls, or when the security quality gate is required.
+  Reviews and hardens application security (authn, authz, input handling, secrets, sessions, data exposure) with
+  findings recorded as security evidence. Use when a change touches auth, input, data access, secrets, files, webhooks
+  or external calls.
 ---
 
 # Security Engineering

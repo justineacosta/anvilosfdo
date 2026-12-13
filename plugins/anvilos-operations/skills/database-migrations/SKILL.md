@@ -1,9 +1,8 @@
 ---
 name: database-migrations
 description: >-
-  Plans and runs schema and data migrations safely: backward-compatible expand/contract steps, backfills, locking and
-  duration risks, verified backups and restore, rollback or forward-recovery, with explicit approval per environment. Use for
-  any change to a production database's schema or data.
+  Plans and runs schema and data migrations safely: expand/contract steps, backfills, lock risks, verified backups,
+  rollback or forward recovery, approval per environment. Use for any production schema or data change.
 ---
 
 # Database Migrations

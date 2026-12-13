@@ -1,9 +1,8 @@
 ---
 name: release-quality-gates
 description: >-
-  Decides whether a delivery is ready to release using the Anvilos quality gates and computed readiness: what each gate needs,
-  what blocks versus warns, and how to clear blockers without weakening them. Use before release approval or when readiness
-  is BLOCKED or NOT READY.
+  Decides release readiness from the quality gates: what each gate needs, blocking versus warning, and clearing blockers
+  without weakening them. Use before release approval or when readiness is BLOCKED or NOT READY.
 ---
 
 # Release Quality Gates

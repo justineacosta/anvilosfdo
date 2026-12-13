@@ -1,9 +1,8 @@
 ---
 name: data-contract-engineering
 description: >-
-  Maintains typed, validated contracts for data crossing boundaries (API payloads, events, files, shared types between
-  services and clients): schemas, validation at the edge, versioning and compatibility checks. Use when payloads, events or
-  shared types change, or when consumers break because a shape changed.
+  Keeps data crossing boundaries (payloads, events, files, shared types) typed, validated and versioned with
+  compatibility checks. Use when shapes change or consumers break on a shape change.
 ---
 
 # Data Contract Engineering
