@@ -72,6 +72,10 @@ Respect site authorization, robots directives, rate limits, platform terms, and 
 - **Fails closed:** `challenge submit` refuses when no scope gate is found.
 - **No uploads:** Anvilos never uploads or submits to the challenge platform and does not fetch its problem or data. `challenge submit` only prepares and checks the file; the user uploads it.
 
+## Token metering (0.6.0)
+
+`budget meter` reads Claude Code's local transcripts for the current project only (`~/.claude/projects/<project>` or `CLAUDE_CONFIG_DIR`), read-only and offline. It parses the `usage`, model, ids and timestamps of assistant entries and the `agentType` of subagent metadata; message content is never stored, printed or recorded. `--dir` points it at another folder only when the user gives one.
+
 ## Limitations
 
 Anvilos is a developer workflow framework, not a security certification, legal compliance product, or guarantee against model/tool errors. Human review remains necessary for high-impact decisions.

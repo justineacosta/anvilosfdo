@@ -39,7 +39,7 @@ User ─▶ Commands  /anvilos-core:delivery :plan :audit :status :resume :impac
 | `contract.mjs` | Delivery Intelligence Engine | Q01–Q10 status, required depth by size, staleness by scope version, Q08 computed only |
 | `registry.mjs`, `data/routing.json` | Capability Discovery, Agent Routing | Scans bundled, installed and project capabilities, checks agent contracts, detects overlaps, prefers installed equivalents, routes by intent |
 | `tasks.mjs`, `paths.mjs` | Task Orchestration, Dependencies, Parallel Execution | Task graph (cycles, batches, critical path), owned-path conflict detection, worktree isolation, autonomy limits, out-of-scope detection |
-| `budget.mjs` | Resource governance (P2 subset) | Countable limits: dispatches, retries, parallel writers, optional token and cost estimates. A breach pauses the delivery |
+| `budget.mjs`, `meter.mjs`, `data/pricing.json` | Resource governance | Countable limits: dispatches, retries, parallel writers, token and cost limits. A breach pauses the delivery. `budget meter` measures real usage from Claude Code transcripts (0.6.0) |
 | `requirements.mjs` | Traceability, Change Impact (scope) | Requirements and stories, scope baselines, change requests, trace, coverage, scope-creep signals |
 | `approvals.mjs` | Approval Management | Five gates with prerequisites, operation approvals scoped to a target, waivers, client acceptance, staleness |
 | `evidence.mjs`, `verification.mjs`, `redact.mjs` | Evidence Registry, Artifacts | Executes commands without a shell and records exit code, HEAD, owned-file fingerprint, and a redacted 64 KB log. Holds review evidence with findings, and artifacts |
@@ -119,6 +119,6 @@ Registering a design mockup adds the design gate, and so does importing a Claude
 - **Installed-plugin discovery is best effort.** It walks `~/.claude/plugins` (depth 6), and its status is reported as unknown when that can't be read.
 - **Change-impact references are text matches** (`git grep`), not a language-aware call graph; the model must analyse them.
 - **Model and effort per agent are static** (frontmatter, policy in [AGENT-REGISTRY.md](AGENT-REGISTRY.md)). The orchestrator doesn't yet pick a model per task, and the quality effect of the 0.6.0 Haiku moves is not measured by a live eval.
-- **Budgets count dispatches, retries and writers.** Real token and cost metering is roadmap P4.
+- **Budgets count dispatches, retries and writers; tokens and cost are measured on request.** `budget meter` reads Claude Code's local transcripts after the fact, so a token or cost limit is checked when usage is recorded, not before each call; costs are list-price equivalents from a dated price table.
 - **Engine access from other plugins goes through anvilos-core skills**, because `${CLAUDE_PLUGIN_ROOT}` points at the containing plugin. Without anvilos-core, those commands say that evidence wasn't recorded.
 - **P3 (production delivery automation), P4 and P5 are not implemented.** Release readiness and deployment plans are assessments; deployment is always performed or explicitly authorized by a human.

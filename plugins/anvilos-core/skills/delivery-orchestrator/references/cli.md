@@ -101,6 +101,8 @@ Intents: `new-feature existing-app-assessment build-ui build-api wire-module def
 
 `budget dispatch --agent <name> [--task T-001]`: call **before every agent dispatch**. Exit 3 means the delivery paused; don't dispatch. Also `budget estimate [--tokens n] [--cost usd]` and `budget show`. Limits come from `.anvilos/config.json` `budgets`.
 
+`budget meter [--since <iso|24h|7d>] [--until <iso>] [--session <id>] [--dir <path>] [--record] [--json]` (0.6.0): real usage from Claude Code's local transcripts for this project (`~/.claude/projects/<project path with non-alphanumerics as ->`, or `CLAUDE_CONFIG_DIR`), subagents included. It reads only the `usage`, model, ids and timestamps of assistant entries and each subagent's `agentType`, never message content, and dedupes streamed entries by message and request id. Output: requests, tokens (input, output, 5-minute and 1-hour cache writes, cache reads), cache hit rate and cost per model and per agent, priced from `engine/data/pricing.json` (list prices with an `asOf` date; models not in the table are counted but listed as not priced). Cost is an API list-price equivalent: subscription plans are not billed per token. Default window: the active delivery's lifetime, else the last 24 hours. `--record` stores the result in the delivery (`budget.used.metered`); `estimatedTokens` and `estimatedCostUsd` limits then compare against the metered values, and the brief and the Q10 facts show them. Exit 1 on a bad `--since`/`--until`.
+
 ### `approve`, `reject`, `approvals`, `accept`: human approval records
 
 | Command | Usage |

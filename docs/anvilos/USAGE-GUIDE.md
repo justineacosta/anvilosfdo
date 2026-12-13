@@ -731,6 +731,11 @@ python plugins/anvilos-seo/scripts/url_safety.py https://example.com   # DNS/IP 
 - Exit code 3 means the delivery is **paused**.
 - Raise `budgets` in `.anvilos/config.json` or reduce scope, then `delivery resume`.
 
+**What did this delivery really cost? (0.6.0)**
+- `anvilos budget meter` reads the token usage Claude Code logged for this project (subagents included) and prices it: tokens per model and per agent, cache hit rate, and an API list-price equivalent cost. It never reads message text.
+- `anvilos budget meter --record` stores the numbers in the delivery; token and cost limits then use them instead of estimates, and the retrospective (Q10) shows the costliest agents.
+- Prices live in `plugins/anvilos-core/engine/data/pricing.json` with an `asOf` date; check them against the pricing page before quoting costs.
+
 **Client sign-off**
 - `accept --client --statement "<the client's words>"`. This is recorded separately from engineering completion and release readiness.
 

@@ -8,7 +8,7 @@ import { EngineError } from './lib/errors.mjs';
 import { loadConfig } from './lib/store.mjs';
 
 const ENGINE_DIR = path.dirname(fileURLToPath(import.meta.url));
-const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client', 'all', 'write', 'help', 'version', 'unverified']);
+const BOOLEAN_FLAGS = new Set(['json', 'force', 'brief', 'greenfield', 'client', 'all', 'write', 'help', 'version', 'unverified', 'record']);
 
 /** Group name → lazily imported handler module (default export: run(args, ctx) → exit code). */
 export const COMMANDS = {

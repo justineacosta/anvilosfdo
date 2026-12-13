@@ -15,12 +15,28 @@ export function recordEstimate(state, { tokens, costUsd } = {}, _ctx) {
   return state;
 }
 
+/** Store real usage measured from transcripts (`budget meter --record`). Replaces any earlier measurement. */
+export function recordMetered(state, m, ctx) {
+  state.budget.used.metered = {
+    tokens: m.total.tokens, costUsd: m.total.costUsd, costComplete: m.costComplete, unpriced: m.unpriced,
+    cacheHitRate: m.total.cacheHitRate, requests: m.total.requests, window: m.window, pricesAsOf: m.pricesAsOf,
+    byModel: Object.fromEntries(Object.entries(m.byModel).map(([k, v]) => [k, { tokens: v.tokens, costUsd: v.costUsd, requests: v.requests }])),
+    byAgent: Object.fromEntries(Object.entries(m.byAgent).map(([k, v]) => [k, { tokens: v.tokens, costUsd: v.costUsd, requests: v.requests }])),
+    recordedAt: ctx.now(),
+  };
+  return state;
+}
+
 export function checkLimits(state) {
   const { limits, used } = state.budget;
   const reasons = [];
+  // Real measurements, when recorded, take the place of estimates for the token and cost limits.
+  const m = used.metered;
+  const tokens = m ? m.tokens : used.estimatedTokens, tokLabel = m ? 'metered tokens' : 'estimated tokens';
+  const cost = m ? m.costUsd : used.estimatedCostUsd, costLabel = m ? 'metered cost' : 'estimated cost';
   if (Number.isFinite(limits.agentDispatches) && used.agentDispatches > limits.agentDispatches) reasons.push(`agent dispatches ${used.agentDispatches} > ${limits.agentDispatches}`);
-  if (Number.isFinite(limits.estimatedTokens) && used.estimatedTokens > limits.estimatedTokens) reasons.push(`estimated tokens ${used.estimatedTokens} > ${limits.estimatedTokens}`);
-  if (Number.isFinite(limits.estimatedCostUsd) && used.estimatedCostUsd > limits.estimatedCostUsd) reasons.push(`estimated cost $${used.estimatedCostUsd} > $${limits.estimatedCostUsd}`);
+  if (Number.isFinite(limits.estimatedTokens) && tokens > limits.estimatedTokens) reasons.push(`${tokLabel} ${tokens} > ${limits.estimatedTokens}`);
+  if (Number.isFinite(limits.estimatedCostUsd) && cost > limits.estimatedCostUsd) reasons.push(`${costLabel} $${cost} > $${limits.estimatedCostUsd}`);
   for (const t of state.tasks) if (Number.isFinite(limits.retriesPerTask) && t.retries > limits.retriesPerTask) reasons.push(`task ${t.id} retries ${t.retries} > ${limits.retriesPerTask}`);
   return { breached: reasons.length > 0, reasons };
 }
