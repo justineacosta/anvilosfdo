@@ -500,6 +500,7 @@ Anvilos has two kinds of workflow.
 - **What they are:** parallel *analysis* fan-outs that run several specialist agents at once.
 - **When they run:** only when your Claude Code supports the Workflow tool **and you opt in**, for example: *"use a workflow"* or *"run the anvilos feature-delivery workflow on the checkout module"*.
 - **What they don't do:** they never deploy, migrate or write externally.
+- **How they run (0.6.0):** each step is the real specialist agent, with the target (and the active delivery's brief) in its prompt and a structured result back. Two map the code once and share the map; three end with a synthesis step. You can limit them: *"run quality-gate with only code-reviewer and security-reviewer"*.
 
 **Playbooks** (`docs/anvilos/workflows/*.md`, 24 of them)
 - **What they are:** human-readable phase contracts for the same processes, usable anywhere.

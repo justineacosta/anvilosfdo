@@ -32,7 +32,7 @@ Any `db` or `data` layer also requires q09 (recovery). A registered design mocku
 - Intents for `ENGINE registry route <intent>`: new-feature, existing-app-assessment, build-ui, build-api, wire-module, defect, security-review, quality-gate, deployment, database-migration, seo, provider-integration, visual-planning, change-impact, retrospective, challenge.
 - Bare skill names resolve to installed equivalents (for example superpowers' brainstorming, TDD and debugging) first; with none installed, the eight core methods resolve to `anvilos-core:engineering-methods`, and `registry route` shows which method it stands in for.
 - Explain each choice in Q04: expertise, complexity, permissions, cost, and the agent's model and effort (policy in AGENT-REGISTRY.md).
-- Native workflow modules (Workflow tool) are optional accelerators, used only when the user has opted into multi-agent workflows.
+- Native workflow modules (Workflow tool) are optional accelerators, used only when the user has opted into multi-agent workflows. Pass `args: { target, brief }` (brief = `ENGINE status --brief`), and `agents` or `include` to skip steps that don't apply; record each returned result as evidence by the agent that produced it.
 
 ## Parallel work
 

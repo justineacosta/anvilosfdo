@@ -47,7 +47,11 @@ Parallelize independent read-only audits, research, and tests where practical. A
 
 ## Native workflow-to-playbook mapping
 
-Each native dynamic workflow has a same-name Markdown playbook. Use the Markdown playbook when dynamic workflows are unavailable or when a human-readable phase contract is preferred.
+Each native dynamic workflow has a same-name Markdown playbook.
+
+**How the native modules run (0.6.0).** Every step runs the real Anvilos specialist (`agentType: "<plugin>:<agent>"`, so its contract, tools, model and effort apply), gets the target and, when given, the active delivery's `status --brief` in its prompt, and returns a validated result (`status`, `summary`, `findings` with severity and evidence, `checksRun`, `blockers`, `residualRisks`). `brownfield-audit` and `fullstack-integration` map the target once with `codebase-scout` and pass the map to the reviewers instead of each re-reading the repository. `release-readiness`, `incident-triage` and `seo-site-audit` end with a synthesis step (`release-manager`, `incident-commander`, `seo-lead`) that receives every review. Arguments: `target`, `brief`, `agents` (run only these) and, where a workflow has conditional steps, `include`; skipped steps are logged and returned. The modules are generated: edit the spec in `scripts/build-workflows.mjs` and run `node scripts/build-workflows.mjs`, not the `.js` files.
+
+ Use the Markdown playbook when dynamic workflows are unavailable or when a human-readable phase contract is preferred.
 
 | Native workflow | Portable playbook |
 |---|---|
