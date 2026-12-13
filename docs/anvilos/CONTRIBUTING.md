@@ -14,6 +14,10 @@
    Regenerate generated sections with `npm run docs:catalog`, the `registry audit` command and `npm run docs:page`. List what you updated, checked or skipped in the pull request checklist.
 7. Never include secrets, personal data, production exports or credentials in fixtures.
 
+## Releasing
+
+Releases are cut by the owner. The steps (release PR with the version bump, merge, annotated `vX.Y.Z` tag on the merge commit, GitHub release whose notes come from the CHANGELOG section, web-page republish) are in [DOCS-MAINTENANCE.md › Releasing](DOCS-MAINTENANCE.md#releasing). Contributors don't tag or bump versions in feature PRs; add your entry under the next version in the CHANGELOG instead.
+
 ## Authoring guidance
 - Use progressive disclosure: a concise main skill, with supporting references for detail.
 - Skills need clear activation conditions, method, outputs and safety boundaries.

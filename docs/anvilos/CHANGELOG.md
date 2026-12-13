@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.6.0 — Efficiency
+## 0.6.0 — Efficiency (2026-12-13)
+GitHub release: [v0.6.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.6.0). Tag `v0.6.0`.
+
 - **Faster hooks:** all three hooks run in exec form (`"command": "node"` plus the script in `args`), so Claude Code starts `node` directly instead of through a shell (Git Bash on Windows); the two PreToolUse entries are one `Bash|PowerShell` matcher. SessionStart makes one `git status --short --branch` call instead of two, checks project markers by existence instead of reading lockfiles, and loads the engine only when `.anvilos/active` exists. Measured on Windows 11 (median of 5): SessionStart ~220 → ~165 ms; the guard drops the shell start-up in front of node on each Bash/PowerShell call. Exec form is verified on Claude Code 2.1.346 (COMPATIBILITY.md).
 - **Model and effort routing:** every agent now declares `effort` (low, medium, high or xhigh) by role, and the validator rejects an agent without a valid `model` and `effort`. Four read-heavy or structured-writing agents move to Haiku: `context-curator` and `workflow-state-auditor` (low), `documentation-specialist` and `product-analyst` (medium); `codebase-scout` was already Haiku (now low). Architects and security reviewers run on Opus at `xhigh`; implementers and reviewers on Sonnet at `high`; SEO specialists, planners and provider specialists at `medium`. The policy table is in AGENT-REGISTRY.md; CAPABILITY-AUDIT and the usage-guide catalog gained an Effort column.
 - **Smaller always-on context:** the 77 skill descriptions not being merged or replaced were rewritten as trigger text (about 26,500 → 18,500 characters), and the router's description was cut from 571 to under 300. The validator now warns on a skill description over 300 characters and fails over 500; skill-authoring and agent-authoring say so.

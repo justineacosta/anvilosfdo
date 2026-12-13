@@ -39,7 +39,7 @@ Tests catch some drift automatically: version numbers, counts, links, the catalo
 | **Change a schema** (`schemas/*.json`, `delivery.json` shape) | <ul><li>references/cli.md input shapes.</li><li>USAGE-GUIDE §2.4 for config.</li><li>ORCHESTRATOR.md.</li><li>A CHANGELOG entry with a migration note.</li></ul> |
 | **Change installation, prerequisites or supported platforms** | <ul><li>README quick start.</li><li>USAGE-GUIDE §2.</li><li>INSTALLATION.md.</li><li>INSTALLATION-WINDOWS.md.</li><li>COMPATIBILITY.md.</li></ul> |
 | **Change engine behaviour shown in the walkthrough** | <ul><li>Re-run USAGE-GUIDE §5 for real.</li><li>Paste the new output.</li><li>Update its "**was actually run** on YYYY-MM-DD" date.</li><li>Update the excerpt in README "A delivery in 60 seconds" if it changed.</li></ul> |
-| **Bump the version** | <ul><li>All 7 `plugin.json` files, `marketplace.json`, `package.json` and `ANVILOS-PACKAGE-REFERENCE.json`.</li><li>The README version badge and the ANVILOS.md inventory heading.</li><li>"Version x.y.z" in USAGE-GUIDE.</li><li>The version assertion in `anvilos-tests/docs.test.mjs`.</li><li>The CHANGELOG heading.</li><li>VALIDATION-REPORT.</li></ul> |
+| **Bump the version** | <ul><li>All 7 `plugin.json` files, `marketplace.json`, `package.json` and `ANVILOS-PACKAGE-REFERENCE.json`.</li><li>The README version badge and the ANVILOS.md inventory heading.</li><li>"Version x.y.z" in USAGE-GUIDE.</li><li>The version assertion in `anvilos-tests/docs.test.mjs`.</li><li>The CHANGELOG heading, with the release date and a link to the GitHub release.</li><li>VALIDATION-REPORT.</li><li>After the release PR merges: tag and publish the release (see [Releasing](#releasing)).</li></ul> |
 | **Change USAGE-GUIDE.md in any way** | Rebuild and republish the web page (below) |
 
 ## Regeneration commands
@@ -74,3 +74,14 @@ npm run evals
 CI runs the same checks on every pull request (Linux; Node 20 and 24), including the docs drift tests.
 
 Then write the docs report in the PR template's checklist and in the final message.
+
+## Releasing
+
+A release is a version bump that is tagged and published. Do it only with the owner's go-ahead.
+
+1. Bump the version in a release PR (the "Bump the version" row above), with the CHANGELOG heading `## X.Y.Z — <name> (YYYY-MM-DD)` and a line linking `https://github.com/justineacosta/anvilosfdo/releases/tag/vX.Y.Z`.
+2. Merge it after CI passes, then update local `main`.
+3. Tag the merge commit with an annotated tag: `git tag -a vX.Y.Z -m "Anvilos X.Y.Z — <name>"` and `git push origin vX.Y.Z`.
+4. Publish the GitHub release from that tag: `gh release create vX.Y.Z --title "vX.Y.Z — <name>" --notes-file <notes>`. The notes start with highlights and any breaking changes, then the CHANGELOG section, verbatim. Mark it Latest; no binary assets.
+5. Rebuild and republish the usage-guide web page ([above](#republishing-the-web-page)).
+
