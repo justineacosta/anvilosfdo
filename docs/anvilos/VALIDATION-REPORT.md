@@ -144,6 +144,14 @@ Checked on 2026-12-13, Windows 11 Pro, Node.js v26.7.0, Python 3.14.5, Claude Co
 - **Managed Agents export:** tested for the toolset mapping, aliases, files and skills written, overwrite refusal, all 57 agents and error exits. **`ant apply --dry-run` was not run** (no `ant` CLI here).
 - **Suite:** 519 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 7; skills: 86; agents: 57; commands: 22; dynamic workflows: 13`); `claude plugin validate` passes for all 7 plugins on 2.1.346.
 
+## 0.7.0 additions (settings UI)
+
+Checked on 2026-12-13, Windows 11 Pro, Claude Code 2.1.346, branch `feat/settings-ui`.
+- **Engine `config`:** tested for defaults and sources, unknown keys, invalid JSON never overwritten, preview writing nothing, apply with and without changes, stdin input, stale fingerprints, guardrail and schema refusals, old configs that drop a locked gate, human output, and `status` config warnings (`anvilos-tests/engine/cli-config.test.mjs`, `settings.test.mjs`).
+- **Plugin toggles:** tested for all three scopes and the narrowest-wins rule, install scope, other keys kept, a missing `.claude/` folder, files with a BOM or CRLF, refusing to turn off core, stale and invalid settings files, and `plugins.json` matching `plugins/` (`cli-config-plugins.test.mjs`). The user scope is redirected through `CLAUDE_CONFIG_DIR` in tests.
+- **Panel:** its state model and engine client have node tests, including paths with spaces and core discovery in the repo and cache layouts. A boundary test checks the panel calls only `config`, and was mutation-checked. A throwaway spike mod confirmed, live on 2.1.346, that a mod can find and run core's engine. **Not run:** TypeScript type-checking (no `tsc` here), `claude plugin validate` and `claude plugin test` for `anvilos-settings` (no `claude` CLI on this shell's PATH), and confirmation that the mod's hook answers `/anvilos-settings:panel` before the model does (the `open_panel` tool is the fallback).
+- **Suite:** 574 Node tests and 13 Python tests pass; evals: 17 scenarios, 26 tests, all pass; validation PASS (`Plugins: 8; skills: 87; agents: 57; commands: 24; dynamic workflows: 13`).
+
 ## Not performed
 
 - **Live model-behaviour evaluations** (`evals/orchestration/live/scenario-01…14.md`): NOT RUN. The automated suite proves engine enforcement, not that a model following the skill behaves as expected.

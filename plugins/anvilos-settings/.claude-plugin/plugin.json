@@ -1,7 +1,7 @@
 {
   "name": "anvilos-settings",
   "displayName": "Anvilos Settings",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Settings panel beside the chat for Anvilos: presets, autonomy, gates, budgets and which Anvilos plugins are on, previewed before saving through anvilos-core's config command.",
   "author": {
     "name": "Justine Acosta"

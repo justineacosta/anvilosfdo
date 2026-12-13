@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.7.0 — Settings UI (2026-12-13)
+GitHub release: [v0.7.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.7.0). Tag `v0.7.0`.
+
+- **Set up Anvilos without editing JSON:** `/anvilos-core:settings` (a new command and the `anvilos-settings` skill: 87 skills, and 24 commands with the panel) walks through presets, autonomy, gates per job size, budgets and which Anvilos plugins are on, with selection menus. It shows every change as old → new and saves only after you confirm. The router menu ("use anvilos") lists it.
+- **A settings panel beside the chat:** the new eighth plugin, `anvilos-settings`, opened with `/anvilos-settings:panel`. It has tabs for Preset, General, Gates, Budgets and Plugins, a pending-change count, then Preview and Save. A one-time toast points to it in a project with no `.anvilos/config.json`. It is a function-hook plugin, verified on Claude Code 2.1.346; older builds don't load it, and the command above covers them.
+- **Engine `config` command (the only writer):** `config show`, `presets`, `preview` and `apply --expect <fingerprint>` for `.anvilos/config.json`; `config plugins` and `config plugins preview|apply` for `enabledPlugins` in local, project or user Claude Code settings.
+  - Changes merge: objects merge, arrays replace, `null` removes a key.
+  - Previews compare effective settings, defaults included.
+  - A save is refused if the file changed since the preview (`STALE`).
+  - Unknown keys are kept, and writes are atomic.
+  - New engine modules `settings.mjs` and `claude-settings.mjs` (39), and data file `plugins`.
+- **Guardrails:**
+  - Every job size keeps the scope and release gates (`GUARDRAIL`).
+  - Autonomy stays at 1–4 (`INVALID`).
+  - anvilos-core can't be turned off (`CORE_REQUIRED`).
+  - Guarded-command patterns are read-only in the UI.
+  - A hand-edited config that already drops a locked gate still loads, `status` shows `configWarnings`, and the UI won't save until the gate is restored.
+- **Presets:** Balanced (today's defaults), Lean (standard jobs at scope + release, fewer dispatches and retries, token and cost caps of 1.5M/$3, 6M/$12 and 15M/$30), and Strict (more gates, one parallel writer, two retries).
+- **Token and cost limits in the schema:** `budgets.<size>.estimatedTokens` and `estimatedCostUsd`. The engine already enforced them; they are now documented and validated. They use metered numbers after `budget meter --record`.
+- **Plugin boundary exception:** `anvilos-settings` is the only non-core plugin that runs the engine, and only its `config` group. `anvilos-tests/settings-panel.test.mjs` enforces this, and ORCHESTRATOR and SECURITY-MODEL record it.
+- **Docs:** the usage guide (§2.4 settings, the command tables, limits; the out-of-date "metering is roadmap P4" line is gone), README, ANVILOS.md, CLI, the engine reference, COMPATIBILITY, SECURITY-MODEL, ORCHESTRATOR, the core README and a new plugin README. The spike notes are in `docs/anvilos/specs/spike-settings-panel.md`.
+
 ## 0.6.0 — Efficiency (2026-12-13)
 GitHub release: [v0.6.0](https://github.com/justineacosta/anvilosfdo/releases/tag/v0.6.0). Tag `v0.6.0`.
 
