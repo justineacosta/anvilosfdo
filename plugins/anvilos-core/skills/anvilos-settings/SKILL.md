@@ -1,9 +1,9 @@
 ---
 name: anvilos-settings
 description: >-
-  Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets
-  (including token and cost limits) and which Anvilos plugins are on. Previews the exact change and saves only after
-  the user confirms. Use for /anvilos-core:settings or "set up / change Anvilos settings".
+  Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets (token
+  and cost limits too) and which Anvilos plugins are on. Previews the change and saves only after the user confirms. Use
+  for /anvilos-core:settings.
 ---
 
 # Anvilos Settings

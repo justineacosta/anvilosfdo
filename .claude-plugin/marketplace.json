@@ -15,6 +15,12 @@
       "strict": true
     },
     {
+      "name": "anvilos-settings",
+      "source": "./plugins/anvilos-settings",
+      "description": "Settings panel beside the chat: presets, autonomy, gates, budgets and which Anvilos plugins are on, previewed before saving through anvilos-core's config command. Needs a Claude Code build with function-hook plugins; /anvilos-core:settings works everywhere.",
+      "strict": true
+    },
+    {
       "name": "anvilos-engineering",
       "source": "./plugins/anvilos-engineering",
       "description": "Product discovery, requirements, architecture, design systems, database and API engineering, frontend, backend, and full-stack integration.",

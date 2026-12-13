@@ -41,6 +41,12 @@
     "commands": 2,
     "workflows": 1
   },
+  "anvilos-settings": {
+    "skills": 0,
+    "agents": 0,
+    "commands": 1,
+    "workflows": 0
+  },
   "anvilos-seo": {
     "skills": 20,
     "agents": 12,

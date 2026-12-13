@@ -31,7 +31,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 |---|---|
 | Agents | 57 |
 | Skills | 87 |
-| Commands | 23 |
+| Commands | 24 |
 | Native workflows | 13 |
 | Playbooks | 24 |
 | Hooks | 3 |
@@ -219,6 +219,7 @@ The generated block is replaced on each run and the text above it is preserved. 
 | anvilos-quality:test | Plan or run risk-based tests and record the results as evidence. | plugins/anvilos-quality/commands/test.md |
 | anvilos-seo:audit | Run a site-wide SEO audit. | plugins/anvilos-seo/commands/audit.md |
 | anvilos-seo:page | Review a single page for SEO. | plugins/anvilos-seo/commands/page.md |
+| anvilos-settings:panel | Open the Anvilos settings panel beside the chat (presets, autonomy, gates, budgets, plugins), previewed before | plugins/anvilos-settings/commands/panel.md |
 
 ## Native workflows
 

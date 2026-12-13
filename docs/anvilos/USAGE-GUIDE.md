@@ -491,6 +491,12 @@ Commands are namespaced by plugin. Each one loads the right skills; Claude does 
 |---|---|---|
 | `/anvilos-domain-packs:domain [domain + goal]` | `/anvilos-domain-packs:domain e-commerce: add bundle pricing` | Loads only the relevant domain skill (e-commerce, CRM/CMS, AI agents, mobile, data, growth, game, multi-tenant SaaS) |
 
+### anvilos-settings
+
+| Command | Example | What happens |
+|---|---|---|
+| `/anvilos-settings:panel` | `/anvilos-settings:panel` | Opens the settings panel beside the chat: tabs for Preset, General, Gates, Budgets and Plugins, a pending-change count, then Preview (old → new) and Save. Needs a Claude Code build with function-hook plugins; `/anvilos-core:settings` offers the same settings everywhere |
+
 ---
 
 ## 7. Workflows
@@ -852,7 +858,7 @@ Generated from the capability registry. Every agent has a full contract and leas
 |---|---|
 | `agent-authoring` | Writes or revises an Anvilos agent: bounded role, the 14-section contract, least-privilege tools, model and effort. Use when creating or… |
 | `anvilos` | Anvilos entry point, router and guide. Use when the user says "use anvilos", "with anvilos", "run anvilos", "anvilos help", "start… |
-| `anvilos-settings` | Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets (including token and cost… |
+| `anvilos-settings` | Walks the user through Anvilos settings with selection menus: presets, autonomy, gates per job size, budgets (token and cost limits too)… |
 | `anvilos-status` | Shows where Anvilos deliveries stand: phase, gates, contract gaps, tasks, readiness, risks, budget, next actions. Use for… |
 | `challenge-mode` | Runs a timed challenge (prediction, algorithmic or build-a-system) with a deadline clock, fingerprinted scores, a submission check and an… |
 | `change-impact-analysis` | Answers Q03, "what will be affected?": files, APIs, data, permissions, tests and docs a change touches, with regression risks from engine… |

@@ -1,0 +1,20 @@
+{
+  "name": "anvilos-settings",
+  "displayName": "Anvilos Settings",
+  "version": "0.6.0",
+  "description": "Settings panel beside the chat for Anvilos: presets, autonomy, gates, budgets and which Anvilos plugins are on, previewed before saving through anvilos-core's config command.",
+  "author": {
+    "name": "Justine Acosta"
+  },
+  "license": "MIT",
+  "keywords": [
+    "settings",
+    "configuration",
+    "panel",
+    "governance"
+  ],
+  "dependencies": [
+    "anvilos-core"
+  ],
+  "types": "./types/index.d.ts"
+}

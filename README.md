@@ -90,7 +90,7 @@ At any time, `/anvilos-core:status` shows where a delivery stands. After an inte
 
 ## What's inside
 
-7 plugins with 87 skills, 57 specialist agents, all with full contracts (16 routed by default), 23 slash commands, 13 dynamic workflows, 24 playbooks, 9 templates and 11 integration guides. Every one is listed, with an example, in the [usage guide](docs/anvilos/USAGE-GUIDE.md).
+8 plugins with 87 skills, 57 specialist agents, all with full contracts (16 routed by default), 24 slash commands, 13 dynamic workflows, 24 playbooks, 9 templates and 11 integration guides. Every one is listed, with an example, in the [usage guide](docs/anvilos/USAGE-GUIDE.md).
 
 | Plugin | What it covers |
 |---|---|
@@ -101,6 +101,7 @@ At any time, `/anvilos-core:status` shows where a delivery stands. After an inte
 | `anvilos-integrations` | MCP, GitHub, Vercel, Supabase, browser automation, webhooks, third-party APIs |
 | `anvilos-seo` | Technical and content SEO, schema, sitemaps, local and international SEO, GEO, analytics |
 | `anvilos-domain-packs` | Optional e-commerce, CRM/CMS, AI agents, mobile, data, growth, games, multi-tenant SaaS |
+| `anvilos-settings` | A settings panel beside the chat: presets, autonomy, gates, budgets and which plugins are on, previewed before saving |
 
 **From Claude Design to code.** `/anvilos-engineering:design-handoff <canvas link>` takes a Claude Design canvas into a governed delivery:
 - a verified snapshot of the canvas;
